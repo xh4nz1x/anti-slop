@@ -1,0 +1,554 @@
+#!/usr/bin/env node
+// anti-slop static scanner. Zero dependencies, Node >= 18.
+// Usage: node slop-scan.mjs [paths...] [--brief|--json|--sarif|--inventory|--rules]
+//        [--changed] [--min-tier F|R|T] [--strict] [--max N] [--config file]
+// Exit codes: 0 = no unwaived Floor findings (or none at all with --strict), 2 = findings, 1 = usage/scan error.
+// Rule IDs map to references/slop-catalog.md.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const VERSION = '2.0.0';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const TIER_RANK = { F: 0, R: 1, T: 2 };
+const TIER_NAME = { F: 'Floor', R: 'Reflex', T: 'Taste' };
+
+const EXT = {
+  style: new Set(['.css', '.scss', '.sass', '.less', '.pcss', '.postcss', '.styl']),
+  markup: new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.mdx', '.erb', '.hbs', '.njk', '.liquid', '.php', '.twig', '.blade.php']),
+  script: new Set(['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts']),
+  prose: new Set(['.md', '.txt']),
+  native: new Set(['.swift', '.kt', '.kts', '.dart']),
+  data: new Set(['.json', '.yml', '.yaml']),
+};
+const ALL_EXT = new Set(Object.values(EXT).flatMap((s) => [...s]));
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.turbo', 'coverage', 'vendor', '.vercel', '.output', 'target', 'Pods', '.gradle', '.dart_tool', 'playwright-report', 'test-results', '.cache', 'storybook-static', '.storybook']);
+const MAX_BYTES = 1_000_000;
+
+// ---------- args ----------
+function parseArgs(argv) {
+  const o = { paths: [], format: 'text', minTier: 'T', strict: false, max: Infinity, changed: false, config: null };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--brief') o.format = 'brief';
+    else if (a === '--json') o.format = 'json';
+    else if (a === '--sarif') o.format = 'sarif';
+    else if (a === '--inventory') o.format = 'inventory';
+    else if (a === '--rules') o.format = 'rules';
+    else if (a === '--changed') o.changed = true;
+    else if (a === '--strict') o.strict = true;
+    else if (a === '--min-tier') o.minTier = (argv[++i] || 'T').toUpperCase();
+    else if (a === '--max') o.max = Number(argv[++i]) || Infinity;
+    else if (a === '--config') o.config = argv[++i];
+    else if (a === '-h' || a === '--help') o.help = true;
+    else if (a === '-v' || a === '--version') o.version = true;
+    else if (a.startsWith('--')) { console.error(`Unknown option ${a}`); process.exit(1); }
+    else o.paths.push(a);
+  }
+  if (!['F', 'R', 'T'].includes(o.minTier)) { console.error('--min-tier must be F, R or T'); process.exit(1); }
+  return o;
+}
+
+const HELP = `anti-slop slop-scan ${VERSION}
+Scan UI source for generic/template patterns, accessibility floor issues and slop copy.
+
+  node slop-scan.mjs [paths...]        scan files/dirs (default: .)
+  --brief                              one line per finding (token-cheap)
+  --json | --sarif                     machine-readable output
+  --inventory                          histogram of spacing, radius, shadows, type, colors
+  --rules                              list rules
+  --changed                            only files changed vs git HEAD (+ untracked)
+  --min-tier F|R|T                     hide lower tiers (default T = show all)
+  --strict                             exit 2 on Reflex findings too
+  --max N                              cap printed findings
+  --config path                        config file (default: nearest .anti-slop.json)
+
+Waive inline: anti-slop-ignore RULE-ID: page-specific reason (>= 24 chars)
+Floor (F) findings cannot be waived. Exit code 2 when unwaived Floor findings exist.`;
+
+// ---------- unicode-aware regex helpers ----------
+const W = '[\\p{L}\\p{N}_]';
+const UB = `(?:(?<!${W})(?=${W})|(?<=${W})(?!${W}))`;
+function uRegex(src, flags = 'iu') {
+  return new RegExp(src.replace(/\\b/g, UB), flags.includes('u') ? flags : flags + 'u');
+}
+function wordRegex(fragment) {
+  return uRegex(`(?<!${W})(?:${fragment})(?!${W})`, 'iu');
+}
+
+// ---------- load rules ----------
+function loadRules() {
+  const raw = JSON.parse(fs.readFileSync(path.join(HERE, 'rules', 'rules.json'), 'utf8')).rules;
+  const lineRules = raw.map((r) => ({
+    ...r,
+    re: new RegExp(r.pattern, (r.flags || '').includes('u') ? r.flags : (r.flags || '') + 'u'),
+    unlessRe: r.unless ? new RegExp(r.unless, 'iu') : null,
+  }));
+  const copy = JSON.parse(fs.readFileSync(path.join(HERE, 'rules', 'copy-words.json'), 'utf8'));
+  const copyRules = [];
+  for (const [key, def] of Object.entries(copy)) {
+    if (key.startsWith('$')) continue;
+    if (def.exact) {
+      copyRules.push({ ...def, kind: 'exact', set: new Set(def.exact.map((s) => s.toLowerCase())) });
+      continue;
+    }
+    const frags = [...(def.en || []), ...(def.ru || [])];
+    const res = frags.map((f) => wordRegex(f));
+    const pats = (def.patterns || []).map((p) => new RegExp(p, 'u'));
+    copyRules.push({ ...def, kind: 'regex', res, pats });
+  }
+  return { lineRules, copyRules };
+}
+
+const PROGRAMMATIC = [
+  { id: 'TYP-06', tier: 'R', title: 'Uppercase + letter-spacing label (CSS block)', fix: 'Sentence case, weight 500, no tracking below 16px.' },
+  { id: 'LAY-12', tier: 'R', title: 'overflow-x: hidden on html/body (masks overflow bugs)', fix: 'Fix the overflowing element (min-width: 0, minmax(0,1fr)); use overflow-x: clip only as a guard.' },
+  { id: 'MOT-02', tier: 'F', title: 'Keyframes animate layout properties', fix: 'Animate transform/opacity.' },
+  { id: 'MOT-03', tier: 'F', title: 'Motion without any prefers-reduced-motion handling (project)', fix: 'Add a reduced-motion path: fewer, gentler animations (keep opacity/color).' },
+  { id: 'MOT-06', tier: 'R', title: 'Overshoot / bounce easing', fix: 'Strong ease-out: cubic-bezier(0.23, 1, 0.32, 1).' },
+  { id: 'A11Y-02', tier: 'F', title: 'Focus outline removed without a visible replacement', fix: ':focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }' },
+  { id: 'IMG-01', tier: 'F', title: 'Emoji used as an icon', fix: 'Use one icon set; emoji are never icons.' },
+  { id: 'CPY-07', tier: 'R', title: 'Emoji in heading, button, nav or list label', fix: 'Remove; use an icon from the set only if it carries meaning.' },
+  { id: 'CPY-06', tier: 'R', title: 'Em-dash rhythm in short UI/marketing copy', fix: 'Use a period or comma.' },
+  { id: 'CPY-10', tier: 'R', title: 'Exclamation mark in UI copy', fix: 'Neutral, informative copy.' },
+  { id: 'TYP-08', tier: 'R', title: 'More than 3 font families in the project', fix: '≤ 2 families (+ mono for code).' },
+  { id: 'SYS-01', tier: 'R', title: 'Off-scale spacing value (CSS)', fix: 'Snap to the spacing scale.' },
+  { id: 'WAIVER', tier: 'R', title: 'Invalid or unused waiver', fix: 'Use anti-slop-ignore RULE-ID: reason (>= 24 chars, page-specific). Floor rules cannot be waived.' },
+];
+
+// ---------- config ----------
+function findConfig(start, explicit) {
+  if (explicit) return JSON.parse(fs.readFileSync(explicit, 'utf8'));
+  let dir = path.resolve(start);
+  for (let i = 0; i < 20; i++) {
+    const p = path.join(dir, '.anti-slop.json');
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+    const up = path.dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  return {};
+}
+function globToRe(g) {
+  const s = g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '\u0000').replace(/\*\*/g, '\u0001').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]').replace(/\u0000/g, '(.*/)?').replace(/\u0001/g, '.*');
+  return new RegExp(`(^|/)${s}$`);
+}
+
+// ---------- file collection ----------
+function extOf(file) {
+  if (file.endsWith('.blade.php')) return '.blade.php';
+  return path.extname(file).toLowerCase();
+}
+function kindOf(file) {
+  const e = extOf(file);
+  for (const [k, set] of Object.entries(EXT)) if (set.has(e)) return k;
+  return null;
+}
+function collect(paths, ignoreRes) {
+  const out = [];
+  // Explicitly named files are always scanned; ignorePaths apply to directory walks.
+  const visit = (p, explicit = false) => {
+    let st;
+    try { st = fs.statSync(p); } catch { return; }
+    const rel = path.relative(process.cwd(), p).split(path.sep).join('/');
+    if (!(explicit && st.isFile()) && ignoreRes.some((re) => re.test(rel) || re.test(rel + '/'))) return;
+    if (st.isDirectory()) {
+      if (SKIP_DIRS.has(path.basename(p))) return;
+      for (const e of fs.readdirSync(p)) visit(path.join(p, e));
+    } else if (st.isFile() && ALL_EXT.has(extOf(p)) && st.size <= MAX_BYTES && !/\.min\.(js|css)$/.test(p) && !/(package-lock|pnpm-lock|yarn\.lock|composer\.lock)/.test(p)) {
+      out.push(p);
+    }
+  };
+  paths.forEach((p) => visit(p, true));
+  return out;
+}
+function changedFiles() {
+  try {
+    const a = execFileSync('git', ['diff', '--name-only', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const b = execFileSync('git', ['ls-files', '--others', '--exclude-standard'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return [...new Set((a + '\n' + b).split('\n').filter(Boolean))].filter((f) => fs.existsSync(f));
+  } catch {
+    return null;
+  }
+}
+
+// ---------- waivers ----------
+const WAIVE_RE = /anti-slop-ignore(-file)?\s+([A-Z0-9-]+(?:\s*,\s*[A-Z0-9-]+)*)\s*:?\s*([^*\n]*?)\s*(?:\*\/|-->|\}|$)/g;
+function parseWaivers(lines) {
+  const list = [];
+  lines.forEach((line, i) => {
+    WAIVE_RE.lastIndex = 0;
+    let m;
+    while ((m = WAIVE_RE.exec(line))) {
+      for (const id of m[2].split(',').map((s) => s.trim())) {
+        list.push({ id, file: !!m[1], line: i + 1, reason: (m[3] || '').trim(), used: false });
+      }
+    }
+  });
+  return list;
+}
+
+// ---------- text extraction for copy rules ----------
+const CLASSY = /^[\w:\-[\]/.%#!@()=,&>+~*'"]+$/;
+function looksLikeCode(s) {
+  const t = s.trim();
+  if (!t || !/[\p{L}]/u.test(t)) return true;
+  if (/^(https?:|\/|\.\/|\.\.\/|#|@|[\w-]+\.(js|ts|css|svg|png|jpg|json)$)/.test(t)) return true;
+  const toks = t.split(/\s+/);
+  if (toks.length === 1 && /[-_:/.[\]]/.test(t)) return true;
+  const classy = toks.filter((x) => CLASSY.test(x) && /[-:[\]/]/.test(x)).length;
+  if (classy >= Math.max(1, toks.length / 2)) return true;
+  if (/[{};]|=>|\(\)|\$\{/.test(t) && !/[.!?]$/.test(t)) return true;
+  return false;
+}
+function textSegments(content, kind, rel) {
+  const segs = [];
+  const lineStarts = [0];
+  for (let i = 0; i < content.length; i++) if (content[i] === '\n') lineStarts.push(i + 1);
+  const lineAt = (idx) => {
+    let lo = 0, hi = lineStarts.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= idx) lo = mid; else hi = mid - 1; }
+    return lo + 1;
+  };
+  const push = (text, idx, ctx) => { if (/\p{Extended_Pictographic}/u.test(text) || !looksLikeCode(text)) segs.push({ text: text.replace(/\s+/g, ' ').trim(), line: lineAt(idx), ctx }); };
+
+  if (kind === 'prose') {
+    let inFence = false;
+    content.split('\n').forEach((l, i) => {
+      if (/^\s*```/.test(l)) { inFence = !inFence; return; }
+      if (!inFence && l.trim()) segs.push({ text: l.replace(/^#+\s*|^\s*[-*]\s+/g, '').trim(), line: i + 1, ctx: /^#/.test(l) ? 'heading' : 'text' });
+    });
+    return segs;
+  }
+  if (kind === 'data') {
+    if (!/(locale|i18n|lang|messages|translations|copy|content|strings)/i.test(rel)) return segs;
+    const re = /:\s*"((?:[^"\\]|\\.){2,})"/g;
+    let m;
+    while ((m = re.exec(content))) push(m[1], m.index, 'string');
+    return segs;
+  }
+  if (kind === 'markup' || kind === 'script' || kind === 'native') {
+    // strip <style>/<script type=module> css blocks for markup? keep simple: text nodes + string literals
+    const node = /[>}]([^<>{}]*[\p{L}\p{Extended_Pictographic}][^<>{}]*)(?=[<{])/gu;
+    let m;
+    while ((m = node.exec(content))) {
+      const before = content.slice(Math.max(0, content.lastIndexOf('<', m.index)), m.index + 1);
+      const tag = (before.match(/^<\s*([\w.-]+)/) || [])[1] || '';
+      if (/^(style|script|code|pre)$/i.test(tag)) continue;
+      push(m[1], m.index + 1, tagCtx(tag));
+    }
+    const str = /(["'`])((?:(?!\1)[^\\\n]|\\.){3,}?)\1/g;
+    while ((m = str.exec(content))) {
+      const s = m[2];
+      if (!/\s/.test(s) && s.length < 25) continue;
+      const pre = content.slice(Math.max(0, m.index - 40), m.index);
+      if (/(import|from|require\(|className=|class=|class:|style=|href=|src=|d=|viewBox=|xmlns|@apply|clsx\(|cn\(|cva\(|tw`)\s*\{?\s*$/.test(pre)) continue;
+      push(s, m.index + 1, /(title|label|heading|aria-label|placeholder|alt)\s*[:=]\s*\{?\s*$/i.test(pre) ? 'label' : 'string');
+    }
+    return segs;
+  }
+  return segs;
+}
+function tagCtx(tag) {
+  if (/^h[1-6]$/i.test(tag)) return 'heading';
+  if (/^(button|Button|a|Link|NavLink|li|label|option|summary|th|Badge|Tab|MenuItem)$/.test(tag)) return 'label';
+  return 'text';
+}
+
+// ---------- CSS block helpers ----------
+function cssBlocks(content) {
+  const blocks = [];
+  const re = /([^{}]*)\{([^{}]*)\}/g;
+  let m;
+  while ((m = re.exec(content))) blocks.push({ selector: m[1].trim(), body: m[2], index: m.index + m[1].length });
+  return blocks;
+}
+function styleSource(content, kind) {
+  if (kind === 'style') return [{ text: content, offset: 0 }];
+  const out = [];
+  const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  let m;
+  while ((m = re.exec(content))) out.push({ text: m[1], offset: m.index + m[0].indexOf('>') + 1 });
+  return out;
+}
+const SPACING_OK = new Set([0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96, 112, 120, 128, 144, 160, 192, 224, 256]);
+
+// ---------- scanning ----------
+function scanFile(file, rules, ctx) {
+  const content = fs.readFileSync(file, 'utf8');
+  const rel = path.relative(process.cwd(), file).split(path.sep).join('/') || file;
+  const kind = kindOf(file);
+  const lines = content.split('\n');
+  const findings = [];
+  const lineAtIdx = (idx) => content.slice(0, idx).split('\n').length;
+  const add = (id, tier, title, line, snippet, fix, extra = {}) =>
+    findings.push({ id, tier, title, file: rel, line, snippet: (snippet || '').trim().slice(0, 160), fix, ...extra });
+
+  const codeKinds = new Set(['style', 'markup', 'script', 'native']);
+  const isStyle = kind === 'style';
+
+  // line rules
+  if (codeKinds.has(kind)) {
+    lines.forEach((line, i) => {
+      if (line.length > 2000) return;
+      for (const r of rules.lineRules) {
+        if (r.scope === 'style' && !(isStyle || /<style|style=|css`|styled\./.test(content))) continue;
+        if (!r.re.test(line)) continue;
+        if (r.unlessRe && r.unlessRe.test(line)) continue;
+        add(r.id, r.tier, r.title, i + 1, line, r.fix);
+      }
+    });
+  }
+
+  // motion usage for project-level reduced-motion check
+  if (codeKinds.has(kind) && /(transition|animation|@keyframes|animate-|motion\.|framer-motion|useSpring|gsap)/.test(content)) ctx.usesMotion.push(rel);
+  if (/prefers-reduced-motion|motion-reduce:|motion-safe:|useReducedMotion|reducedMotion|MotionConfig/.test(content)) ctx.handlesReducedMotion = true;
+
+  // fonts
+  const ff = /font-family:\s*([^;}\n]+)/gi;
+  let fm;
+  while ((fm = ff.exec(content))) {
+    const first = fm[1].split(',')[0].trim().replace(/['"]/g, '');
+    if (first && !/^(var\(|inherit|initial|unset|system-ui|-apple-system|sans-serif|serif|monospace|ui-|BlinkMacSystemFont|emoji|math|cursive|fantasy)/i.test(first)) ctx.families.set(first, (ctx.families.get(first) || 0) + 1);
+  }
+
+  // CSS block rules
+  for (const src of styleSource(content, kind)) {
+    for (const b of cssBlocks(src.text)) {
+      const line = lineAtIdx(src.offset + b.index);
+      const body = b.body;
+      if (/text-transform:\s*uppercase/i.test(body)) {
+        const ls = body.match(/letter-spacing:\s*([\d.]+)(em|px|rem)/i);
+        const fs_ = body.match(/font-size:\s*([\d.]+)(px|rem)/i);
+        const small = !fs_ || (fs_[2] === 'px' ? +fs_[1] <= 15 : +fs_[1] <= 0.95);
+        if (ls && small && ((ls[2] === 'px' && +ls[1] >= 1) || (ls[2] !== 'px' && +ls[1] >= 0.05))) add('TYP-06', 'R', 'Uppercase + letter-spacing label (CSS block)', line, b.selector, 'Sentence case, weight 500, no tracking below 16px.');
+      }
+      if (/(^|,|\s)(html|body|:root)(\s*,|\s*$)/.test(b.selector) && /overflow(-x)?:\s*hidden/i.test(body)) add('LAY-12', 'R', 'overflow-x: hidden on html/body (masks overflow bugs)', line, b.selector, 'Fix the overflowing element; overflow-x: clip only as a guard.');
+      if (/^(from|to|[\d.]+%)(\s*,\s*(from|to|[\d.]+%))*$/.test(b.selector) && /(^|;|\s)(width|height|top|left|right|bottom|margin[\w-]*|padding[\w-]*)\s*:/i.test(body)) add('MOT-02', 'F', 'Keyframes animate layout properties', line, `${b.selector} { ${body.trim().slice(0, 80)} }`, 'Animate transform/opacity.');
+      if (/outline(-style)?:\s*(none|0)\b/i.test(body)) {
+        const focusSel = /:focus/.test(b.selector) || /^\*|button|input|a\b|select|textarea/.test(b.selector);
+        const replaced = /box-shadow|border(-color)?:|outline:\s*\d|outline-color/.test(body);
+        if (focusSel && !replaced && !ctx.focusVisibleDefined) add('A11Y-02', 'F', 'Focus outline removed without a visible replacement', line, b.selector, ':focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }');
+      }
+      // spacing off-scale
+      const sp = /(?:^|;|\s)(margin|padding|gap|row-gap|column-gap)(-[\w-]+)?\s*:\s*([^;]+)/gi;
+      let sm;
+      while ((sm = sp.exec(body))) {
+        for (const v of sm[3].matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
+          const n = Math.abs(+v[1]);
+          ctx.inv.spacing.set(n, (ctx.inv.spacing.get(n) || 0) + 1);
+          if (!SPACING_OK.has(n)) add('SYS-01', 'R', 'Off-scale spacing value (CSS)', line, `${sm[1]}${sm[2] || ''}: ${sm[3].trim()}`, 'Snap to the spacing scale.');
+        }
+      }
+    }
+  }
+  if (/:focus-visible/.test(content)) ctx.focusVisibleDefined = true;
+
+  // Tailwind outline-none without replacement
+  lines.forEach((line, i) => {
+    if (/\boutline-none\b/.test(line) && !/(focus-visible:|focus:|focus-within:)(ring|outline|shadow|border)|box-shadow|\bring-\d/.test(line)) add('A11Y-02', 'F', 'Focus outline removed without a visible replacement', i + 1, line, 'Add focus-visible:ring-2 focus-visible:ring-offset-2 (or an outline).');
+  });
+
+  // bounce easing
+  for (const m of content.matchAll(/cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/g)) {
+    const y1 = +m[2], y2 = +m[4];
+    if (y1 < 0 || y1 > 1 || y2 < 0 || y2 > 1) add('MOT-06', 'R', 'Overshoot / bounce easing', lineAtIdx(m.index), m[0], 'Strong ease-out: cubic-bezier(0.23, 1, 0.32, 1).');
+  }
+
+  // inventory (radius, shadow, font-size, weight, color)
+  for (const m of content.matchAll(/border-radius:\s*([^;}\n]+)/gi)) bump(ctx.inv.radius, m[1].trim());
+  for (const m of content.matchAll(/\brounded(-[a-z]{1,2})?-(none|sm|md|lg|xl|2xl|3xl|full|\[[^\]]+\])/g)) bump(ctx.inv.radius, m[0]);
+  for (const m of content.matchAll(/box-shadow:\s*([^;}\n]+)/gi)) bump(ctx.inv.shadow, m[1].trim());
+  for (const m of content.matchAll(/\bshadow-(sm|md|lg|xl|2xl|inner|\[[^\]]+\])/g)) bump(ctx.inv.shadow, m[0]);
+  for (const m of content.matchAll(/font-size:\s*([^;}\n]+)/gi)) bump(ctx.inv.fontSize, m[1].trim());
+  for (const m of content.matchAll(/\btext-(xs|sm|base|lg|xl|[2-9]xl|\[\d[^\]]*\])(?=[\s"'`])/g)) bump(ctx.inv.fontSize, m[0]);
+  for (const m of content.matchAll(/font-weight:\s*(\d{3}|bold|normal)/gi)) bump(ctx.inv.weight, m[1]);
+  for (const m of content.matchAll(/\bfont-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)\b/g)) bump(ctx.inv.weight, m[0]);
+  for (const m of content.matchAll(/#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab)\([^)]*\)/g)) bump(ctx.inv.color, m[0].toLowerCase());
+
+  // copy rules
+  const segs = textSegments(content, kind, rel);
+  for (const s of segs) {
+    const t = s.text;
+    if (!t) continue;
+    for (const r of rules.copyRules) {
+      if (r.kind === 'exact') {
+        const k = t.toLowerCase().replace(/[.!→>›»\s]+$/u, '').trim();
+        if (r.set.has(k)) ctx.ctas.push({ phrase: k, finding: { id: r.id, tier: r.tier, title: r.title, file: rel, line: s.line, snippet: t, fix: r.fix } });
+        continue;
+      }
+      if (r.res.some((re) => re.test(t)) || r.pats.some((re) => re.test(t))) add(r.id, r.tier, r.title, s.line, t, r.fix);
+    }
+    const emoji = /\p{Extended_Pictographic}/u;
+    if (emoji.test(t)) {
+      const onlyEmoji = t.replace(/[\p{Extended_Pictographic}\u200d\ufe0f\s]/gu, '') === '';
+      if (onlyEmoji && t.length <= 8) add('IMG-01', 'F', 'Emoji used as an icon', s.line, t, 'Use one icon set; emoji are never icons.');
+      else if (s.ctx === 'heading' || s.ctx === 'label' || /^\p{Extended_Pictographic}/u.test(t)) add('CPY-07', 'R', 'Emoji in heading, button, nav or list label', s.line, t, 'Remove; use an icon from the set only if it carries meaning.');
+    }
+    if (!/[\p{Script=Cyrillic}]/u.test(t) && t.length < 160 && (t.match(/\s—\s|\w—\w/g) || []).length >= 1 && kind !== 'prose') add('CPY-06', 'R', 'Em-dash rhythm in short UI/marketing copy', s.line, t, 'Use a period or comma.');
+    if (kind !== 'prose' && t.length < 90 && /!\s*$/.test(t) && !/!=|!==/.test(t) && s.ctx !== 'string') add('CPY-10', 'R', 'Exclamation mark in UI copy', s.line, t, 'Neutral, informative copy.');
+  }
+
+  return { findings, lines, rel };
+}
+function bump(map, k) { map.set(k, (map.get(k) || 0) + 1); }
+
+// ---------- main ----------
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) { console.log(HELP); return 0; }
+  if (opts.version) { console.log(VERSION); return 0; }
+  const rules = loadRules();
+
+  if (opts.format === 'rules') {
+    const all = [...rules.lineRules.map((r) => ({ id: r.id, tier: r.tier, title: r.title })), ...rules.copyRules.map((r) => ({ id: r.id, tier: r.tier, title: r.title })), ...PROGRAMMATIC];
+    const seen = new Set();
+    for (const r of all.sort((a, b) => a.id.localeCompare(b.id))) {
+      const k = r.id + r.title;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      console.log(`${r.tier}  ${r.id.padEnd(8)} ${r.title}`);
+    }
+    return 0;
+  }
+
+  const cfg = findConfig(opts.paths[0] || '.', opts.config);
+  const ignoreRes = (cfg.ignorePaths || []).map(globToRe);
+  const off = new Set(Object.entries(cfg.rules || {}).filter(([, v]) => v === 'off').map(([k]) => k));
+
+  let files;
+  if (opts.changed) {
+    const ch = changedFiles();
+    if (!ch) { console.error('--changed needs a git repository'); return 1; }
+    files = collect(ch, ignoreRes);
+  } else {
+    const roots = opts.paths.length ? opts.paths : ['.'];
+    for (const r of roots) if (!fs.existsSync(r)) { console.error(`Not found: ${r}`); return 1; }
+    files = collect(roots, ignoreRes);
+  }
+
+  const ctx = { usesMotion: [], handlesReducedMotion: false, focusVisibleDefined: false, families: new Map(), ctas: [], inv: { spacing: new Map(), radius: new Map(), shadow: new Map(), fontSize: new Map(), weight: new Map(), color: new Map() } };
+  // pre-pass: is :focus-visible defined anywhere?
+  for (const f of files) { try { if (/:focus-visible/.test(fs.readFileSync(f, 'utf8'))) { ctx.focusVisibleDefined = true; break; } } catch {} }
+
+  let findings = [];
+  const perFile = [];
+  for (const f of files) {
+    try {
+      const r = scanFile(f, rules, ctx);
+      perFile.push(r);
+      findings.push(...r.findings);
+    } catch (e) {
+      console.error(`Could not scan ${f}: ${e.message}`);
+    }
+  }
+
+  // repeated stock CTAs (one conventional use is fine)
+  const ctaCount = new Map();
+  ctx.ctas.forEach((c) => ctaCount.set(c.phrase, (ctaCount.get(c.phrase) || 0) + 1));
+  const totalCtas = ctx.ctas.length;
+  if (totalCtas >= 2) ctx.ctas.forEach((c) => findings.push({ ...c.finding, title: `${c.finding.title} (${totalCtas} stock CTAs in scope)` }));
+
+  // project-level rules
+  if (ctx.usesMotion.length && !ctx.handlesReducedMotion) findings.push({ id: 'MOT-03', tier: 'F', title: 'Motion without any prefers-reduced-motion handling', file: ctx.usesMotion[0], line: 1, snippet: `${ctx.usesMotion.length} file(s) animate; none handle reduced motion`, fix: 'Add a reduced-motion path: fewer, gentler animations (keep opacity/color).' });
+  if (ctx.families.size > 3) findings.push({ id: 'TYP-08', tier: 'R', title: 'More than 3 font families', file: '(project)', line: 0, snippet: [...ctx.families.keys()].join(', '), fix: '≤ 2 families (+ mono for code).' });
+
+  // dedupe (same id+file+line)
+  const seen = new Set();
+  findings = findings.filter((f) => { const k = `${f.id}|${f.file}|${f.line}`; if (seen.has(k)) return false; seen.add(k); return true; });
+
+  // waivers
+  const byFile = new Map(perFile.map((p) => [p.rel, p]));
+  const waiverIssues = [];
+  for (const p of perFile) {
+    p.waivers = /\.(md|txt)$/i.test(p.rel) ? [] : parseWaivers(p.lines);
+    for (const w of p.waivers) {
+      if (w.reason.length < 24) waiverIssues.push({ id: 'WAIVER', tier: 'R', title: `Waiver for ${w.id} needs a page-specific reason (>= 24 chars)`, file: p.rel, line: w.line, snippet: p.lines[w.line - 1], fix: 'anti-slop-ignore RULE-ID: reason' });
+    }
+  }
+  const cfgWaive = cfg.waive || [];
+  findings = findings.filter((f) => {
+    if (off.has(f.id) && f.tier !== 'F') return false;
+    const p = byFile.get(f.file);
+    const cw = cfgWaive.find((w) => w.rule === f.id && (!w.path || globToRe(w.path).test(f.file)) && (!w.value || (f.snippet || '').includes(w.value)) && (w.reason || '').length >= 24);
+    if (cw && f.tier !== 'F') { f.waived = cw.reason; return true; }
+    if (!p) return true;
+    const w = p.waivers.find((x) => x.id === f.id && x.reason.length >= 24 && (x.file || x.line === f.line || x.line === f.line - 1));
+    if (!w) return true;
+    w.used = true;
+    if (f.tier === 'F') { waiverIssues.push({ id: 'WAIVER', tier: 'R', title: `Floor rule ${f.id} cannot be waived`, file: f.file, line: w.line, snippet: p.lines[w.line - 1], fix: 'Fix the issue instead.' }); return true; }
+    f.waived = w.reason;
+    return true;
+  });
+  for (const p of perFile) for (const w of p.waivers) if (!w.used && w.reason.length >= 24) waiverIssues.push({ id: 'WAIVER', tier: 'T', title: `Unused waiver for ${w.id}`, file: p.rel, line: w.line, snippet: p.lines[w.line - 1], fix: 'Remove stale waivers.' });
+  findings.push(...waiverIssues);
+
+  findings = findings.filter((f) => TIER_RANK[f.tier] <= TIER_RANK[opts.minTier]);
+  findings.sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.file.localeCompare(b.file) || a.line - b.line);
+
+  const active = findings.filter((f) => !f.waived);
+  const counts = { F: active.filter((f) => f.tier === 'F').length, R: active.filter((f) => f.tier === 'R').length, T: active.filter((f) => f.tier === 'T').length, waived: findings.length - active.length };
+  const exit = counts.F > 0 || (opts.strict && counts.R > 0) ? 2 : 0;
+
+  if (opts.format === 'inventory') { printInventory(ctx, files.length); return 0; }
+  if (opts.format === 'json') { console.log(JSON.stringify({ version: VERSION, files: files.length, counts, findings }, null, 2)); return exit; }
+  if (opts.format === 'sarif') { console.log(JSON.stringify(toSarif(findings, rules), null, 2)); return exit; }
+
+  const shown = active.slice(0, opts.max);
+  if (opts.format === 'brief') {
+    for (const f of shown) console.log(`${f.tier} ${f.id} ${f.file}:${f.line} ${f.title}`);
+    console.log(`-- ${files.length} files · Floor ${counts.F} · Reflex ${counts.R} · Taste ${counts.T}${counts.waived ? ` · waived ${counts.waived}` : ''}`);
+    return exit;
+  }
+  let cur = null;
+  for (const f of shown) {
+    if (f.file !== cur) { cur = f.file; console.log(`\n${cur}`); }
+    console.log(`  ${String(f.line).padStart(5)}  [${f.tier}] ${f.id}  ${f.title}`);
+    if (f.snippet) console.log(`         ${f.snippet}`);
+    console.log(`         fix: ${f.fix}`);
+  }
+  if (active.length > shown.length) console.log(`\n… ${active.length - shown.length} more (use --max or --json)`);
+  console.log(`\nanti-slop ${VERSION}: ${files.length} files · ${TIER_NAME.F} ${counts.F} · ${TIER_NAME.R} ${counts.R} · ${TIER_NAME.T} ${counts.T}${counts.waived ? ` · waived ${counts.waived}` : ''}`);
+  console.log(counts.F ? 'Floor findings must be fixed before shipping.' : 'No Floor findings. A clean scan is a floor, not proof of good design: look at the rendered UI.');
+  return exit;
+}
+
+function printInventory(ctx, n) {
+  const show = (name, map, limit = 40) => {
+    const rows = [...map.entries()].sort((a, b) => b[1] - a[1]);
+    console.log(`\n${name} (${rows.length} distinct)`);
+    rows.slice(0, limit).forEach(([k, v]) => console.log(`  ${String(v).padStart(4)} × ${k}${v === 1 ? '   ← used once' : ''}`));
+    if (rows.length > limit) console.log(`  … ${rows.length - limit} more`);
+  };
+  console.log(`anti-slop inventory · ${n} files`);
+  show('Spacing px (margin/padding/gap in CSS)', new Map([...ctx.inv.spacing.entries()].map(([k, v]) => [`${k}px${SPACING_OK.has(k) ? '' : ' (off-scale)'}`, v])));
+  show('Radius', ctx.inv.radius);
+  show('Shadows', ctx.inv.shadow);
+  show('Font sizes', ctx.inv.fontSize);
+  show('Font weights', ctx.inv.weight);
+  show('Font families', ctx.families);
+  show('Colors (literals)', ctx.inv.color, 30);
+  console.log('\nTargets: ~8 spacing steps, 2–3 radii, ≤ 2 shadows, 6–8 sizes, 2–3 weights, ≤ 2 families, colors via tokens.');
+}
+
+function toSarif(findings, rules) {
+  const ids = [...new Set(findings.map((f) => f.id))];
+  return {
+    version: '2.1.0',
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    runs: [{
+      tool: { driver: { name: 'anti-slop', version: VERSION, informationUri: 'https://github.com/xh4nz1x/anti-slop', rules: ids.map((id) => { const f = findings.find((x) => x.id === id); return { id, shortDescription: { text: f.title }, help: { text: f.fix } }; }) } },
+      results: findings.map((f) => ({
+        ruleId: f.id,
+        level: f.tier === 'F' ? 'error' : f.tier === 'R' ? 'warning' : 'note',
+        message: { text: `${f.title}. Fix: ${f.fix}` },
+        locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: Math.max(1, f.line) } } }],
+        ...(f.waived ? { suppressions: [{ kind: 'inSource', justification: f.waived }] } : {}),
+      })),
+    }],
+  };
+}
+
+process.exitCode = main();

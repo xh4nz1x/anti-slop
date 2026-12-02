@@ -1,0 +1,323 @@
+Anti-Slop Source-Available License (ASSAL) v1.0
+
+Copyright (c) 2026 xh4nz1x
+
+Effective date: 2 December 2026
+
+This is a source-available license. It is not an open source license and has
+not been approved by the Open Source Initiative. The Software may be used
+freely, including commercially, but it may not be copied, repackaged or used
+as the basis for competing tools, except as this license states.
+
+Permission requests: https://github.com/xh4nz1x (open an issue titled
+"License request" or use the contact details listed on the profile) and the
+contact section of https://hanzeproject.work.
+
+--------------------------------------------------------------------------
+1. Definitions
+--------------------------------------------------------------------------
+
+"Licensor" means xh4nz1x, the copyright holder.
+
+"You" means the individual or legal entity exercising rights under this
+license. An entity includes its employees, contractors and agents acting on
+its behalf and within its internal operations.
+
+"Software" means the anti-slop repository and package as published by the
+Licensor, in any version released on or after the effective date.
+
+"Materials" means everything in the Software that the Licensor wrote or
+selected, including: source code; documentation; SKILL.md and its structure;
+rule systems, severity tiers, categories and violation classifications;
+the references/ knowledge base; pattern catalogs and exceptions; workflows
+and procedures; templates (including DESIGN.md, PRODUCT.md and audit report
+templates); the code and logic of slop-scan.mjs and render-check.mjs; rule
+data files; evaluation scenarios, trigger sets and fixtures; adapters for
+other AI agents; installer scripts; and all other original content.
+
+"Output" means anything produced by running or following the Software on
+Your own material: scan results, render-check results, audit findings,
+reports, recommendations, and edits made to Your Work.
+
+"Your Work" means the websites, applications, interfaces, design systems,
+documents, texts and other products You build, audit, improve or deliver
+using the Software.
+
+"Competing Product" means any product, service, course or publication, free
+or paid, whose purpose is to provide a substantial part of the functionality
+or original content of the Software. Examples: another AI skill or prompt
+set, an AI agent plugin, a stand-alone AI agent, a UI or writing linter or
+analyzer, a UI/UX quality checker, an interface audit or redesign system,
+or a course that reproduces the methodology of the Software.
+
+"Substantial Portion" means a part of the Materials that, taken alone or
+together with other parts copied from the Materials, is qualitatively or
+quantitatively significant: for example a whole file, a whole reference or
+workflow, the rule set or tier system, a major part of a catalog or rule
+data file, or the structure and wording of SKILL.md. Short quotations and
+isolated rules are not a Substantial Portion.
+
+"Distribute" means to make a copy of the Software or Materials available to
+anyone outside Your own organization, by any means: publishing, uploading,
+hosting, bundling, listing in a marketplace or registry, or transferring.
+
+"Directory" means a website, index, leaderboard, registry, marketplace,
+package manager or catalog that lists, ranks, links to, or installs skills,
+plugins or packages made by many different authors (for example a skills
+directory or leaderboard, or a command that installs a skill from a
+repository).
+
+"Contribution" means any work submitted to the Licensor for inclusion in the
+Software, for example through a pull request.
+
+--------------------------------------------------------------------------
+2. Grant of rights
+--------------------------------------------------------------------------
+
+Subject to this license, the Licensor grants You a worldwide, royalty-free,
+non-exclusive, non-transferable license, without the right to sublicense, to:
+
+2.1  view, download and clone the public repository;
+2.2  install the Software locally, globally or inside a specific project;
+2.3  run the Software with any compatible AI agent, IDE, CLI tool or system;
+2.4  use every capability of the Software to build, check, audit, improve and
+     redesign interfaces and texts, in personal, educational, work, client
+     and commercial projects;
+2.5  run slop-scan.mjs and render-check.mjs, including in CI/CD, automated
+     checks and internal development processes;
+2.6  use the Software inside a company or team, including a commercial
+     organization, and install it on the computers of its personnel;
+2.7  use it as an employee, contractor or agency while performing paid work
+     for a client;
+2.8  make modifications for Your own internal use, provided You do not
+     Distribute them and they comply with Section 4;
+2.9  create a fork to contribute to the Licensor's project, to submit pull
+     requests, and to keep for private internal use (see Section 6).
+
+No fee is owed for any of the above, including when You use the Software to
+develop commercial products.
+
+--------------------------------------------------------------------------
+3. Output and Your Work
+--------------------------------------------------------------------------
+
+3.1  Output and Your Work are not Materials. The Licensor claims no rights
+     in them and imposes no restriction on their use, including commercial
+     use, sale and delivery to clients.
+3.2  Example: You may use the Software to audit a client's online shop, fix
+     the problems found, and sell the result to the client.
+3.3  Section 3 does not permit copying Materials into Output in a way that
+     would amount to Distributing a Substantial Portion of the Materials.
+     Quoting rule IDs, finding titles and short fix suggestions that the
+     Software itself prints in its output is permitted.
+
+--------------------------------------------------------------------------
+4. Restrictions
+--------------------------------------------------------------------------
+
+Without the Licensor's prior written permission, You must not:
+
+A. Derivative tools
+4.1  use Materials, in whole or as a Substantial Portion, to create a
+     Competing Product, whether by copying, adaptation, translation,
+     rewording, renaming or repackaging;
+
+B. Copying the intellectual content
+4.2  copy, reproduce, adapt or Distribute a Substantial Portion of the
+     Materials for use in a product, service, course or publication other
+     than Your own internal use under Section 2;
+
+C. Distribution
+4.3  publish copies of the Software or a Substantial Portion of it on any
+     third-party platform in Your own name or as Your own;
+4.4  upload a copy of the Software or any part of it to a Directory as Your
+     own listing or product, under a name other than "anti-slop", in modified
+     form, or from a source other than the Licensor's official repository
+     (listing, linking and installing as described in Section 5.8 is
+     permitted);
+4.5  rename the Software and Distribute it as Your own product;
+4.6  remove or alter authorship, copyright or license notices in order to
+     claim authorship;
+4.7  publish modified versions as a stand-alone public product;
+
+D. Commercialization
+4.8  sell the Software, or any part of it, or sell access to it as a
+     stand-alone paid tool;
+4.9  include the Software in a paid subscription or SaaS product where it is
+     offered to Your customers as a stand-alone value or feature;
+4.10 rent, lease or sublicense the Materials, or grant third parties paid
+     access to the functionality of the Software as a separate service;
+4.11 use Materials to create a commercial Competing Product.
+
+4.12 Section 4 restricts what You do with the Materials. It does not
+     restrict how You use the Software for its intended purpose.
+
+--------------------------------------------------------------------------
+5. What this license does not restrict
+--------------------------------------------------------------------------
+
+Section 5 has priority over Section 4. Nothing in this license prevents You
+from:
+
+5.1  building a similar tool from scratch without copying Materials;
+5.2  using publicly available UI/UX, accessibility and writing principles,
+     standards (such as WCAG) and generally known review methods;
+5.3  developing Your own rules and methodologies;
+5.4  using Output, findings and recommendations;
+5.5  quoting short excerpts, with attribution, for commentary, criticism,
+     teaching about the Software, or other uses permitted by applicable law
+     (such as fair use or fair dealing);
+5.6  linking to the Software, describing it, recommending it, and telling
+     others where to obtain it from the Licensor's official repository;
+5.7  using the Software in any way that copyright law does not reserve to
+     the Licensor;
+5.8  operating or submitting to a Directory: a Directory, or anyone on its
+     behalf, may list the Software, link to the official repository, show
+     its name, description, README excerpts, statistics and rankings, and
+     install or mirror it for users, provided that the copy (a) comes from
+     the Licensor's official repository, (b) is unmodified, (c) keeps its
+     name, LICENSE and notices, (d) is credited to the Licensor and links to
+     the official repository, and (e) is not sold and is not presented as the
+     Directory's own or anyone else's product. No permission request is
+     needed for this. Section 4.4 applies to anything outside these
+     conditions.
+
+The Licensor claims no exclusive right in ideas, concepts, facts, methods of
+work or common practice. The protection in this license is limited to the
+Licensor's original expression: the wording, selection, structure and code of
+the Materials.
+
+--------------------------------------------------------------------------
+6. Forks, modifications and contributions
+--------------------------------------------------------------------------
+
+6.1  A public fork is permitted only as a contribution fork: it is kept in
+     order to prepare pull requests to the Licensor's repository, it keeps
+     this license and all notices unchanged, it is not presented as a
+     separate product, and it is not listed in any marketplace or catalog.
+6.2  Private modifications for internal use are permitted and need not be
+     shared with the Licensor.
+6.3  By submitting a Contribution You confirm that You have the right to
+     submit it, and You license it to the Licensor and to all recipients of
+     the Software under this license. You also grant the Licensor a
+     perpetual, worldwide, non-exclusive, royalty-free right to use,
+     modify and Distribute the Contribution as part of the Software and its
+     future versions, including under other license terms and under
+     separate commercial licenses. You keep the copyright in Your
+     Contribution. No assignment of rights is required.
+6.4  Submitting a Contribution gives You no right to Distribute the Software
+     or to use it commercially beyond Section 2.
+
+--------------------------------------------------------------------------
+7. Notices
+--------------------------------------------------------------------------
+
+7.1  Every permitted copy of the Software or of a Substantial Portion of the
+     Materials must keep this LICENSE file and the line
+     "Copyright (c) 2026 xh4nz1x".
+7.2  A permitted internal modification must keep the copyright and license
+     notices that appear in the original files it contains.
+7.3  If a permitted modification is shared within Your organization, it must
+     state that it is modified and name the original Software.
+7.4  Notices need not appear in Output or in Your Work.
+
+--------------------------------------------------------------------------
+8. Third-party components
+--------------------------------------------------------------------------
+
+8.1  This license applies only to the Licensor's own Materials. It does not
+     apply to third-party components, libraries, tools or content, which
+     remain under their own licenses.
+8.2  At the effective date the Software contains no third-party code.
+     Optional tools it can use at run time (for example a browser automation
+     library or a system browser) are not part of the Software and are
+     governed by their own licenses.
+8.3  If third-party material is added, it will be listed in a NOTICE file
+     with its license, and it is not covered by the Licensor's exclusive
+     rights.
+
+--------------------------------------------------------------------------
+9. Additional permissions and commercial licenses
+--------------------------------------------------------------------------
+
+9.1  The Licensor may grant permission for actions that Section 4
+     prohibits. A permission is valid only in writing, signed or sent by the
+     Licensor, and covers only what it states.
+9.2  The Licensor may issue separate commercial licenses and other
+     agreements, and may grant different rights to different persons.
+9.3  Requests: see the contact details at the top of this license.
+9.4  Example: if You want to include the Software in Your own commercial
+     product, You need a separate written permission.
+
+--------------------------------------------------------------------------
+10. Prior copies
+--------------------------------------------------------------------------
+
+This license applies to the Software as published by the Licensor from the
+effective date. It does not claim to withdraw rights that someone lawfully
+received in a copy of the Software before the effective date under the terms
+that applied to that copy. Those terms continue to apply to that copy only.
+Copies obtained from the Licensor's repository after the effective date are
+licensed under this license.
+
+--------------------------------------------------------------------------
+11. Term and termination
+--------------------------------------------------------------------------
+
+11.1 This license lasts for the duration of the copyright in the Materials.
+11.2 If You breach this license, Your rights under it end automatically.
+11.3 Your rights are reinstated if You cure the breach within 30 days after
+     the Licensor notifies You of it (or after You become aware of it),
+     unless it is a repeated breach: if You breach again after reinstatement,
+     the termination is permanent unless the Licensor agrees otherwise in
+     writing.
+11.4 Termination does not affect Output or Your Work created while the license
+     was in force.
+11.5 After termination You must stop using, and delete copies of, the
+     Software, except where the law requires You to keep them.
+11.6 Sections 1, 5, 10, 11, 12, 13 and 14 survive termination.
+11.7 Nothing in this Section removes any right that applicable law gives You
+     regardless of this license.
+
+--------------------------------------------------------------------------
+12. Disclaimer of warranty
+--------------------------------------------------------------------------
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR
+A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. THE LICENSOR DOES NOT
+WARRANT THAT THE SOFTWARE IS ERROR-FREE, THAT IT WILL OPERATE WITHOUT
+INTERRUPTION, OR THAT ITS OUTPUT IS CORRECT OR COMPLETE.
+
+--------------------------------------------------------------------------
+13. Limitation of liability
+--------------------------------------------------------------------------
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR IS NOT LIABLE FOR
+INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOSS
+OF DATA, PROFIT OR REVENUE, ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE
+OR THIS LICENSE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+Nothing in this license excludes or limits liability that cannot be excluded
+or limited under applicable law.
+
+--------------------------------------------------------------------------
+14. General
+--------------------------------------------------------------------------
+
+14.1 Interpretation. Use of the Software for its intended purpose is
+     permitted. Where a use could fall under both Section 4 and Section 5,
+     Section 5 applies. Headings are for convenience only.
+14.2 Severability. If a provision is held unenforceable, it is limited to
+     the minimum extent necessary and the rest of this license continues.
+14.3 No waiver. Failure to enforce a provision is not a waiver of it.
+     Waivers must be in writing.
+14.4 Entire license. This license, together with any written permission under
+     Section 9, is the whole agreement about the Software. The Licensor may
+     publish new versions of this license for new releases of the Software.
+     A new version does not change the terms of a copy You already received.
+14.5 This license does not select a governing law or a forum. Mandatory rules
+     of the law that applies to You or to the Licensor are not displaced.
+14.6 No technical restriction. The Software does not contain activation,
+     license checks, telemetry or DRM, and none will be added by this
+     license.

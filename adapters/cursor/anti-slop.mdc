@@ -1,0 +1,9 @@
+---
+description: Anti-slop UI rules. Apply when creating, reviewing or changing UI (pages, components, styles, copy, mobile screens).
+globs: ["**/*.{tsx,jsx,vue,svelte,astro,html,css,scss}", "**/*.{swift,kt,dart}"]
+alwaysApply: false
+---
+For UI work, follow the anti-slop skill in `.cursor/skills/anti-slop/SKILL.md` (or `.agents/skills/anti-slop/SKILL.md`).
+Pick a mode first (Lite for small changes: read only SKILL.md + references/quick-reference.md; Standard/Deep for pages, audits, redesigns).
+Never ship: invented metrics/testimonials/logos, dead buttons or fake sends, contrast below 4.5:1, missing focus-visible, horizontal overflow, `transition: all`, cards inside cards, emoji as icons, missing loading/empty/error states.
+Run `node .cursor/skills/anti-slop/scripts/slop-scan.mjs <changed files> --brief` before finishing. Say what you verified and what you didn't.

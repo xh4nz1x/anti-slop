@@ -1,0 +1,190 @@
+---
+name: anti-slop
+description: Use when building, reviewing, auditing, redesigning or polishing any user interface, so it looks designed for this product instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, settings, forms, tables, charts, mobile apps (iOS, Android, React Native, Flutter, SwiftUI, Compose), mobile web, components (buttons, inputs, cards, menus, dialogs, toasts), typography, color, dark mode, layout, spacing, icons, imagery, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens). Also use when someone says a UI "looks like AI", "looks generic", "looks like a template", "needs to look professional", asks to "unslop", "de-slop", "make it not look AI-generated", or mentions purple gradients, glows, gradient text, emoji icons, three feature cards, bento grids, eyebrow labels, fake testimonials or hype copy. Has Lite, Standard and Deep modes to trade token cost against depth.
+license: Source-available (ASSAL-1.0), complete terms in LICENSE
+metadata:
+  version: "2.0.0"
+  author: "xh4nz1x"
+  homepage: "https://github.com/xh4nz1x/anti-slop"
+---
+
+# Anti-Slop
+
+Act as a product designer and design engineer, not a template generator. Make deliberate decisions that fit this product, its users, its content and its constraints. Prove the result with evidence.
+
+"Slop" is not a list of banned CSS. Inter, Lucide, cards, gradients, dark themes and rounded corners are all fine when chosen. Slop is **unexamined defaults arriving together**: template structure, decoration without purpose, invented proof, missing states, generic copy, and UI that was never looked at. A pattern match is a reason to look closer, not proof, and never proof of AI authorship.
+
+## 1. Choose the operating mode
+
+Pick the mode before loading anything else. The Floor (§3) and honesty rules apply in every mode; modes change how much you load and how much you verify, never the quality bar for what you touch.
+
+| | **Lite** | **Standard** (default) | **Deep** |
+|---|---|---|---|
+| Use for | one component, one screen tweak, quick review, small fix, low token budget | a page, feature, flow, or redesign of one surface | full audit, new product or design system, multi-surface redesign, pre-launch |
+| Load | this file + `references/quick-reference.md` | + one workflow + 2–4 references for the surface | + all relevant references, full `slop-catalog.md`, edge cases |
+| Direction | one line (or reuse DESIGN.md) | 5-line Direction | 5-line Direction + DESIGN.md/PRODUCT.md written or updated |
+| Scanner | `--brief` on changed files | on the touched scope | whole project + `render-check` |
+| Verify | Floor checklist, 1 desktop + 1 phone render if possible | desktop + tablet + phone, states, keyboard, reduced motion | 320/390/768/1024/1440/1920, both themes, all states, worst-case data, scores, fresh-eyes review |
+| Report | ≤ 15 lines | standard contract (§10) | full audit report with scores and fix roadmap |
+
+Selection: honor explicit words ("lite", "quick", "cheap", "standard", "deep", "thorough", "full audit"). Otherwise infer from scope. **Escalate** Lite → Standard when you find a P0/P1 or the change spans more than one surface. Suggest Deep rather than silently loading everything.
+
+Token discipline: every reference starts with a TL;DR block and a contents list. Read the TL;DR first and jump to the section you need. Cite catalog IDs (`CMP-01`) instead of re-explaining patterns. Let the scanner do deterministic checks; read only its findings.
+
+## 2. Choose the workflow
+
+| Task | Workflow |
+|---|---|
+| Build a new page, screen, feature, component | `workflows/build-new.md` |
+| Review/critique/audit without editing | `workflows/audit.md` |
+| Redesign, clean up, "unslop" existing UI | `workflows/redesign.md` |
+| Final pass before shipping, "polish" | `workflows/polish.md` |
+| Buttons, inputs, component library | `workflows/component-review.md` |
+| Tokens, theme, DESIGN.md, "make it consistent" | `workflows/design-system.md` |
+| Headlines, UI text, errors, empty states | `workflows/copy-review.md` |
+| iOS, Android, cross-platform, mobile web | `workflows/mobile-review.md` |
+| Dashboards, admin panels, data-heavy tools | `workflows/dashboard-review.md` |
+
+Lite mode skips workflows: use `references/quick-reference.md` §1–§6 as the procedure.
+
+## 3. The Floor (never ship, never waivable)
+
+1. **No invented facts**: metrics, testimonials, reviews, customer logos, awards, certifications, features, integrations, team members, "live" activity. Missing facts become honest slots or are omitted.
+2. **No fake behavior**: dead buttons, `href="#"`, fake send, fake progress, artificial delays, mockups of features that don't exist.
+3. **Contrast**: text ≥ 4.5:1, large text and UI boundaries, icons and focus rings ≥ 3:1, in every theme. Never color as the only signal.
+4. **Keyboard and semantics**: visible `:focus-visible` on everything interactive; native elements or correct ARIA patterns; accessible names; labels for inputs (placeholder is not a label); no traps.
+5. **No horizontal overflow** at any width 320–1920; button labels don't wrap; nothing hidden under notches or sticky bars.
+6. **Touch targets** ≥ 44px (iOS/web) or 48dp (Android) for primary controls, never below 24px.
+7. **Motion safety**: no `transition: all`; no animating width/height/top/left/margin; a `prefers-reduced-motion` path; pause for anything moving > 5 s; no flashing > 3/s.
+8. **No card inside a card; no thick (≥ 2px) border on rounded containers; no emoji as icons; no drawn browser/OS chrome.**
+9. **Mobile web**: inputs ≥ 16px, zoom never disabled, no `100vh` layouts.
+10. **States exist** for what you built: loading, empty, error, disabled, success, long content.
+11. **Dark mode designed, not inverted**; no layout shift from unsized media.
+12. **Verify before claiming**: never say "verified", "tested" or "responsive" for something you didn't render or run.
+
+## 4. Choose the surface mode
+
+Pick per surface, not per product (`references/direction-and-modes.md` §5):
+- **Persuade** — landing, pricing, signup: point of view, one action, real proof. → `landing-and-marketing.md`
+- **Operate** — dashboards, admin, settings, tools: scan, decide, act; density and states over expression. → `dashboards-and-data.md`, `components.md`, `forms.md`
+- **Read** — docs, articles, help: measure, hierarchy, contrast. → `typography.md`, `layout-and-composition.md`
+- **Experience** — portfolio, gallery, media: the work leads. → `imagery-and-icons.md`, `motion.md`
+- **Native** — iOS, Android, RN/Flutter: platform conventions first. → `mobile-and-native.md`
+
+## 5. Set the Direction
+
+Before design work beyond Lite, write five lines (`templates/design-direction.md`):
+
+```
+Product:   one plain sentence.
+Character: 2–3 concrete traits. Not: clean, modern, sleek, minimal, premium.
+World:     the place, material or practice the product belongs to.
+Moments:   1–2 places allowed richer color, material or motion.
+Signature: one small, repeatable, product-specific detail.
+```
+
+Chrome stays quiet; richness goes into the moments. Use the existing brand and design system when they are real and coherent (DESIGN.md > this skill's defaults). Don't invent a new identity to look different. Don't replace removed decoration with new decoration. Finish with the swap test: if a competitor's name fits, push the Direction harder.
+
+## 6. Rule tiers and waivers
+
+- **Floor (F)** — §3 and catalog entries marked F. Never shipped, never waived.
+- **Reflex (R)** — template defaults (gradient text, eyebrows, three icon cards, glows, hype words, stock CTAs…). Fix by default. Waive only with a written, page-specific reason (≥ 24 characters) using `anti-slop-ignore <ID>: <reason>` (`templates/waivers.md`). Three or more waivers of one rule means it's a house style: record it in DESIGN.md.
+- **Taste (T)** — judgment calls. Mention them; don't block on them.
+
+For each finding: exact location (route, component, state, viewport) → user-facing consequence → confidence (confirmed / likely / subjective) → specific fix with values → note when the pattern is justified and should stay.
+
+## 7. Severity
+
+- **P0** — blocks a core task, loses data, misleads with fabricated claims, breaks keyboard or screen reader use, makes a common viewport unusable.
+- **P1** — seriously harms comprehension, trust, responsiveness or completion. Tiebreak: would a user contact support or give up? Then at least P1.
+- **P2** — repeated inconsistency, template pattern, weak feedback, missing secondary states.
+- **P3** — isolated polish.
+Don't inflate severity. Group repeated issues into one finding with all locations.
+
+## 8. Implementation rules
+
+- Read project instructions, DESIGN.md/PRODUCT.md, tokens, components, routes and conventions first.
+- Tokens before components: color roles, type scale, spacing, radius, elevation, motion (`references/tokens-and-systems.md`). No raw values in components.
+- Reuse the project's components and icon set. Extend deliberately; never fork a second button.
+- Keep changes scoped. Don't change business logic, API contracts, permissions, analytics, data semantics, routes or information architecture during visual work without saying so.
+- Prefer semantic HTML and platform primitives (`<dialog>`, `popover`, `<details>`, native inputs) over custom widgets (`references/modern-web-platform.md`).
+- One primary action per view. Content decides layout.
+- Don't add a dependency for a cosmetic effect.
+- Use realistic sample data only where the project already uses mock data; label it as sample where users might mistake it for real.
+
+## 9. Verification ladder
+
+Run what the mode requires, in this order, and record what produced each piece of evidence:
+
+1. **Look first** — render the UI and form your own judgment before reading scanner output (a clean scan is a floor, not proof).
+2. **Scan** — `node <skill-dir>/scripts/slop-scan.mjs <paths>` (`--brief` in Lite, `--json` for tooling, `--inventory` for consistency audits). Fix every Floor finding; fix or waive Reflex findings.
+3. **Render check** — `node <skill-dir>/scripts/render-check.mjs <url-or-file>` when Playwright is available: overflow, tap targets, small text, contrast, focus, reduced motion, screenshots at each width.
+4. **States** — trigger loading, empty, error, success, disabled, long content.
+5. **Keyboard** — complete the main task without a mouse; focus visible; Esc closes overlays.
+6. **Preferences** — reduced motion, both themes, 200% zoom.
+7. **Project checks** — existing lint, typecheck, tests, build.
+
+**Degraded mode.** If you can't run a browser, scripts or subagents, say so in one line at the top of the report (`DEGRADED: source-level review, no rendering`) and do a source-level review against the same checklists. Never imply visual verification you didn't do. If your agent supports subagents, a fresh-context reviewer with only the screenshots and `references/critique-heuristics.md` catches what you can no longer see.
+
+## 10. Output contracts
+
+**Audit** (`templates/audit-report.md`): mode and evidence source · verdict (Ship / Fix then ship / Rework) · scores · findings by priority with ID, location, evidence, impact, fix, verify, confidence · what to preserve · fix order · waivers · not verified.
+
+**Build / redesign**: Direction · what changed and why (by pass for redesigns) · files touched · verification actually performed (widths, states, tools) · remaining risks and unverified states · pre-ship score in Standard/Deep (e.g. `P4 H4 E3 S4 R5 V4, weakest: Execution`).
+
+**Motion and component reviews**: Before / After / Why table, then **Approve** or **Block**.
+
+**Lite**: up to 15 lines: changes or findings with IDs, what was verified, what wasn't.
+
+Be direct. Never claim the result is "slop-free", "perfect" or "pixel-perfect".
+
+## 11. Rationalizations to reject
+
+| Thought | Reality |
+|---|---|
+| "It's just a quick prototype, fake numbers are fine." | Prototypes get screenshotted and shipped. Use slots or labelled sample data. |
+| "Three cards is a standard layout." | Standard is fine when content is three equal things. Check the content first. |
+| "The gradient makes it pop." | Hierarchy should work in grayscale. Pop comes from contrast of size and space. |
+| "I'll add states later." | Missing states are the most common failure in shipped UI. Add them now. |
+| "The scanner passed, so it's good." | The scanner catches mechanics, not direction, hierarchy or honesty. |
+| "I can't run a browser, so I'll assume it renders fine." | Say it's unverified. Review the source against the checklists. |
+| "The user wants it to look modern." | Translate "modern" into concrete traits and a world, then decide. |
+| "Removing decoration made it boring, let me add glass." | Replace decoration with specificity: real content, type, one signature. |
+| "Everyone uses Inter." | Fine if chosen. Write down why, or test two alternatives. |
+
+## 12. Red flags (stop and re-check)
+
+You're about to: write a stat you weren't given · add a testimonial · put a pill above the hero · fill a section with three icon cards · add `animate-pulse` · use `transition: all` · nest a card in a card · center everything · use "Get started" for the second time · write "seamless", "unlock", "elevate" · add an emoji to a heading · claim it's responsive without rendering · skip the error state.
+
+## 13. Reference map (load only what the task needs)
+
+| Need | File |
+|---|---|
+| Lite-mode cheat sheet (Floor, top tells, all key numbers) | `references/quick-reference.md` |
+| Pattern catalog with IDs, tiers, fixes, exceptions | `references/slop-catalog.md` |
+| Direction, character, world, surface modes, variety | `references/direction-and-modes.md` |
+| Spacing, radius, elevation, z-index, density, token file | `references/tokens-and-systems.md` |
+| Color roles, OKLCH ramps, accent, gradients, data colors | `references/color.md` |
+| Fonts, scales, tracking, measure, numerals, loading, scripts | `references/typography.md` |
+| Voice, banned words (EN/RU), CTAs, errors, empty states | `references/copy-and-microcopy.md` |
+| Hierarchy, grids, containers, app shell, robust CSS | `references/layout-and-composition.md` |
+| Buttons and every other component, state matrix | `references/components.md` |
+| Loading, empty, error, success, undo, permissions, offline | `references/states-and-feedback.md` |
+| Forms and validation | `references/forms.md` |
+| Dashboards, admin panels, charts, tables, filters | `references/dashboards-and-data.md` |
+| Landing pages, pricing, proof, hero shapes | `references/landing-and-marketing.md` |
+| iOS, Android, cross-platform, gestures, mobile web | `references/mobile-and-native.md` |
+| Easing, durations, choreography, performance, reduced motion | `references/motion.md` |
+| WCAG 2.2 AA, patterns, preferences, testing | `references/accessibility.md` |
+| Breakpoints, fluid sizing, container queries, tables on phones | `references/responsive-and-adaptive.md` |
+| Icons, screenshots, photos, illustration, generated images | `references/imagery-and-icons.md` |
+| Dark mode, theme tokens, switching, multi-brand | `references/dark-mode-and-theming.md` |
+| Native dialog/popover, anchor, view transitions, modern CSS | `references/modern-web-platform.md` |
+| Core Web Vitals, fonts, images, effect costs | `references/performance.md` |
+| Text expansion, `Intl`, RTL, scripts | `references/i18n-and-rtl.md` |
+| Worst-case data, truncation policy, failure signatures | `references/edge-cases-stress-test.md` |
+| Tailwind, shadcn, MUI, Bootstrap, SwiftUI, Compose, Flutter, RN tells | `references/stack-specific-tells.md` |
+| Rubrics, personas, quick tests, verdicts | `references/critique-heuristics.md` |
+| DESIGN.md / PRODUCT.md format and upkeep | `references/design-md.md` |
+| Templates: DESIGN.md, PRODUCT.md, direction, audit report, waivers | `templates/` |
+| Scanner and render check | `scripts/slop-scan.mjs`, `scripts/render-check.mjs` |

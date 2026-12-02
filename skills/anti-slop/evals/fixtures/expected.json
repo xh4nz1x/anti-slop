@@ -1,0 +1,21 @@
+{
+  "$comment": "Minimum findings each fixture must produce (tests fail if any are missing). Clean fixtures must produce zero Floor and zero Reflex findings.",
+  "slop-landing.html": {
+    "mustInclude": ["MOB-07", "MOB-05", "MOT-01", "A11Y-02", "MOT-02", "A11Y-03", "A11Y-04", "CMP-12", "IMG-01", "TRU-08", "LAY-12", "COL-06", "COL-01", "COL-02", "TYP-07", "TYP-06", "COL-04", "MOT-07", "CMP-07", "MOT-04", "MOT-06", "MOT-11", "SYS-11", "COL-17", "IMG-03", "CPY-14", "CPY-07", "TYP-02", "CPY-01", "CPY-02", "CPY-03", "CPY-06", "CPY-08", "CPY-09", "CPY-05", "CPY-04", "CPY-16", "CPY-10"],
+    "exitCode": 2
+  },
+  "slop-dashboard.tsx": {
+    "mustInclude": ["MOB-05", "MOT-01", "CMP-08", "TYP-10", "A11Y-03", "A11Y-02", "MOT-02", "IMG-03", "SYS-01", "COL-01", "COL-02", "TYP-07", "TYP-06", "COL-04", "MOT-09", "MOT-04", "CMP-07", "MOT-07", "CPY-08", "COL-06", "LAY-12", "SYS-11", "CPY-10"],
+    "exitCode": 2
+  },
+  "slop-ru.md": {
+    "mustInclude": ["CPY-01", "CPY-03", "CPY-14", "CPY-09", "CPY-05", "CPY-04"],
+    "exitCode": 0
+  },
+  "clean-landing.html": {
+    "mustInclude": [],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
+  }
+}

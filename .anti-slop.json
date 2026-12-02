@@ -1,0 +1,12 @@
+{
+  "ignorePaths": [
+    "skills/anti-slop/references/**",
+    "skills/anti-slop/templates/**",
+    "skills/anti-slop/evals/**",
+    "skills/anti-slop/scripts/**",
+    "tests/**",
+    "tools/**",
+    "adapters/**",
+    "skills/anti-slop/SKILL.md"
+  ]
+}

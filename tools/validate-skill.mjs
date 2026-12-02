@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+// Validates the skill package: Agent Skills frontmatter spec, size budgets (incl. Lite-mode token budget),
+// reference structure (TL;DR + contents), relative links, and forbidden strings.
+// Usage: node tools/validate-skill.mjs [skills/anti-slop]
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SKILL = path.resolve(process.argv[2] || path.join(ROOT, 'skills', 'anti-slop'));
+const errors = [];
+const warns = [];
+const err = (m) => errors.push(m);
+const warn = (m) => warns.push(m);
+
+const ALLOWED_KEYS = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
+const LITE_TOKEN_BUDGET = 8000; // SKILL.md + quick-reference.md, estimated at chars / 4
+const FORBIDDEN = (process.env.ANTI_SLOP_FORBIDDEN || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+function read(p) { return fs.readFileSync(p, 'utf8'); }
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', '.git'].includes(e.name)) continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out); else out.push(p);
+  }
+  return out;
+}
+
+// 1. frontmatter
+const skillMd = read(path.join(SKILL, 'SKILL.md'));
+const fm = skillMd.match(/^---\n([\s\S]*?)\n---\n/);
+if (!fm) err('SKILL.md: missing YAML frontmatter');
+else {
+  const keys = [...fm[1].matchAll(/^([A-Za-z][\w-]*):/gm)].map((m) => m[1]);
+  for (const k of keys) if (!ALLOWED_KEYS.has(k)) err(`SKILL.md: top-level key "${k}" is not in the Agent Skills spec (put it under metadata)`);
+  const name = (fm[1].match(/^name:\s*(.+)$/m) || [])[1]?.trim();
+  if (!name) err('SKILL.md: name is required');
+  else {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) || name.length > 64) err(`SKILL.md: invalid name "${name}"`);
+    if (name !== path.basename(SKILL)) err(`SKILL.md: name "${name}" must equal directory "${path.basename(SKILL)}"`);
+  }
+  const desc = (fm[1].match(/^description:\s*(.+)$/m) || [])[1]?.trim();
+  if (!desc) err('SKILL.md: description is required');
+  else if (desc.length > 1024) err(`SKILL.md: description is ${desc.length} chars (max 1024)`);
+  else if (!/^Use when/i.test(desc)) warn('SKILL.md: description should start with "Use when…"');
+}
+
+// 2. size budgets
+const skillLines = skillMd.split('\n').length;
+if (skillLines > 500) err(`SKILL.md: ${skillLines} lines (max 500)`);
+const quick = path.join(SKILL, 'references', 'quick-reference.md');
+if (!fs.existsSync(quick)) err('references/quick-reference.md is required for Lite mode');
+else {
+  const tokens = Math.round((skillMd.length + read(quick).length) / 4);
+  if (tokens > LITE_TOKEN_BUDGET) err(`Lite mode set is ~${tokens} tokens (budget ${LITE_TOKEN_BUDGET})`);
+  else console.log(`Lite mode context: ~${tokens} tokens (budget ${LITE_TOKEN_BUDGET})`);
+}
+
+// 3. references structure
+for (const f of fs.readdirSync(path.join(SKILL, 'references')).filter((f) => f.endsWith('.md'))) {
+  const p = path.join(SKILL, 'references', f);
+  const t = read(p);
+  const head = t.split('\n').slice(0, 4).join('\n');
+  if (!/>\s*\*\*TL;DR\*\*/.test(head)) err(`references/${f}: must start with a "> **TL;DR**" block after the title`);
+  const lines = t.split('\n').length;
+  if (lines > 120 && !/^## Contents/m.test(t)) err(`references/${f}: ${lines} lines without a "## Contents" section`);
+}
+
+// 4. links: every backticked relative path that looks like a skill file must exist
+const files = walk(SKILL);
+const mdFiles = files.filter((f) => f.endsWith('.md'));
+for (const f of mdFiles) {
+  const t = read(f);
+  for (const m of t.matchAll(/`((?:references|workflows|templates|scripts)\/[\w./-]+?\.(?:md|mjs|json))`/g)) {
+    if (!fs.existsSync(path.join(SKILL, m[1]))) err(`${path.relative(SKILL, f)}: broken reference ${m[1]}`);
+  }
+  for (const m of t.matchAll(/`([a-z0-9-]+\.md)`/g)) {
+    const name = m[1];
+    if (['DESIGN.md', 'PRODUCT.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md'].includes(name)) continue;
+    const exists = [path.join(SKILL, 'references', name), path.join(SKILL, 'workflows', name), path.join(SKILL, 'templates', name)].some((p) => fs.existsSync(p));
+    if (!exists) err(`${path.relative(SKILL, f)}: unknown file ${name}`);
+  }
+}
+
+// 5. forbidden strings across the whole repo (set ANTI_SLOP_FORBIDDEN=word1,word2)
+if (FORBIDDEN.length) {
+  for (const f of walk(ROOT)) {
+    if (/\.(png|jpg|webp|gif|ico)$/.test(f)) continue;
+    const t = read(f).toLowerCase();
+    for (const w of FORBIDDEN) if (t.includes(w.toLowerCase())) err(`${path.relative(ROOT, f)}: contains forbidden string "${w}"`);
+  }
+}
+
+for (const w of warns) console.log(`warn  ${w}`);
+for (const e of errors) console.log(`error ${e}`);
+console.log(errors.length ? `✖ ${errors.length} error(s)` : `✔ skill package valid (${files.length} files)`);
+process.exitCode = errors.length ? 1 : 0;

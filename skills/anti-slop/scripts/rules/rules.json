@@ -1,0 +1,299 @@
+{
+  "$comment": "Line-based regex rules for slop-scan. scope: code = raw source lines; text = user-visible text segments (copy); style = CSS-like files and <style> blocks only. 'unless' suppresses a match when the same line matches it. Programmatic rules (block-level CSS, project-level, copy word lists) live in slop-scan.mjs and copy-words.json. IDs map to references/slop-catalog.md.",
+  "rules": [
+    {
+      "id": "COL-01",
+      "tier": "R",
+      "scope": "code",
+      "title": "Default indigo/violet gradient",
+      "pattern": "\\b(from|via)-(indigo|violet|purple|fuchsia)-\\d{2,3}\\b.*\\bto-(purple|violet|pink|fuchsia|indigo|blue)-\\d{2,3}\\b|linear-gradient\\([^)]*(#6366f1|#4f46e5|#8b5cf6|#7c3aed|#a855f7|#9333ea|#a78bfa|#c084fc)",
+      "flags": "i",
+      "fix": "One flat accent chosen from the product's world; use it for actions only."
+    },
+    {
+      "id": "COL-02",
+      "tier": "R",
+      "scope": "code",
+      "title": "Gradient-filled text",
+      "pattern": "\\bbg-clip-text\\b|background-clip:\\s*text|-webkit-background-clip:\\s*text",
+      "flags": "i",
+      "fix": "Solid ink color; emphasis from size, weight or a line break."
+    },
+    {
+      "id": "COL-04",
+      "tier": "R",
+      "scope": "code",
+      "title": "Colored glow shadow",
+      "pattern": "shadow-\\[0_0_([89]|\\d{2,})px|\\bshadow-(purple|violet|indigo|blue|cyan|sky|pink|fuchsia|emerald|teal|rose)-\\d{3}|box-shadow:\\s*0(px)?\\s+0(px)?\\s+([89]|\\d{2,})px\\s+(\\d+px\\s+)?(rgba?\\((?!\\s*0\\s*,\\s*0\\s*,\\s*0)|#(?!000)|hsla?\\(|oklch\\()",
+      "flags": "i",
+      "unless": "focus|ring|outline",
+      "fix": "No shadow, or a tight neutral shadow with a real offset for real elevation."
+    },
+    {
+      "id": "COL-06",
+      "tier": "R",
+      "scope": "code",
+      "title": "Blurred decorative blob/orb",
+      "pattern": "(\\babsolute\\b.*\\b(blur-(2xl|3xl)|blur-\\[\\d{2,}px\\])\\b)|(\\b(blur-(2xl|3xl)|blur-\\[\\d{2,}px\\]).*\\babsolute\\b)|filter:\\s*blur\\(\\s*([4-9]\\d|\\d{3,})px",
+      "flags": "i",
+      "fix": "Remove; fill the space with the product, a real visual, or nothing."
+    },
+    {
+      "id": "COL-07",
+      "tier": "T",
+      "scope": "code",
+      "title": "Glass / backdrop blur",
+      "pattern": "\\bbackdrop-blur(-\\w+)?\\b|backdrop-filter:\\s*blur",
+      "flags": "i",
+      "fix": "Solid surface unless the element floats over real media/content; add a prefers-reduced-transparency fallback."
+    },
+    {
+      "id": "COL-14",
+      "tier": "T",
+      "scope": "style",
+      "title": "Pure black/white as page or ink color",
+      "pattern": "^\\s*(background(-color)?|color)\\s*:\\s*(#000(000)?|#fff(fff)?|black|white)\\s*(!important)?\\s*;",
+      "flags": "i",
+      "fix": "Tuned, slightly tinted neutrals from tokens (e.g. ink ~L 20%, paper ~L 98% in OKLCH)."
+    },
+    {
+      "id": "COL-17",
+      "tier": "R",
+      "scope": "code",
+      "title": "Decorative dot/grid/noise background",
+      "pattern": "radial-gradient\\([^)]*\\b1(\\.5)?px,\\s*transparent|bg-\\[radial-gradient|feTurbulence|(?<![\\w-])bg-grid(-\\w+)?\\b|(?<![\\w-])bg-dot(s|ted)?(-\\w+)?\\b",
+      "flags": "i",
+      "fix": "Remove unless the canvas really is a grid (editor, CAD, whiteboard)."
+    },
+    {
+      "id": "TYP-02",
+      "tier": "R",
+      "scope": "code",
+      "title": "Italic word inside a heading",
+      "pattern": "<h[1-3][^>]*>[^<]*<(em|i)\\b|<h[1-3][^>]*>[^<]*<span[^>]*\\b(italic|font-serif)\\b",
+      "flags": "i",
+      "fix": "One voice per headline; emphasize with weight or a line break."
+    },
+    {
+      "id": "TYP-06",
+      "tier": "R",
+      "scope": "code",
+      "title": "Tracked uppercase small label (eyebrow)",
+      "pattern": "(\\buppercase\\b.*\\btracking-(wide|wider|widest|\\[0?\\.\\d+em\\])\\b)|(\\btracking-(wide|wider|widest|\\[0?\\.\\d+em\\])\\b.*\\buppercase\\b)",
+      "flags": "i",
+      "unless": "kbd|sku|badge-code",
+      "fix": "Sentence case, weight 500, no tracking below 16px; delete eyebrows that restate the heading."
+    },
+    {
+      "id": "TYP-07",
+      "tier": "R",
+      "scope": "code",
+      "title": "Heavy weight by reflex (800/900)",
+      "pattern": "\\bfont-(extrabold|black)\\b|font-weight:\\s*(800|900)\\b",
+      "flags": "i",
+      "fix": "2–3 weights (e.g. 400/500/600); hierarchy from size."
+    },
+    {
+      "id": "TYP-10",
+      "tier": "F",
+      "scope": "code",
+      "title": "Text smaller than 11px",
+      "pattern": "\\btext-\\[(\\d|10)(\\.\\d+)?px\\]|font-size:\\s*([0-9]|10)(\\.\\d+)?px",
+      "flags": "i",
+      "fix": "Nothing below 11px; 12–13px for captions/labels."
+    },
+    {
+      "id": "MOT-01",
+      "tier": "F",
+      "scope": "code",
+      "title": "transition: all",
+      "pattern": "transition:\\s*all\\b|\\btransition-all\\b|transition-property:\\s*all\\b",
+      "flags": "i",
+      "fix": "Name properties: transition: background-color 150ms, transform 150ms."
+    },
+    {
+      "id": "MOT-02",
+      "tier": "F",
+      "scope": "code",
+      "title": "Transition on layout properties",
+      "pattern": "transition(-property)?[\"']?\\s*:\\s*[\"'`]?[^;{}\"'`]*\\b(width|height|top|left|right|bottom|margin(-\\w+)?|padding(-\\w+)?|max-height)\\b|transition-\\[(width|height|top|left|margin|padding|max-height)",
+      "flags": "i",
+      "fix": "Animate transform/opacity; use grid-template-rows 0fr→1fr or interpolate-size for height."
+    },
+    {
+      "id": "MOT-04",
+      "tier": "R",
+      "scope": "code",
+      "title": "Looping attention animation",
+      "pattern": "\\banimate-(pulse|ping|bounce|spin-slow|shimmer|marquee|float|glow)\\b|animation:[^;]*\\binfinite\\b|animation-iteration-count:\\s*infinite",
+      "flags": "i",
+      "unless": "skeleton|spinner|loading|loader|progress|busy",
+      "fix": "Motion only on change; anything moving > 5s needs a pause control."
+    },
+    {
+      "id": "MOT-07",
+      "tier": "R",
+      "scope": "code",
+      "title": "ease-in on UI transitions",
+      "pattern": "(transition|animation)(-timing-function)?:[^;]*\\bease-in\\b(?!-out)|\\bease-in\\b(?!-out)(?=[\\s\"'`])",
+      "flags": "i",
+      "fix": "ease-out for enter/exit (cubic-bezier(0.23, 1, 0.32, 1)); ease-in-out for on-screen movement."
+    },
+    {
+      "id": "MOT-09",
+      "tier": "R",
+      "scope": "code",
+      "title": "Scale-up hover",
+      "pattern": "hover:scale-1(0[3-9]|[1-9]\\d)\\b|hover:-?rotate-|group-hover:scale-1(0[5-9]|[1-9]\\d)\\b",
+      "flags": "i",
+      "fix": "One subtle hover signal: color/border step or 1–2px lift."
+    },
+    {
+      "id": "MOT-11",
+      "tier": "R",
+      "scope": "code",
+      "title": "Entrance from scale(0)",
+      "pattern": "scale\\(\\s*0\\s*\\)|\\bscale-0\\b",
+      "flags": "i",
+      "fix": "Start from scale(0.95) + opacity 0; transform-origin at the trigger."
+    },
+    {
+      "id": "MOT-12",
+      "tier": "R",
+      "scope": "code",
+      "title": "Scroll-jacking / smooth-scroll library",
+      "pattern": "from\\s+['\"](lenis|@studio-freight/lenis|locomotive-scroll)['\"]|ScrollSmoother|require\\(['\"](lenis|locomotive-scroll)['\"]\\)",
+      "flags": "",
+      "fix": "Native scroll."
+    },
+    {
+      "id": "CMP-07",
+      "tier": "R",
+      "scope": "code",
+      "title": "Side-stripe card border",
+      "pattern": "\\bborder-[ls]-(2|4|8)\\b|border-(left|inline-start):\\s*([2-9]|\\d{2})px\\s+solid|border-(left|inline-start)-width:\\s*([2-9]|\\d{2})px",
+      "flags": "i",
+      "unless": "blockquote|diff|gutter|focus|selected|active|aria-current|timeline",
+      "fix": "Let a list be a list; one callout style for real asides, without the stripe."
+    },
+    {
+      "id": "CMP-08",
+      "tier": "F",
+      "scope": "code",
+      "title": "Thick border on rounded container",
+      "pattern": "(\\bborder-(2|4|8)\\b.*\\brounded-(lg|xl|2xl|3xl)\\b)|(\\brounded-(lg|xl|2xl|3xl)\\b.*\\bborder-(2|4|8)\\b)",
+      "flags": "i",
+      "unless": "focus|ring|selected|checked|active|aria-|data-state|spinner|animate-spin|avatar|rounded-full",
+      "fix": "Hairline, spacing or a tint instead of a thick border."
+    },
+    {
+      "id": "CMP-12",
+      "tier": "F",
+      "scope": "code",
+      "title": "Drawn browser/OS window chrome",
+      "pattern": "#ff5f5[67]|#ffbd2e|#27c93f|#28c840|#febc2e|traffic-?light",
+      "flags": "i",
+      "fix": "Real screenshot, cropped; no fake chrome."
+    },
+    {
+      "id": "IMG-03",
+      "tier": "R",
+      "scope": "code",
+      "title": "Sparkles as the AI icon",
+      "pattern": "<Sparkles?(Icon)?\\b|\\bSparkles?(Icon)?\\s*\\(|✨",
+      "flags": "",
+      "fix": "A functional icon or a word."
+    },
+    {
+      "id": "A11Y-03",
+      "tier": "F",
+      "scope": "code",
+      "title": "Clickable div/span without role",
+      "pattern": "<(div|span|li|td|img)\\b(?![^>]*\\brole=)[^>]*\\bon(Click|click)=",
+      "flags": "",
+      "fix": "<button> or <a href>; otherwise role + tabIndex + key handlers."
+    },
+    {
+      "id": "A11Y-04",
+      "tier": "F",
+      "scope": "code",
+      "title": "Image without alt",
+      "pattern": "<img\\b(?![^>]*\\balt=)(?![^>]*\\{\\.\\.\\.)[^>]*>",
+      "flags": "i",
+      "fix": "Meaningful alt for content images; alt=\"\" for decorative ones."
+    },
+    {
+      "id": "FRM-01",
+      "tier": "T",
+      "scope": "code",
+      "title": "Placeholder possibly used as label (check for a visible <label>)",
+      "pattern": "<(input|textarea|Input|Textarea)\\b(?![^>]*\\b(aria-label|aria-labelledby|id)=)(?![^>]*type=[\"'](hidden|submit|button|checkbox|radio)[\"'])[^>]*\\bplaceholder=",
+      "flags": "",
+      "fix": "Visible <label for> above the field; placeholder only as an example."
+    },
+    {
+      "id": "MOB-05",
+      "tier": "F",
+      "scope": "code",
+      "title": "100vh layout (mobile viewport bug)",
+      "pattern": "(?<![sdl])\\b100vh\\b|\\bh-screen\\b|\\bmin-h-screen\\b|\\bmax-h-screen\\b",
+      "flags": "",
+      "unless": "dvh|svh|@supports",
+      "fix": "100dvh for app shells, 100svh for heroes (h-dvh / min-h-svh)."
+    },
+    {
+      "id": "MOB-07",
+      "tier": "F",
+      "scope": "code",
+      "title": "Zoom disabled",
+      "pattern": "user-scalable\\s*=\\s*(no|0)|maximum-scale\\s*=\\s*1(\\.0)?\\b",
+      "flags": "i",
+      "fix": "Never disable zoom."
+    },
+    {
+      "id": "LAY-12",
+      "tier": "R",
+      "scope": "code",
+      "title": "100vw width (causes horizontal overflow)",
+      "pattern": "width:\\s*100vw|\\bw-screen\\b|\\bmin-w-screen\\b",
+      "flags": "i",
+      "fix": "width: 100% (or min(100%, …)); 100vw includes the scrollbar."
+    },
+    {
+      "id": "SYS-01",
+      "tier": "R",
+      "scope": "code",
+      "title": "Arbitrary spacing value",
+      "pattern": "(?<![\\w-])-?(m|mx|my|mt|mb|ml|mr|ms|me|p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y|space-x|space-y|inset|top|left|right|bottom)-\\[-?\\d+(\\.\\d+)?(px|rem|em)\\]",
+      "flags": "",
+      "fix": "Snap to the spacing scale (4 8 12 16 20 24 32 40 48 64 80 96 128)."
+    },
+    {
+      "id": "SYS-11",
+      "tier": "R",
+      "scope": "code",
+      "title": "z-index war",
+      "pattern": "z-index:\\s*\\d{4,}|\\bz-\\[\\d{3,}\\]",
+      "flags": "i",
+      "fix": "z-index ladder tokens (dropdown 100 … tooltip 700) or the top layer (dialog/popover)."
+    },
+    {
+      "id": "TRU-08",
+      "tier": "R",
+      "scope": "code",
+      "title": "Default framework page title/metadata",
+      "pattern": "<title>\\s*(React App|Vite \\+ React( \\+ TS)?|Create Next App|Vite App|Svelte ?Kit app|Document)\\s*</title>|title:\\s*['\"](Create Next App|React App)['\"]",
+      "flags": "i",
+      "fix": "Page-specific title, description, OG image and favicon."
+    },
+    {
+      "id": "TYP-01",
+      "tier": "T",
+      "scope": "code",
+      "title": "Default font (decision not documented)",
+      "pattern": "font-family:\\s*['\"]?(Inter|Geist|Roboto|Poppins|Montserrat|Open Sans|Lato)\\b|\\b(Inter|Geist|Poppins|Montserrat)\\(\\s*\\{|fonts\\.googleapis\\.com/css2?\\?family=(Inter|Poppins|Montserrat|Roboto)\\b",
+      "flags": "",
+      "fix": "Fine if chosen: document why in DESIGN.md, or test 2 alternatives that fit the product's character."
+    }
+  ]
+}

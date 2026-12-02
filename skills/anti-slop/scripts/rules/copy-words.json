@@ -1,0 +1,80 @@
+{
+  "$comment": "Copy lint data for slop-scan (user-visible text only). Patterns are case-insensitive regex fragments matched with word-ish boundaries. Extend per language; keep IDs aligned with references/slop-catalog.md.",
+  "hype": {
+    "id": "CPY-01", "tier": "R", "title": "Hype vocabulary",
+    "fix": "Say what the product actually does: a noun, a number, a consequence.",
+    "en": [
+      "unlock(s|ed|ing)?", "unleash(es|ed|ing)?", "elevate(s|d)?", "empower(s|ed|ing)?", "supercharg(e|es|ed|ing)", "turbocharg(e|es|ed|ing)",
+      "seamless(ly)?", "effortless(ly)?", "frictionless", "revolutioni[sz](e|es|ed|ing)", "revolutionary", "game[- ]chang(ing|er)",
+      "next[- ]gen(eration)?", "cutting[- ]edge", "state[- ]of[- ]the[- ]art", "world[- ]class", "best[- ]in[- ]class", "industry[- ]leading",
+      "robust", "future[- ]proof", "leverag(e|es|ing)", "streamlin(e|es|ed|ing)", "synerg(y|ies)", "holistic", "delve", "harness(es|ing)?",
+      "in today'?s fast[- ]paced world", "take (it|your \\w+) to the next level", "all[- ]in[- ]one", "one[- ]stop", "reimagin(e|ed|ing)",
+      "transformative", "magical(ly)?", "like magic", "boost your productivity", "built for the future", "unparalleled", "skyrocket"
+    ],
+    "ru": [
+      "революционн\\w*", "инновационн\\w*", "передов\\w*", "бесшовн\\w*", "раскро(й|йте|ет) (ваш |свой |весь )?потенциал\\w*", "выве(ди|дите|дет) на новый уровень",
+      "прокача(й|йте|ет)\\w*", "вс[её] в одном", "лучшее решение", "комплексн\\w* подход\\w*", "в современном мире", "в эпоху цифровизации",
+      "откройте для себя", "погрузитесь в", "идеально подход\\w*", "станьте частью", "легко и просто", "магия", "волшебн\\w*",
+      "не имеющ\\w* аналогов", "уникальн\\w* решени\\w*", "эффективн\\w* решени\\w*"
+    ]
+  },
+  "portable": {
+    "id": "CPY-02", "tier": "R", "title": "Portable headline phrase",
+    "fix": "Name audience + job + outcome; if a competitor could use it unchanged, rewrite.",
+    "en": [
+      "build faster", "ship faster", "ship smarter", "work smarter", "for modern teams", "the (all-in-one|only) platform", "the future of \\w+",
+      "your \\w+, (supercharged|reimagined|simplified)", "made simple", "the smarter way to", "everything you need to"
+    ],
+    "ru": ["работайте эффективнее", "для современных команд", "будущее \\w+ уже здесь", "всё, что нужно для"]
+  },
+  "contrast": {
+    "id": "CPY-03", "tier": "R", "title": "AI contrast formula",
+    "fix": "State the point directly.",
+    "en": ["\\bit'?s not (just |only |merely )?(about |a |an )?[\\w -]{1,30}[,;—–-]+ (it'?s|but)\\b", "\\bmore than just\\b", "\\bnot just (a|an|another)\\b", "\\bisn'?t just (a|an|another)\\b"],
+    "ru": ["\\bэто не просто\\b", "\\bне просто [^.,]{1,40}, а\\b", "\\bбольше, чем просто\\b"]
+  },
+  "faux": {
+    "id": "CPY-05", "tier": "R", "title": "Faux-insight setup",
+    "fix": "Cut the setup and make the claim.",
+    "en": ["here'?s the thing", "what nobody tells you", "the (uncomfortable|hard|simple) truth", "spoiler:", "the secret (is|to)", "let'?s be honest", "here'?s the kicker", "but here'?s the catch"],
+    "ru": ["вот в ч[её]м (дело|секрет)", "о ч[её]м никто не говорит", "горькая правда", "спойлер:"]
+  },
+  "ai_sticker": {
+    "id": "CPY-14", "tier": "R", "title": "\"AI-powered\" sticker",
+    "fix": "Describe what it does; mention AI where it changes trust or behavior.",
+    "en": ["ai[- ]powered", "powered by ai", "ai[- ]driven", "ai[- ]first"],
+    "ru": ["на базе (ии|искусственного интеллекта)", "с помощью (ии|искусственного интеллекта)", "умн\\w+ ии"]
+  },
+  "placeholder": {
+    "id": "CPY-16", "tier": "R", "title": "Placeholder content",
+    "fix": "Realistic, consistent sample data labelled as sample, or real content.",
+    "en": ["lorem ipsum", "dolor sit amet", "john doe", "jane doe", "acme (corp|inc)", "\\[x\\]", "\\b123,456\\b", "company name here"],
+    "ru": ["иван иванов", "рыба текст", "текст-рыба"]
+  },
+  "stats": {
+    "id": "CPY-09", "tier": "R", "title": "Unsourced stat/claim (Floor if invented)",
+    "fix": "Show only measured numbers with source, period and definition; otherwise remove or leave an honest slot.",
+    "en": [
+      "\\b\\d[\\d,.]*\\s*[kKmM]?\\+\\s*(happy |active )?(teams|users|customers|companies|developers|businesses|creators|clients)",
+      "trusted by (\\d|thousands|millions|leading|top)", "loved by (\\d|thousands|millions)", "99\\.9+\\s*%\\s*uptime", "\\b\\d+(\\.\\d+)?x\\s+(faster|more|better|cheaper)",
+      "\\b[45]\\.\\d\\s*(★|stars?|/\\s*5)", "#1 (rated|choice)"
+    ],
+    "ru": ["\\b\\d[\\d\\s,.]*\\+?\\s*(довольных |активных )?(клиентов|пользователей|компаний|команд)", "нам доверяют", "в \\d+ раз(а)? быстрее", "№\\s?1 (на рынке|в)"]
+  },
+  "cta": {
+    "id": "CPY-08", "tier": "R", "title": "Stock CTA (repeated)",
+    "fix": "Verb + object naming what they get: \"Start 14-day trial\", \"See pricing\".",
+    "exact": ["get started", "get started now", "get started for free", "learn more", "try for free", "try it free", "try now", "explore", "book a demo", "sign up now", "start now", "discover more", "find out more", "узнать больше", "начать", "подробнее", "попробовать бесплатно", "оставить заявку"]
+  },
+  "greeting": {
+    "id": "CPY-10", "tier": "R", "title": "Greeting / exclamation chrome",
+    "fix": "Neutral, informative copy; no exclamation marks in UI.",
+    "en": ["welcome back\\b", "\\boops\\b", "\\bwoohoo\\b", "\\byay\\b", "awesome!", "you'?re all set!"],
+    "ru": ["\\bупс\\b", "\\bура!", "добро пожаловать,? [\\wа-яё{}$.]+\\s*!"]
+  },
+  "triad": {
+    "id": "CPY-04", "tier": "R", "title": "Dot-joined slogan / rhythmic triad",
+    "fix": "One concrete sentence about the most important property.",
+    "patterns": ["^\\s*[\\p{L}-]+\\s*[·•|]\\s*[\\p{L}-]+\\s*[·•|]\\s*[\\p{L}-]+\\s*$", "^\\s*[\\p{Lu}][\\p{Ll}]+\\.\\s+[\\p{Lu}][\\p{Ll}]+\\.\\s+[\\p{Lu}][\\p{Ll}]+\\.\\s*$"]
+  }
+}
