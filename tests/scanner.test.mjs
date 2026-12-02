@@ -24,7 +24,8 @@ function scanJson(target, cwd) {
 for (const [file, exp] of Object.entries(expected)) {
   if (file.startsWith('$')) continue;
   test(`fixture ${file}`, () => {
-    const { code, data } = scanJson(path.join(FIX, file));
+    const r = scan(['--json', ...(exp.config ? ['--config', path.join(FIX, exp.config)] : []), path.join(FIX, file)]);
+    const code = r.code, data = JSON.parse(r.out);
     const ids = new Set(data.findings.filter((f) => !f.waived).map((f) => f.id));
     const missing = exp.mustInclude.filter((id) => !ids.has(id));
     assert.deepEqual(missing, [], `missing rule hits: ${missing.join(', ')}`);
@@ -95,4 +96,56 @@ test('copy rules do not fire inside class names or import paths', () => {
   ].join('\n'));
   const { data } = scanJson(dir, dir);
   assert.equal(data.findings.filter((f) => f.id === 'CPY-01').length, 0);
+});
+
+test('MOT-21: animation in an unguarded file is flagged only when the project has no global reset', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  fs.writeFileSync(path.join(dir, 'a.css'), '@media (prefers-reduced-motion: reduce) { .x { animation: none; } }\n.x { animation: rise 200ms; }\n@keyframes rise { from { opacity: 0 } to { opacity: 1 } }');
+  fs.writeFileSync(path.join(dir, 'b.tsx'), "import { motion } from 'framer-motion';\nexport const P = () => <motion.div animate={{ opacity: 1 }} />;");
+  assert.ok(scanJson(dir, dir).data.findings.some((f) => f.id === 'MOT-21' && f.file === 'b.tsx'));
+  fs.writeFileSync(path.join(dir, 'reset.css'), '@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 0.01ms; transition-duration: 0.01ms; } }');
+  assert.equal(scanJson(dir, dir).data.findings.filter((f) => f.id === 'MOT-21').length, 0);
+});
+
+test('allow list and spacingScale in config suppress project-specific values', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  fs.writeFileSync(path.join(dir, 'a.css'), '.a { padding: 13px; font-weight: 800; }');
+  assert.ok(scanJson(dir, dir).data.findings.some((f) => f.id === 'SYS-01'));
+  fs.writeFileSync(path.join(dir, '.anti-slop.json'), JSON.stringify({ spacingScale: [0, 13], allow: { 'TYP-07': ['font-weight: 800'] } }));
+  const ids = scanJson(dir, dir).data.findings.map((f) => f.id);
+  assert.ok(!ids.includes('SYS-01') && !ids.includes('TYP-07'));
+});
+
+test('arrows, (c), (tm) and bare check marks are not emoji (no IMG-01 / CPY-07)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  fs.writeFileSync(path.join(dir, 'a.html'), '<a href="/x">Docs ↗</a><p>© 2026 Example ✔ done</p>');
+  assert.equal(scanJson(dir, dir).data.findings.filter((f) => f.id === 'IMG-01' || f.id === 'CPY-07').length, 0);
+  fs.writeFileSync(path.join(dir, 'b.html'), '<button>🚀</button><h2>✨ Features</h2>');
+  const ids = scanJson(dir, dir).data.findings.map((f) => f.id);
+  assert.ok(ids.includes('IMG-01') && ids.includes('CPY-07'), 'real emoji still flagged');
+});
+
+test('an unreadable folder is skipped instead of crashing the scan', { skip: typeof process.getuid === 'function' && process.getuid() === 0 }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  fs.writeFileSync(path.join(dir, 'a.css'), '.a { transition: all 1s; }');
+  const locked = path.join(dir, 'locked');
+  fs.mkdirSync(locked);
+  fs.writeFileSync(path.join(locked, 'b.css'), '.b {}');
+  fs.chmodSync(locked, 0o000);
+  try {
+    const r = scan(['--json', '.'], dir);
+    assert.ok(r.code === 0 || r.code === 2, `exit ${r.code}: ${r.err}`);
+    assert.ok(JSON.parse(r.out).findings.some((f) => f.id === 'MOT-01'));
+  } finally { fs.chmodSync(locked, 0o755); }
+});
+
+test('agent config folders are skipped when walking, scanned when named; virtualenv folders are always skipped', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  fs.mkdirSync(path.join(dir, '.claude', 'skills', 'x'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude', 'skills', 'x', 'SKILL.md'), 'Unlock the power of seamless, revolutionary workflows.');
+  fs.mkdirSync(path.join(dir, '.venv', 'lib'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.venv', 'lib', 'a.css'), '.a { transition: all 1s; }');
+  fs.writeFileSync(path.join(dir, 'ok.css'), '.b { color: #123456; }');
+  assert.equal(scanJson('.', dir).data.findings.filter((f) => f.file.startsWith('.claude') || f.file.startsWith('.venv')).length, 0);
+  assert.ok(scanJson('.claude', dir).data.findings.some((f) => f.id === 'CPY-01'));
 });

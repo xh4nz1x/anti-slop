@@ -1,0 +1,1 @@
+The tenant shall pay rent on or before the first day of each month. If rent is more than five days late, the landlord may charge a late fee of 5% of the monthly rent. The tenant shall notify the landlord in writing of any repair needed. The landlord shall respond within seven days.

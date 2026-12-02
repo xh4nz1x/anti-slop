@@ -1,0 +1,3 @@
+@media (prefers-reduced-motion: no-preference) { .enter { animation: rise 300ms ease-out; } }
+@media (prefers-reduced-motion: reduce) { .enter { animation: none; } }
+@keyframes rise { from { opacity: 0; } to { opacity: 1; } }

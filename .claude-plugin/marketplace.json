@@ -1,13 +1,13 @@
 {
   "name": "anti-slop",
   "owner": { "name": "xh4nz1x", "url": "https://github.com/xh4nz1x" },
-  "metadata": { "description": "Anti-slop design skill for coding agents", "version": "2.0.0" },
+  "metadata": { "description": "Anti-slop design skill for coding agents", "version": "3.0.0" },
   "plugins": [
     {
       "name": "anti-slop",
       "source": "./",
       "description": "Build, audit and redesign UI so it looks designed for the product, not generated. Lite/Standard/Deep modes, scanner, render check.",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "license": "LicenseRef-ASSAL-1.0",
       "category": "design"
     }

@@ -23,7 +23,7 @@
 - Server-render or statically generate marketing pages; content visible without JS.
 - Inline critical CSS for above-the-fold where the stack supports it; defer non-critical scripts.
 - `fetchpriority="high"` on the LCP image; don't lazy-load it.
-- `preconnect` to critical third-party origins; audit third-party scripts (chat, analytics, A/B) — each costs.
+- `preconnect` to critical third-party origins; audit third-party scripts (chat, analytics, A/B), each costs.
 
 ## 3. Fonts
 - WOFF2, `unicode-range` subsets per script, variable fonts when they replace ≥ 3 static files.

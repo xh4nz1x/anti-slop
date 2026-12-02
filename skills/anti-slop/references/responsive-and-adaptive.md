@@ -38,7 +38,7 @@ h1 { font-size: clamp(2.125rem, 1.4rem + 3vw, 4.5rem); }   /* rem + vw, never ba
 .card-list { container-type: inline-size; }
 @container (min-width: 520px) { .card { grid-template-columns: 160px minmax(0, 1fr); } }
 ```
-Use when a component appears in different widths (sidebar vs main). `container-type: size` needs a definite height — usually you want `inline-size`.
+Use when a component appears in different widths (sidebar vs main). `container-type: size` needs a definite height, usually you want `inline-size`.
 
 ## 5. Navigation
 - Desktop: visible nav (top for ≤ 5–6 items, sidebar for more).

@@ -2,19 +2,20 @@
 // anti-slop render check: verifies the *rendered* UI at several widths.
 // Optional dependency: playwright or playwright-core (+ a Chromium/Chrome). Nothing else.
 // Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920]
-//        [--out dir] [--theme light|dark|both] [--json] [--brief] [--no-focus]
+//        [--out dir] [--theme light|dark|both] [--json] [--brief] [--no-focus] [--no-axe] [--no-integrity] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]
 // Exit: 0 = no Floor findings, 2 = Floor findings, 3 = Playwright/browser unavailable, 1 = error.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const DEFAULT_WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const HEIGHT_FOR = (w) => (w <= 430 ? 844 : w <= 1024 ? 1024 : w <= 1440 ? 900 : 1080);
 
 function parseArgs(argv) {
-  const o = { target: null, widths: DEFAULT_WIDTHS, out: null, theme: 'light', format: 'text', focus: true };
+  const o = { target: null, widths: DEFAULT_WIDTHS, out: null, theme: 'light', format: 'text', focus: true, axe: true, integrity: true, limits: { sizes: 10, colors: 12, radii: 4, shadows: 3 } };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--widths') o.widths = argv[++i].split(',').map(Number).filter(Boolean);
@@ -23,6 +24,9 @@ function parseArgs(argv) {
     else if (a === '--json') o.format = 'json';
     else if (a === '--brief') o.format = 'brief';
     else if (a === '--no-focus') o.focus = false;
+    else if (a === '--no-axe') o.axe = false;
+    else if (a === '--no-integrity') o.integrity = false;
+    else if (a === '--integrity-limits') for (const kv of (argv[++i] || '').split(',')) { const [k, v] = kv.split('='); if (k in o.limits && Number(v) > 0) o.limits[k] = Number(v); }
     else if (a === '-h' || a === '--help') o.help = true;
     else o.target = a;
   }
@@ -40,6 +44,43 @@ async function loadPlaywright() {
   }
   return null;
 }
+// axe-core is optional: used when it resolves from the project, the skill folder or a global install.
+function findAxe() {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  for (const base of [path.join(process.cwd(), 'noop.js'), path.join(here, 'noop.js')]) {
+    try { return createRequire(base).resolve('axe-core/axe.min.js'); } catch {}
+  }
+  const globalDirs = [process.env.NODE_PATH, process.env.npm_config_prefix && path.join(process.env.npm_config_prefix, 'lib', 'node_modules')].filter(Boolean).flatMap((d) => d.split(path.delimiter));
+  for (const d of globalDirs) { const f = path.join(d, 'axe-core', 'axe.min.js'); if (fs.existsSync(f)) return f; }
+  return null;
+}
+
+// Runs inside the page: whole-page integrity metrics (consistency, hierarchy, repetition).
+function integrityAudit() {
+  const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const sizes = new Set(), colors = new Set(), radii = new Set(), shadows = new Set();
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!vis(el)) continue;
+    const s = getComputedStyle(el);
+    const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (hasText) { sizes.add(s.fontSize); colors.add(s.color); }
+    if (s.borderRadius && s.borderRadius !== '0px') radii.add(s.borderRadius);
+    if (s.boxShadow && s.boxShadow !== 'none') shadows.add(s.boxShadow);
+  }
+  const heads = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(vis).map((h) => +h.tagName[1]);
+  let skipped = 0;
+  heads.forEach((h, i) => { if (i && h > heads[i - 1] + 1) skipped++; });
+  const bgOf = (el) => getComputedStyle(el).backgroundColor;
+  const solid = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return false; const p = m[1].split(',').map((x) => parseFloat(x)); return (p[3] ?? 1) > 0.9; };
+  const page = bgOf(document.body);
+  const firstScreenButtons = [...document.querySelectorAll('button, a[role="button"], a[class*="btn"], a[class*="button"], [class*="cta"]')].filter((el) => vis(el) && el.getBoundingClientRect().top < innerHeight && solid(bgOf(el)) && bgOf(el) !== page).length;
+  const top = [...(document.querySelector('main') || document.body).children].filter(vis);
+  const sig = (el) => el.tagName + ':' + [...el.children].slice(0, 6).map((c) => c.tagName + c.children.length).join(',');
+  let run = 1, maxRun = 1;
+  for (let i = 1; i < top.length; i++) { run = sig(top[i]) === sig(top[i - 1]) && top[i].children.length > 1 ? run + 1 : 1; maxRun = Math.max(maxRun, run); }
+  return { fontSizes: sizes.size, colors: colors.size, radii: radii.size, shadows: shadows.size, h1: heads.filter((h) => h === 1).length, skippedHeadingLevels: skipped, firstScreenButtons, repeatedSectionRun: maxRun };
+}
+
 function findChrome() {
   const env = process.env.CHROME_PATH || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   if (env && fs.existsSync(env)) return env;
@@ -101,6 +142,15 @@ function pageAudit() {
     }
   }
   out.imagesNoAlt = [...document.images].filter((i) => !i.hasAttribute('alt')).length;
+  // alt="" is valid (decorative). Only flag non-empty alt text that is clearly not a description.
+  const weakAlt = (img) => {
+    const a = (img.getAttribute('alt') || '').trim();
+    if (!a) return false;
+    const file = decodeURIComponent((img.getAttribute('src') || '').split(/[?#]/)[0].split('/').pop() || '');
+    const base = file.replace(/\.[a-z0-9]+$/i, '');
+    return /^(image|img|photo|picture|pic|graphic|icon|banner|screenshot|logo)\d*$/i.test(a) || /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(a) || /^(img|dsc|image|screenshot)[_ -]?\d{2,}/i.test(a) || (file && (a === file || a === base));
+  };
+  out.weakAlt = [...document.images].filter(weakAlt).map((i) => `"${i.getAttribute('alt').slice(0, 40)}"`);
   out.infiniteAnimations = document.getAnimations ? document.getAnimations().filter((a) => a.effect && a.effect.getTiming && a.effect.getTiming().iterations === Infinity && a.playState === 'running').length : 0;
   out.fonts = document.fonts ? [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')))] : [];
   return out;
@@ -139,17 +189,23 @@ function pageAudit() {
 
 // Tab through the first focusable elements and check that focus is visibly indicated.
 async function focusAudit(page, limit = 25) {
+  // A focus indicator counts only if the element's own look CHANGES between focused and not focused.
+  // A static box-shadow, border or outline that is there in every state is decoration, not a focus style.
   const missing = [];
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press('Tab');
     const res = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el || el === document.body) return null;
-      const cs = getComputedStyle(el);
-      const outline = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
-      const shadow = cs.boxShadow && cs.boxShadow !== 'none';
+      const snap = () => { const s = getComputedStyle(el); return [s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) || 0, s.outlineColor, s.boxShadow, s.borderTopColor, s.borderTopWidth, s.backgroundColor, s.color, s.textDecorationLine].join('|'); };
+      const focused = snap();
+      const hadOutline = getComputedStyle(el).outlineStyle !== 'none' && parseFloat(getComputedStyle(el).outlineWidth) > 0;
+      el.blur();
+      const plain = snap();
+      el.focus({ focusVisible: true });
       const name = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' "' + (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30) + '"';
-      return { name, visible: outline || shadow || el.matches(':focus-visible') && (outline || shadow) };
+      const plainOutline = plain.split('|')[0] !== '0';
+      return { name, visible: focused !== plain || (hadOutline && !plainOutline) };
     });
     if (!res) break;
     if (!res.visible) missing.push(res.name);
@@ -160,7 +216,7 @@ async function focusAudit(page, limit = 25) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help || !o.target) {
-    console.log('Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920] [--out dir] [--theme light|dark|both] [--json|--brief] [--no-focus]');
+    console.log('Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920] [--out dir] [--theme light|dark|both] [--json|--brief] [--no-focus] [--no-axe] [--no-integrity] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]');
     return o.help ? 0 : 1;
   }
   const chromium = await loadPlaywright();
@@ -182,6 +238,9 @@ async function main() {
   const findings = [];
   const add = (tier, id, title, where, detail) => findings.push({ tier, id, title, where, detail });
   const consoleErrors = new Set();
+  const integrity = [];
+  const axePath = o.axe ? findAxe() : null;
+  let axeRan = false;
 
   for (const theme of themes) {
     for (const w of o.widths) {
@@ -203,9 +262,31 @@ async function main() {
       else if (r.tinyText.length) add('T', 'TYP-10', `Text under 12px (${r.tinyText.length})`, where, r.tinyText.slice(0, 5).map((t) => `${t.el} ${t.size}px`).join('; '));
       if (r.lowContrast.length) add('F', 'A11Y-01', `Low text contrast (${r.lowContrast.length})`, where, r.lowContrast.slice(0, 6).map((c) => `${c.el} ${c.ratio}:1 (min ${c.min})`).join('; '));
       if (r.imagesNoAlt) add('F', 'A11Y-04', `Images without alt (${r.imagesNoAlt})`, where, '');
+      if (r.weakAlt.length) add('T', 'IMG-16', `Alt text that is a file name or a generic word (${r.weakAlt.length})`, where, r.weakAlt.slice(0, 5).join('; ') + ' (alt="" is fine for decorative images; this does not judge meaning)');
       if (o.focus && w === Math.max(...o.widths.filter((x) => x >= 1024), o.widths[0])) {
         const missing = await focusAudit(page);
         if (missing.length) add('F', 'A11Y-02', `No visible focus on ${missing.length} element(s)`, where, missing.slice(0, 6).join('; '));
+      }
+      const wide = w === Math.max(...o.widths.filter((x) => x >= 1024), o.widths[0]);
+      if (o.integrity && wide) {
+        const g = await page.evaluate(integrityAudit);
+        integrity.push({ where, ...g });
+        if (g.h1 !== 1) add('R', 'PAGE-01', g.h1 ? `${g.h1} h1 elements` : 'No h1', where, 'One h1 per page');
+        if (g.skippedHeadingLevels) add('R', 'PAGE-01', `Heading levels skipped ${g.skippedHeadingLevels} time(s)`, where, '');
+        if (g.firstScreenButtons > 2) add('T', 'PAGE-02', `${g.firstScreenButtons} solid buttons on the first screen`, where, 'One primary action per view');
+        if (g.repeatedSectionRun >= 3) add('T', 'PAGE-03', `${g.repeatedSectionRun} consecutive sections with the same structure`, where, 'Template rhythm: vary form to fit content');
+        if (g.fontSizes > o.limits.sizes) add('T', 'PAGE-04', `${g.fontSizes} distinct font sizes`, where, 'Target 6-8; compare with the design system scale');
+        if (g.colors > o.limits.colors) add('T', 'PAGE-04', `${g.colors} distinct text colors`, where, 'Target a handful of roles');
+        if (g.radii > o.limits.radii) add('T', 'PAGE-04', `${g.radii} distinct border radii`, where, 'Target 2-3');
+        if (g.shadows > o.limits.shadows) add('T', 'PAGE-04', `${g.shadows} distinct shadows`, where, 'Target at most 2');
+      }
+      if (o.axe && axePath && wide) {
+        try {
+          await page.addScriptTag({ path: axePath });
+          const res = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
+          axeRan = true;
+          for (const v of res.violations) add(v.impact === 'critical' ? 'F' : v.impact === 'serious' ? 'R' : 'T', `AXE:${v.id}`, `${v.help} (${v.nodes.length})`, where, v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('; '));
+        } catch (e) { add('info', 'AXE', 'axe-core failed to run', where, String(e.message).slice(0, 120)); }
       }
       if (r.infiniteAnimations) {
         await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -224,17 +305,19 @@ async function main() {
     }
   }
   await browser.close();
+  if (o.axe && !axePath) findings.push({ tier: 'info', id: 'AXE', title: 'axe-core not found, skipped', where: 'all', detail: 'npm i -D axe-core in the project to enable WCAG rule checks' });
   if (consoleErrors.size) add('R', 'UX-01', `Console errors (${consoleErrors.size})`, 'all', [...consoleErrors].slice(0, 5).join(' | '));
 
   const order = { F: 0, R: 1, T: 2, info: 3 };
   findings.sort((a, b) => order[a.tier] - order[b.tier]);
   const counts = { F: findings.filter((f) => f.tier === 'F').length, R: findings.filter((f) => f.tier === 'R').length, T: findings.filter((f) => f.tier === 'T').length };
-  if (o.format === 'json') console.log(JSON.stringify({ url, widths: o.widths, themes, counts, findings, screenshots: o.out || null }, null, 2));
+  if (o.format === 'json') console.log(JSON.stringify({ url, widths: o.widths, themes, counts, axe: axeRan, integrity, findings, screenshots: o.out || null }, null, 2));
   else {
     for (const f of findings) {
       if (o.format === 'brief') console.log(`${f.tier} ${f.id} [${f.where}] ${f.title}`);
       else console.log(`[${f.tier}] ${f.id} ${f.title} @ ${f.where}${f.detail ? `\n      ${f.detail}` : ''}`);
     }
+    for (const g of integrity) if (o.format !== 'brief') console.log(`[info] PAGE integrity (heuristic; limits are defaults, not norms: change with --integrity-limits) @ ${g.where}: font sizes ${g.fontSizes}, text colors ${g.colors}, radii ${g.radii}, shadows ${g.shadows}, h1 ${g.h1}, first-screen solid buttons ${g.firstScreenButtons}, longest run of same-shaped sections ${g.repeatedSectionRun}`);
     console.log(`-- render-check ${url} · widths ${o.widths.join('/')} · ${themes.join('+')} · Floor ${counts.F} · Reflex ${counts.R} · Taste ${counts.T}${o.out ? ` · screenshots in ${o.out}` : ''}`);
     console.log('Automated checks cover mechanics only. Look at the screenshots: hierarchy, direction and honesty need judgment.');
   }

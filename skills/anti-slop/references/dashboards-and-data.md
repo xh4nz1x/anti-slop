@@ -16,9 +16,9 @@ If a widget answers nothing, remove it. A dashboard with 3 useful widgets beats 
 
 ## 2. Dashboard layout
 - Page header: title, period selector, primary action. Filters that apply to the whole page live here and show their state.
-- Row 1: 3–4 stat cards (same height) — only metrics that change decisions.
+- Row 1: 3–4 stat cards (same height), only metrics that change decisions.
 - Main chart spans ≥ 2/3 of content width, ~280–360px tall; supporting widgets smaller.
-- Then: a table or list of items needing attention (overdue, failing, top movers) — usually more useful than another chart.
+- Then: a table or list of items needing attention (overdue, failing, top movers), usually more useful than another chart.
 - Grid with clear hierarchy; vary widget sizes by importance; don't make everything equal.
 - Each widget: title as the question or metric name, period, last-updated time, overflow menu (export, view details).
 - Refresh: show "Updated 2 min ago"; manual refresh; avoid jumpy live updates.
@@ -73,7 +73,7 @@ If a widget answers nothing, remove it. A dashboard with 3 useful widgets beats 
 - Related objects as links, not nested cards.
 
 ## 9. Admin & settings
-- Group settings by user intent with section headings; left nav for long settings; each section saves independently or an explicit sticky save bar — never ambiguous.
+- Group settings by user intent with section headings; left nav for long settings; each section saves independently or an explicit sticky save bar, never ambiguous.
 - Toggles take effect immediately (with confirmation feedback); forms with submit for multi-field changes.
 - Dangerous zone at the bottom, visually separated, named confirmations.
 - Explain consequences next to the control ("Members can invite guests. Guests can't see billing.").

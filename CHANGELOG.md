@@ -1,6 +1,19 @@
 # Changelog
 
-## 2.0.0 — 2026-12-02
+## 3.0.0 (2026-12-02)
+- License: Anti-Slop Source-Available License (ASSAL) v1.0. Free use in personal, client and commercial work; copying, repackaging, renaming and reselling the materials, or building competing tools from them, need written permission. Skill directories and leaderboards may list and install the unmodified original. `LICENSE` ships inside the skill folder too. See README for a summary.
+- Writing Anti-Slop module: `references/writing/` (9 files: core principles, 16-family pattern catalog WRT-01 to WRT-16, English and Russian guides, genre registers, editing and voice, factual integrity, examples, checklist) and `workflows/writing/` (generate, audit, humanize, proofread). Routing added to `SKILL.md`.
+- `slop-scan.mjs --writing [--genre …]`: lexical and statistical writing signals for English and Russian (formulas, transitions, unsupported authority, rhythm, repetition, formatting). Editorial indicator only; it never reports an AI probability. Data in `scripts/rules/writing.json`.
+- Scanner: brace-depth CSS tokenizer (CSS nesting, `@media`, comments, strings); new rule MOT-21 (animation in a file with no reduced-motion path); `spacingScale` and `allow` config keys; no spacing findings on `calc()`/`var()` values; TYP-10 ignores `@media print`; CTA repetition counted per file; test and story files downgrade Reflex to Taste.
+- `render-check.mjs`: page-integrity section (heading outline, repeated section shapes, drift in sizes, colors, radii, solid buttons on the first screen; catalog PAGE-01 to PAGE-04) and optional axe-core run (`--no-axe`, `--no-integrity`).
+- Follow-up fixes in the same release: scanner sentence splitting handles abbreviations, real line numbers for sentence statistics, a light stemmer for repeat detection, citations count only in the same sentence or attached right after; focus visibility in `render-check` requires a style that changes on focus (a static shadow no longer counts); alt text that is a file name or generic word is reported at Taste (`alt=""` stays valid); `--integrity-limits` for the page metrics.
+- Scanner fixes found by running it on real projects (`tools/fp-report.mjs`): text symbols (arrows, (c), (tm), bare check marks) are no longer emoji, so IMG-01 and CPY-07 stop firing on them; unreadable folders are skipped instead of crashing; virtualenv folders and agent config folders (`.claude`, `.agents`, ...) are skipped when walking; the Russian noun "данные" no longer counts as the bureaucratic "данный".
+- License text clarified in the same release: Competing Product requires use of the Materials, independent development clause (5.9), internal use inside another service (2.10), no trademark license (7.5); contribution terms are shown at the top of `CONTRIBUTING.md`.
+- Evals: 61-text writing corpus (EN/RU, AI-style and natural), new CSS and TSX fixtures, five writing and restraint pressure scenarios, writing trigger queries.
+- Tooling: validator checks nested references, LICENSE copy parity and stack review dates; `npm run zip`.
+- Review notes for the "Watch-list vocabulary" in `copy-and-microcopy.md`: wording changed from "banned" to "watch-list" to match the rule that no phrase is banned outright.
+
+## 2.0.0 (2026-12-02)
 Complete rewrite as an agent-agnostic skill package.
 - Lite / Standard / Deep operating modes with a Lite token budget (validated in CI).
 - The Floor (12 never-ship rules), Floor/Reflex/Taste tiers, written waivers.

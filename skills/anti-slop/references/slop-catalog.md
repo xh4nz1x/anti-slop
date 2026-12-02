@@ -8,28 +8,28 @@
 > - Cite IDs in reports (`CPY-03`) instead of re-explaining. The scanner (`scripts/slop-scan.mjs`) uses the same IDs.
 
 ## Contents
-1. [COL — Color, effects, surfaces](#col--color-effects-surfaces)
-2. [TYP — Typography](#typ--typography)
-3. [CPY — Copy and microcopy](#cpy--copy-and-microcopy)
-4. [CMP — Components](#cmp--components)
-5. [LAY — Layout and composition](#lay--layout-and-composition)
-6. [IMG — Imagery, icons, illustration](#img--imagery-icons-illustration)
-7. [MOT — Motion](#mot--motion)
-8. [UX — Interaction, states, feedback](#ux--interaction-states-feedback)
-9. [FRM — Forms](#frm--forms)
-10. [DAT — Dashboards, data, tables](#dat--dashboards-data-tables)
-11. [MOB — Mobile and native](#mob--mobile-and-native)
-12. [A11Y — Accessibility](#a11y--accessibility)
-13. [RSP — Responsive](#rsp--responsive)
-14. [TRU — Trust, honesty, legal](#tru--trust-honesty-legal)
-15. [PRF — Performance](#prf--performance)
-16. [SYS — Tokens, consistency, code](#sys--tokens-consistency-code)
+1. [COL: Color, effects, surfaces](#col-color-effects-surfaces)
+2. [TYP: Typography](#typ-typography)
+3. [CPY: Copy and microcopy](#cpy-copy-and-microcopy)
+4. [CMP: Components](#cmp-components)
+5. [LAY: Layout and composition](#lay-layout-and-composition)
+6. [IMG: Imagery, icons, illustration](#img-imagery-icons-illustration)
+7. [MOT: Motion](#mot-motion)
+8. [UX: Interaction, states, feedback](#ux-interaction-states-feedback)
+9. [FRM: Forms](#frm-forms)
+10. [DAT: Dashboards, data, tables](#dat-dashboards-data-tables)
+11. [MOB: Mobile and native](#mob-mobile-and-native)
+12. [A11Y: Accessibility](#a11y-accessibility)
+13. [RSP: Responsive](#rsp-responsive)
+14. [TRU: Trust, honesty, legal](#tru-trust-honesty-legal)
+15. [PRF: Performance](#prf-performance)
+16. [SYS: Tokens, consistency, code](#sys-tokens-consistency-code)
 17. [Combination signals](#combination-signals)
 18. [Community hypothesis list](#community-hypothesis-list)
 
 ---
 
-## COL — Color, effects, surfaces
+## COL: Color, effects, surfaces
 
 **COL-01 · R · Default indigo→violet gradient**
 Detect: gradients in the ~#6366f1 → #8b5cf6/#a855f7 range (Tailwind `from-indigo-500 to-purple-600`, `from-violet-*`) on hero, buttons, borders, glows. Fix: one flat accent chosen from the product's world; use it for actions only. OK when: purple is the real, documented brand color.
@@ -47,19 +47,19 @@ Detect: `box-shadow: 0 0 20px rgba(139,92,246,.5)`, zero-offset colored halos, `
 Detect: backgrounds or cards blending two unrelated hues (purple→pink, cyan→blue, orange→pink). Fix: flat surfaces; if needed, a small tonal shift inside one hue. OK when: the gradient encodes data (heatmap, scale) or is the brand's signature asset.
 
 **COL-06 · R · Blurred orbs and blobs**
-Detect: absolutely positioned `blur-3xl` circles behind the hero, "aurora", mesh blobs. Fix: remove; fill the space with the product, a real visual, or nothing. OK when: almost never — only as a deliberate, art-directed illustration.
+Detect: absolutely positioned `blur-3xl` circles behind the hero, "aurora", mesh blobs. Fix: remove; fill the space with the product, a real visual, or nothing. OK when: almost never, only as a deliberate, art-directed illustration.
 
 **COL-07 · R · Glass/frosted surfaces as decoration**
-Detect: `backdrop-filter: blur()` on ordinary cards, nav pills, modals over flat backgrounds. Fix: solid surfaces. OK when: a control floats over real media/maps/content that should stay visible (video controls, map overlays, OS-style materials) — and stays legible.
+Detect: `backdrop-filter: blur()` on ordinary cards, nav pills, modals over flat backgrounds. Fix: solid surfaces. OK when: a control floats over real media/maps/content that should stay visible (video controls, map overlays, OS-style materials), and stays legible.
 
 **COL-08 · R · Oversized soft shadow**
 Detect: small cards/icons with a shadow far wider than the element (`shadow-2xl` on a 64px tile), often stacked with a border and tint. Fix: hairline only, or a tight neutral shadow sized to the elevation. OK when: a genuinely floating layer (menu, popover, dialog).
 
 **COL-09 · R · Shadow on every surface**
-Detect: every card, button, input and section elevated. Fix: elevation ladder — whitespace → hairline → tinted well → card; shadows only for things that float. OK when: never as a blanket rule.
+Detect: every card, button, input and section elevated. Fix: elevation ladder, whitespace → hairline → tinted well → card; shadows only for things that float. OK when: never as a blanket rule.
 
 **COL-10 · R · Border *and* shadow *and* tint *and* glow on one element**
-Detect: stacked separation devices on one box ("ghost card": 1px border under a wide soft shadow). Fix: declare elevation once — border **or** shadow, never both. OK when: a focus or selected state adds one extra device temporarily.
+Detect: stacked separation devices on one box ("ghost card": 1px border under a wide soft shadow). Fix: declare elevation once, border **or** shadow, never both. OK when: a focus or selected state adds one extra device temporarily.
 
 **COL-11 · R · Rainbow of tinted boxes**
 Detect: unrelated blue/amber/green/pink tinted cards side by side without semantic meaning. Fix: neutral surfaces; color only where it encodes status, category or data. OK when: categories are real and the palette is a coherent, documented set.
@@ -86,7 +86,7 @@ Detect: dot-grid/line-grid backgrounds, `feTurbulence` grain, "blueprint" patter
 Detect: pulsing halo instead of a label ("Live", "Online"). Fix: small flat dot + word; only when the state is real and changing. OK when: never as the only signal.
 
 **COL-19 · F · Color as the only signal**
-Detect: red/green alone for status, required fields, errors, chart series. Fix: add text, icon or shape. OK when: never — this is a WCAG failure.
+Detect: red/green alone for status, required fields, errors, chart series. Fix: add text, icon or shape. OK when: never, this is a WCAG failure.
 
 **COL-20 · R · Light/dark picked by category**
 Detect: "developer tool → dark", "wellness → beige", regardless of where and when it's used. Fix: choose by use scene (long reading, night monitoring, bright offices), support both when users need it. OK when: the use scene justifies it.
@@ -105,7 +105,7 @@ Detect: bars with gradient fills, rainbow bars for one metric. Fix: one solid se
 
 ---
 
-## TYP — Typography
+## TYP: Typography
 
 **TYP-01 · R · Default font without a decision**
 Detect: Inter/Geist/Roboto/system stack/Poppins chosen by nobody; no note on why. Fix: choose a face for the product's character, test 2–3 with real copy, keep the one you can defend. OK when: it was chosen on purpose (dense data UI, native feel, brand). The font is never the defect; the lack of decision is.
@@ -150,7 +150,7 @@ Detect: changing numbers, tables, prices, timers that jitter; mixed number forma
 Detect: one-word last lines in headings/short paragraphs. Fix: `text-wrap: balance` for headings, `pretty` for body. OK when: n/a.
 
 **TYP-15 · R · System display face as display voice**
-Detect: Impact, Arial Black, default platform sans at 80px "because it was installed". Fix: load a chosen display face or stay with a well-set text face. OK when: native apps using the platform font correctly (SF / Roboto) — that's correct, not slop.
+Detect: Impact, Arial Black, default platform sans at 80px "because it was installed". Fix: load a chosen display face or stay with a well-set text face. OK when: native apps using the platform font correctly (SF / Roboto), that's correct, not slop.
 
 **TYP-16 · F · Faux bold/italic and missing glyphs**
 Detect: synthesized weights, fallback glyphs for Cyrillic/Greek/Vietnamese, tofu boxes. Fix: load real weights/subsets; `font-synthesis: none`; check language coverage. OK when: never.
@@ -163,7 +163,7 @@ Detect: stacked caps headlines with lines colliding. Fix: leading ≥ 1.0 for ca
 
 ---
 
-## CPY — Copy and microcopy
+## CPY: Copy and microcopy
 
 **CPY-01 · R · Hype vocabulary**
 Detect (EN): unlock, unleash, elevate, empower, supercharge, seamless(ly), effortless(ly), revolutionize, game-changing, next-gen, cutting-edge, world-class, best-in-class, robust, powerful, magic(al), future-proof, leverage, streamline, transform your, take X to the next level. (RU): революционный, бесшовный, раскройте потенциал, выведите на новый уровень, инновационный, передовой, мощный, уникальный, магия, легко и просто, всё в одном, умный (без пояснения), прокачайте, лучшее решение. Fix: say what the product actually does, with a noun, number or consequence. OK when: one ordinary use in long prose.
@@ -227,7 +227,7 @@ Detect: "Contact us" on every tier, hidden limits, "Starting at" with no real pl
 
 ---
 
-## CMP — Components
+## CMP: Components
 
 **CMP-01 · R · Three equal icon-cards as default section**
 Detect: 3 identical cards: icon in tinted square + bold title + 2 vague lines. Fix: show the most important thing fully; use the form the content needs (screenshot, list, table, diagram, steps). OK when: three genuinely parallel items of equal weight, with specific content.
@@ -260,7 +260,7 @@ Detect: nested surfaces each with border/background/radius competing. Fix: one s
 Detect: whole page made of white cards on gray. Fix: content on the page; cards only for distinct, independently actionable units.
 
 **CMP-11 · R · Decorative terminal / code window**
-Detect: fake `$ npm install magic` windows with traffic-light dots, typing animations. Fix: a real, copyable command or real code — or nothing. OK when: real, relevant code.
+Detect: fake `$ npm install magic` windows with traffic-light dots, typing animations. Fix: a real, copyable command or real code, or nothing. OK when: real, relevant code.
 
 **CMP-12 · F · Drawn browser/OS chrome**
 Detect: hand-built browser bars, macOS traffic lights, phone frames around fake UI. Fix: real screenshots, cropped; no fake chrome.
@@ -306,7 +306,7 @@ Detect: switches/sliders in marketing mockups that do nothing. Fix: real interac
 
 ---
 
-## LAY — Layout and composition
+## LAY: Layout and composition
 
 **LAY-01 · R · Template hero**
 Detect: pill → centered giant headline → generic subline → two buttons → gradient/blob → logo strip. No product. Fix: lead with what only this product can show (real UI, result, object, place). Split or product-first composition.
@@ -342,7 +342,7 @@ Detect: every metric, badge, card at once; nothing leads. Fix: decide the user's
 Detect: dashboards in a centered 768–960px column. Fix: app shell: sidebar 240–280, fluid content capped 1440–1600, header 56–64.
 
 **LAY-12 · F · Horizontal page overflow**
-Detect: horizontal scroll at any width 320–1920. Fix: `min-width: 0`, `minmax(0,1fr)`, `overflow-wrap: anywhere`; `overflow-x: clip` on html/body as a final guard — never `overflow: hidden` to mask bugs, never `100vw` widths.
+Detect: horizontal scroll at any width 320–1920. Fix: `min-width: 0`, `minmax(0,1fr)`, `overflow-wrap: anywhere`; `overflow-x: clip` on html/body as a final guard, never `overflow: hidden` to mask bugs, never `100vw` widths.
 
 **LAY-13 · R · Unbounded measure at large screens**
 Detect: at 1920 the text spans the screen or the layout stretches. Fix: container cap; gutters grow, not the measure.
@@ -370,7 +370,7 @@ Detect: text columns that start on different lines from section to section. Fix:
 
 ---
 
-## IMG — Imagery, icons, illustration
+## IMG: Imagery, icons, illustration
 
 **IMG-01 · F · Emoji as icons**
 Detect: 🏠 📥 ⚙️ in nav, buttons, feature lists. Fix: one icon set.
@@ -418,11 +418,11 @@ Detect: circles/blobs clipping a photo subject. Fix: proper cutout or plain rect
 Detect: agent-drawn SVG illustrations of people, devices, scenes. Fix: real illustration/photo, or a crisp diagram that explains something.
 
 **IMG-16 · F · Missing alt text / wrong alt**
-Fix: meaningful `alt` for content images; `alt=""` for decorative.
+Fix: meaningful `alt` for content images; `alt=""` for decorative. `render-check` reports a missing `alt` as Floor and an alt that is only a file name or a generic word ("image", "IMG_1234.jpg") as Taste; `alt=""` is never reported.
 
 ---
 
-## MOT — Motion
+## MOT: Motion
 
 **MOT-01 · F · `transition: all`**
 Fix: name properties: `transition: background-color 150ms, transform 150ms`.
@@ -481,12 +481,16 @@ Fix: exits ~60–75% of enter duration.
 **MOT-19 · T · Keyframes on rapidly re-triggered UI**
 Fix: transitions (interruptible), not keyframes.
 
+
 **MOT-20 · R · Fading focus ring**
 Fix: focus ring appears instantly.
 
+**MOT-21 · R · Animation in a file with no reduced-motion path**
+Detect: the project handles `prefers-reduced-motion` somewhere, but a file with keyframes, `animate-*`, a motion library or `.animate()` has no local guard and the project has no global reset covering `*`. Fix: a local `motion-reduce:` / `useReducedMotion` path, or one global `@media (prefers-reduced-motion: reduce)` reset. OK when: the animation is a non-essential opacity/color change or a global reset exists.
+
 ---
 
-## UX — Interaction, states, feedback
+## UX: Interaction, states, feedback
 
 **UX-01 · F · Dead buttons and links**
 Detect: controls that do nothing, `href="#"`. Fix: wire it, or remove it.
@@ -541,7 +545,7 @@ Fix: revert + explain on failure.
 
 ---
 
-## FRM — Forms
+## FRM: Forms
 
 **FRM-01 · F · Placeholder as label**
 Fix: visible label above the field.
@@ -575,7 +579,7 @@ Fix: show rules up front; allow paste and show/hide.
 
 ---
 
-## DAT — Dashboards, data, tables
+## DAT: Dashboards, data, tables
 
 **DAT-01 · R · Dashboard of nothing**
 Detect: KPI row + line chart + donut + bar chart answering no question. Fix: start from the user's top 3 questions; one dominant view.
@@ -624,7 +628,7 @@ Fix: legend/tooltip; consistent status vocabulary and colors.
 
 ---
 
-## MOB — Mobile and native
+## MOB: Mobile and native
 
 **MOB-01 · F · Touch targets too small**
 Fix: ≥ 44×44 pt (iOS), ≥ 48×48 dp (Android), ≥ 44px web (WCAG 2.5.8 minimum 24px with spacing).
@@ -670,7 +674,7 @@ Fix: haptics for confirmations and boundaries only.
 
 ---
 
-## A11Y — Accessibility
+## A11Y: Accessibility
 
 **A11Y-01 · F · Contrast failures**
 Fix: text ≥ 4.5:1 (large ≥ 3:1), UI components and focus indicators ≥ 3:1, both themes.
@@ -707,7 +711,7 @@ Detect: positive `tabindex`, CSS reordering. Fix: DOM order = reading order.
 
 ---
 
-## RSP — Responsive
+## RSP: Responsive
 
 **RSP-01 · R · Desktop layout shrunk to mobile**
 Fix: recompose for phones: reading order, priorities, bottom actions.
@@ -729,10 +733,10 @@ Fix: `width/height` or `aspect-ratio` (prevents layout shift).
 
 ---
 
-## TRU — Trust, honesty, legal
+## TRU: Trust, honesty, legal
 
 **TRU-01 · F · Fabricated testimonials, reviews, logos, case studies, awards**
-Fix: real, attributable (name, role, company, permission) — or nothing.
+Fix: real, attributable (name, role, company, permission), or nothing.
 
 **TRU-02 · F · Fake scarcity and urgency**
 Detect: countdowns that reset, "Only 3 left!", "12 people viewing". Fix: remove.
@@ -757,7 +761,7 @@ Detect: copied `og:title`, default favicon, "React App" title. Fix: page-specifi
 
 ---
 
-## PRF — Performance
+## PRF: Performance
 
 **PRF-01 · R · Too many fonts/weights/icon sets**
 Fix: ≤ 2 families, ≤ 4 font files, subset, `font-display: swap`, preload the critical one, metric-matched fallback.
@@ -779,7 +783,7 @@ Fix: INP < 200ms; yield long tasks; no layout thrash in handlers.
 
 ---
 
-## SYS — Tokens, consistency, code
+## SYS: Tokens, consistency, code
 
 **SYS-01 · R · Arbitrary values**
 Detect: `mt-[13px]`, `gap: 22px`, `padding: 18px 30px`, `2.3rem` off-scale. Fix: spacing scale tokens.
@@ -819,18 +823,36 @@ Detect: default blue selection, default scrollbars on a themed dark UI, default 
 
 ---
 
+## PAGE: Whole-page integrity (render-check)
+Reported by `render-check.mjs` in its page-integrity section. They are judgment prompts: look at the page, then decide.
+
+**PAGE-01 · R · Heading outline broken**
+Detect: no `h1`, several `h1`, or skipped heading levels. Fix: one `h1`, levels in order, headings that summarize the page. OK when: a documented app shell where the `h1` is deliberately visually hidden but present.
+
+**PAGE-02 · T · Several solid buttons on the first screen**
+Detect: more than two solid-filled buttons in the first viewport. Fix: one primary action; demote the rest to secondary or text style. OK when: a tool with several equal primary actions by design (editor toolbar).
+
+**PAGE-03 · T · Same-shaped sections repeated**
+Detect: three or more consecutive sections with the same structure. Fix: vary form to fit the content or merge sections. OK when: the content is a real repeating set (pricing tiers, changelog).
+
+**PAGE-04 · T · Value drift**
+Detect: far more distinct font sizes, text colors, radii or shadows than a design system defines. Fix: snap to tokens; compare with `slop-scan --inventory`. OK when: an art-directed page with a documented reason.
+
+## WRT: Writing (prose)
+Writing patterns live in `references/writing/ai-writing-patterns.md` (WRT-01 to WRT-16, same Detect / Fix / OK-when format). Run `slop-scan.mjs --writing` for the lexical and statistical signals. UI-string copy stays in CPY above.
+
 ## Combination signals
 
-Strongest evidence of an unedited, generic result — report these as a combined finding:
+Strongest evidence of an unedited, generic result, report these as a combined finding:
 - Generic visuals **plus** generic copy (COL-01/LAY-01 + CPY-01/CPY-02).
 - Polished happy path **with no real states** (UX-03).
 - Attractive screenshot **over brittle implementation** (RSP-*, A11Y-*, UX-01).
 - Template structure **plus** invented proof (LAY-02 + CPY-09/TRU-01).
-- **Swap test fails**: replace the product name with a competitor's — if the page still fits, the direction is missing.
+- **Swap test fails**: replace the product name with a competitor's, if the page still fits, the direction is missing.
 - **Mirror test fails**: the page has the same shape as the agent's last three pages.
 
 ## Community hypothesis list
 
 A widely shared 30-item "AI slop" list. Treat as hypotheses, each mapped to the entry that says when it's a real problem:
 
-sharp gradients (COL-01/05) · Lucide icons (IMG-02/04 — the set is fine, indiscriminate use isn't) · pure white background (COL-14) · rainbow colors (COL-11) · shadows on everything (COL-09) · three cards in a row (CMP-01) · emojis (CPY-07, IMG-01) · liquid glass (COL-07) · long em dashes (CPY-06) · Inter/Geist/Grotesk (TYP-01) · side stripe beside text (CMP-07) · fake reviews (TRU-01) · bento grid (LAY-03) · decorative terminal (CMP-11) · "it's not X, it's Y" (CPY-03) · checkmark lists (CMP-01/IMG-04 — fine for real feature comparisons) · three pricing tiers (fine for three real plans; CPY-20) · no live demo (LAY-01/IMG-07) · rounded corners everywhere (CMP-06, SYS-02) · purple on black (COL-03) · no skeleton loaders (UX-04 — only when loading is slow and structure known) · blurred blobs (COL-06) · dot-grid background (COL-17) · sparkle icons (IMG-03) · animated arrows (MOT-04/MOT-09) · no concrete offer (CPY-02/08) · no privacy policy (TRU-06) · hover on everything (MOT-09) · neon (COL-15) · boring pastel palette (COL-13).
+sharp gradients (COL-01/05) · Lucide icons (IMG-02/04: the set is fine, indiscriminate use isn't) · pure white background (COL-14) · rainbow colors (COL-11) · shadows on everything (COL-09) · three cards in a row (CMP-01) · emojis (CPY-07, IMG-01) · liquid glass (COL-07) · long em dashes (CPY-06) · Inter/Geist/Grotesk (TYP-01) · side stripe beside text (CMP-07) · fake reviews (TRU-01) · bento grid (LAY-03) · decorative terminal (CMP-11) · "it's not X, it's Y" (CPY-03) · checkmark lists (CMP-01/IMG-04 — fine for real feature comparisons) · three pricing tiers (fine for three real plans; CPY-20) · no live demo (LAY-01/IMG-07) · rounded corners everywhere (CMP-06, SYS-02) · purple on black (COL-03) · no skeleton loaders (UX-04 — only when loading is slow and structure known) · blurred blobs (COL-06) · dot-grid background (COL-17) · sparkle icons (IMG-03) · animated arrows (MOT-04/MOT-09) · no concrete offer (CPY-02/08) · no privacy policy (TRU-06) · hover on everything (MOT-09) · neon (COL-15) · boring pastel palette (COL-13).

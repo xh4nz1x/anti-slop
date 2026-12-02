@@ -2,7 +2,7 @@
 
 > **TL;DR**
 > - One icon set, one size grid, one stroke; icons carry meaning or go. Emoji are never icons.
-> - One picture style for the whole product. Show the product, the outcome, or the real world it lives in — not blobs, orbs, robots, brains, floating cubes.
+> - One picture style for the whole product. Show the product, the outcome, or the real world it lives in, not blobs, orbs, robots, brains, floating cubes.
 > - Real screenshots over mockups; no drawn browser/OS chrome; no fake UI with features that don't exist.
 > - Generated images: scenes only, no text inside, palette and edges matched to the page; ask before spending money on generation.
 > - License and credit every asset; real customer logos only with permission.
@@ -42,12 +42,12 @@ Dashboards rarely need imagery; their moments come from real data. Empty states,
 
 ## 5. Illustration
 - One style, one stroke weight, one palette derived from the product's tokens.
-- Illustrations explain (concept, process) or set a mood in one or two moments — not filler for every section.
+- Illustrations explain (concept, process) or set a mood in one or two moments, not filler for every section.
 - No agent-drawn SVG scenes of people/devices; crisp diagrams are fine.
 - Spot illustrations in empty states: small, quiet, consistent.
 
 ## 6. Generated images
-Use only for scenes, textures of the product's world, or conceptual moments — never to depict the actual product UI, real people's endorsements, customers, the team, or locations as fact.
+Use only for scenes, textures of the product's world, or conceptual moments, never to depict the actual product UI, real people's endorsements, customers, the team, or locations as fact.
 Prompt recipe:
 1. Subject in one plain sentence (the real-world thing from the World line).
 2. Setting and time of day.
@@ -57,7 +57,7 @@ Prompt recipe:
 6. Exclusions: no text, letters, logos, UI, watermarks, hands, faces (unless needed).
 7. Aspect ratio and ~2× display size.
 Avoid: purple/blue glossy abstractions, "neural network" brains, robots, holograms, busy collages, grain prompts (models bake in artifacts).
-Process: image generation costs money — show prompt, model and size, and ask before running. Iterate on the prompt rather than rerolling blindly. Blend image edges into the page color with a mask or gradient in the page color. If no generator is available, leave a sized slot and put the prompt in the report, not on the page.
+Process: image generation costs money, show prompt, model and size, and ask before running. Iterate on the prompt rather than rerolling blindly. Blend image edges into the page color with a mask or gradient in the page color. If no generator is available, leave a sized slot and put the prompt in the report, not on the page.
 
 ## 7. Logos & marks
 - Never redraw a real company's logo; use official assets with permission.

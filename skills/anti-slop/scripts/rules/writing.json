@@ -1,0 +1,72 @@
+{
+  "$comment": "Writing Anti-Slop lexical signals for slop-scan --writing. IDs map to references/writing/ai-writing-patterns.md. 'strong' patterns: 1 hit = Taste, 2+ hits of the same ID = Reflex. 'weak' patterns count only toward density: 3+ hits = Reflex. 'evidence' IDs fire at Reflex on 1 hit unless the sentence carries a citation. Output is an editorial indicator, not authorship detection.",
+  "WRT-01": {
+    "tier": "R", "title": "Formulaic opening", "fix": "Start with the answer or claim; delete the setup.",
+    "en": ["it(?:'s| is) (?:important|worth|crucial|essential|vital) to (?:note|mention|remember|understand|highlight|emphasi[sz]e)", "it should be noted", "it(?:'s| is) worth (?:noting|mentioning)", "in today'?s (?:rapidly |ever[- ])?(?:evolving|changing|fast[- ]paced|digital)[\\w -]{0,20}(?:world|landscape|era|age)", "in the (?:ever[- ]evolving|rapidly evolving) (?:world|landscape) of", "let'?s (?:dive|delve|explore|unpack)\\b", "(?:dive|delve) (?:deep(?:er)? )?into\\b", "in the realm of"],
+    "ru": ["важно (?:отметить|подчеркнуть|понимать)", "следует (?:отметить|подчеркнуть)", "стоит (?:отметить|подчеркнуть|упомянуть)", "в современном мире", "в эпоху (?:цифровизации|быстрых перемен)", "давайте (?:разберёмся|разберемся|погрузимся|рассмотрим)", "погрузимся в"]
+  },
+  "WRT-02": {
+    "tier": "R", "title": "Formulaic closing or generic offer", "fix": "End on the last useful sentence; offer a next step only if specific.",
+    "en": ["in conclusion[,:]", "to sum up[,:]", "to summari[sz]e[,:]", "i hope (?:this|that) helps", "feel free to (?:ask|reach out|contact)", "let me know if you(?:'d| would)? (?:like|have|need|want)", "if you(?:'d| would)? like, i can", "don'?t hesitate to", "happy to help"],
+    "ru": ["подводя итог", "в заключение", "надеюсь, (?:это|что это) (?:поможет|будет полезно)", "если (?:хочешь|хотите), могу", "не стесняйтесь", "обращайтесь, если", "рад(?:а)? помочь"]
+  },
+  "WRT-03": {
+    "tier": "R", "title": "Contrast or \"more than just\" formula", "fix": "Say what the thing is; keep at most one contrast per text.",
+    "en": ["\\b(?:it'?s|this is|that'?s|it is) not (?:just |only |merely |simply )?(?:about |a |an )?[\\w' -]{1,40}[,;—–] ?(?:it'?s|it is|but|rather|this is)\\b", "\\bnot (?:just|only|merely) [\\w' -]{1,40}, but (?:also )?", "\\bmore than (?:just|simply|merely)\\b", "\\b(?:isn'?t|is not|aren'?t) (?:just|merely|simply) (?:a|an|another)\\b", "\\bwhether you(?:'re| are) (?:a|an)? ?[\\w -]{1,25} or (?:a|an)?\\b"],
+    "ru": ["\\bэто не просто\\b", "\\bне просто [^.,]{1,40}, а\\b", "\\bдело не в [^.,]{1,40}, а в\\b", "\\bбольше, чем просто\\b"],
+    "weakRu": ["\\bне только [^.]{1,60}, но и\\b"]
+  },
+  "WRT-04": {
+    "tier": "R", "title": "Artificial triad", "fix": "Keep the items that are true and distinct; use the real count.",
+    "en": ["\\b[a-z]{3,12}, [a-z]{3,12},? and [a-z]{3,12}\\b(?= (?:solution|platform|experience|approach|tool|design|results?|workflow)s?\\b)"],
+    "ru": ["^[А-ЯЁ][а-яё]+\\.\\s+[А-ЯЁ][а-яё]+\\.\\s+[А-ЯЁ][а-яё]+\\.$"]
+  },
+  "WRT-05": {
+    "tier": "R", "title": "Empty or inflated statement", "fix": "Name the actor, action, number or consequence.",
+    "en": ["plays? an? (?:crucial|pivotal|vital|key|significant|important) role", "(?:represents?|marks?) an? (?:significant|major|important|new) (?:milestone|step|shift|leap|chapter)", "unlock(?:s|ing)? (?:new|the) (?:opportunities|potential|possibilities)", "a testament to", "paving the way", "rich tapestry", "navigat(?:e|es|ing) the (?:complex|complexities|landscape)", "ever[- ]evolving"],
+    "ru": ["игра(?:ет|ют) (?:важную|ключевую|огромную|решающую|значительную) роль", "является (?:важным|ключевым|значимым) (?:шагом|этапом|фактором)", "открывает (?:новые )?(?:горизонты|возможности)", "неотъемлем\\w+ част\\w+", "позволяет осуществить (?:повышение|улучшение|оптимизацию)", "богат\\w+ палитр\\w+"],
+    "weakRu": ["широк\\w+ спектр", "на сегодняшний день"]
+  },
+  "WRT-06": {
+    "tier": "R", "title": "Promotional language without evidence", "fix": "Replace the adjective with the fact that earned it, or delete it.",
+    "en": ["revolutionary", "groundbreaking", "cutting[- ]edge", "game[- ]chang(?:ing|er)", "seamless(?:ly)?", "effortless(?:ly)?", "unparalleled", "next[- ]gen(?:eration)?", "unlock your (?:full )?potential", "transform your (?:workflow|business|life)", "world[- ]class", "state[- ]of[- ]the[- ]art"],
+    "weakEn": ["powerful", "innovative", "robust", "comprehensive", "ultimate", "premium", "high[- ]quality"],
+    "ru": ["революционн\\w+", "бесшовн\\w+", "раскро(?:й|йте|ет) (?:ваш |свой |весь )?потенциал\\w*", "выве(?:ди|дите|дет) на новый уровень", "не имеющ\\w+ аналогов", "бескомпромиссн\\w+"],
+    "weakRu": ["инновационн\\w+", "передов\\w+", "уникальн\\w+", "мощн\\w+", "премиальн\\w+", "премиум"]
+  },
+  "WRT-07": {
+    "tier": "R", "title": "Artificial politeness or filler", "fix": "Answer; match the user's register; one apology for a real error is enough.",
+    "en": ["\\b(?:great|excellent|fantastic|wonderful|good) question\\b", "\\babsolutely!", "\\bof course!", "\\bcertainly!", "i'?d be (?:delighted|happy|glad|thrilled) to", "i hope this (?:email )?finds you well", "thank you (?:so much )?for (?:your|the) (?:question|patience|understanding)", "i apologi[sz]e for (?:any|the) (?:confusion|inconvenience)", "you(?:'re| are) absolutely right"],
+    "ru": ["отличный вопрос", "безусловно!", "конечно!", "с удовольствием помогу", "спасибо за (?:ваш )?(?:вопрос|терпение|понимание)", "приношу извинения за", "вы абсолютно правы", "надеюсь, у вас всё хорошо"]
+  },
+  "WRT-08": {
+    "tier": "R", "title": "Excess hedging or generic disclaimer", "fix": "State what is known; mark real uncertainty once, where it applies.",
+    "en": ["as far as i know", "as an ai(?: language model)?", "i don'?t have personal (?:opinions|experiences)", "(?:may|might|could) potentially", "to some extent"],
+    "weakEn": ["generally speaking", "please note that", "keep in mind that", "in some cases", "it depends"],
+    "ru": ["насколько мне известно", "как (?:ии|языковая модель)", "в некоторой степени"],
+    "weakRu": ["обратите внимание, что", "следует учитывать", "как правило", "в некоторых случаях"]
+  },
+  "WRT-11": {
+    "tier": "R", "title": "Repetitive transitions", "fix": "Let order and content carry the link; keep a connective only where logic is not obvious.",
+    "weakEn": ["furthermore", "moreover", "additionally", "in addition", "consequently", "ultimately", "first and foremost", "with that said", "that said", "notably", "overall,"],
+    "weakRu": ["кроме того", "более того", "таким образом", "в конечном итоге", "помимо этого", "следовательно", "в свою очередь", "в целом,", "прежде всего"]
+  },
+  "WRT-12": {
+    "tier": "T", "title": "Experience claim to verify (fake humanization?)", "fix": "Keep only experience the author actually supplied; otherwise remove.",
+    "en": ["in my experience", "when i was (?:a )?(?:kid|child|young|younger|little)", "i remember (?:when|the day)", "i(?:'ve| have) (?:seen|noticed|watched) (?:countless|many|dozens of|hundreds of)", "my (?:grandmother|grandfather|mom|dad|mother|father)\\b"],
+    "ru": ["по моему опыту", "когда я был(?:а)? (?:ребёнком|маленьк\\w+|молод\\w+)", "помню, как", "я (?:много раз|неоднократно) (?:видел|видела|замечал|замечала)", "моя (?:бабушка|мама)\\b"],
+    "weakEn": ["honestly,", "to be honest", "\\blol\\b"], "weakRu": ["если честно", "честно говоря", "\\bлол\\b", "ахах"]
+  },
+  "WRT-13": {
+    "tier": "R", "title": "Unsupported authority or statistic", "fix": "Name the source (author, year, link), mark the claim as unsupported, or cut it.", "evidence": true,
+    "en": ["experts (?:agree|say|believe|recommend|warn)", "research (?:shows|suggests|proves|has shown|indicates)", "studies (?:show|prove|suggest|have shown|indicate)", "according to (?:experts|specialists|researchers|many|some|industry|studies|research)", "it is (?:widely|generally|commonly) (?:known|accepted|believed|agreed)", "scientists (?:say|agree|have (?:found|proven))", "\\b\\d{1,3}% of (?:people|users|experts|companies|developers|customers|marketers)"],
+    "ru": ["эксперты (?:сходятся|считают|утверждают|рекомендуют|предупреждают)", "исследования (?:показывают|доказывают|говорят|подтверждают)", "согласно (?:мнению )?(?:специалист|эксперт|исследовани)\\w+", "учёные (?:доказали|считают|выяснили)", "как известно", "\\b\\d{1,3} ?% (?:людей|пользователей|экспертов|компаний|разработчиков|клиентов)"]
+  },
+  "WRT-16": {
+    "tier": "R", "title": "Unnatural register (bureaucratic, corporate or calque)", "fix": "Use the plain verb and the natural construction for the language.",
+    "en": ["\\bsynerg(?:y|ies|ize)\\b", "going forward", "moving forward", "circle back", "touch base", "deep dive", "at the end of the day"],
+    "weakEn": ["leverag(?:e|es|ing)", "utili[sz](?:e|es|ing)", "facilitat(?:e|es|ing)", "stakeholders?", "best practices", "in order to", "holistic"],
+    "ru": ["делает смысл", "в конце дня", "на (?:ежедневной|регулярной) основе", "имеет место\\b", "вышеуказанн\\w+", "в связи с тем, что"],
+    "weakRu": ["осуществля(?:ть|ется|ют|ет|лось)", "осуществлен\\w+", "в рамках", "\\bданн(?:ый|ая|ое|ого|ому|ой|ую|ом)\\b", "посредством", "в целях", "является"]
+  }
+}

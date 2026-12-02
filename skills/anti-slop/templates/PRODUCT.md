@@ -1,4 +1,4 @@
-# <Product> — product truth
+# <Product>: product truth
 
 Agents must not state anything about the product that isn't in this file or provided by the team.
 

@@ -41,7 +41,7 @@ Rules:
 - Logos: only real customers with permission; say what they use it for; 4–8 is plenty; grayscale optional, but legible.
 - Metrics: with source, period, definition. Remove anything you can't back.
 - Case study links beat star ratings. Third-party review badges only if real and linked.
-- Early-stage products: show the product, the founder, the changelog, the roadmap — honesty is the proof.
+- Early-stage products: show the product, the founder, the changelog, the roadmap, honesty is the proof.
 
 ## 4. Features
 - Lead with the most important capability shown fully (screenshot + 2–3 sentences of what it does and why it matters).
@@ -88,7 +88,7 @@ Rules:
 - Fast LCP: hero image optimized and prioritized (`fetchpriority="high"`), fonts preloaded.
 
 ## 12. Business-type notes
-- **Software/SaaS**: product-first hero, docs and changelog links, real integrations, pricing transparency. Dark/tech effects only if the product's world is technical — and still restrained.
+- **Software/SaaS**: product-first hero, docs and changelog links, real integrations, pricing transparency. Dark/tech effects only if the product's world is technical, and still restrained.
 - **Service (agency, clinic, law, trades)**: who you are, what you do, proof (work samples, credentials that exist), process, prices or ranges, contact options, location/hours.
 - **Place (café, shop, venue, hotel)**: photography of the real place, hours, address, menu/prices, booking; no WebGL, no dark tech heroes, no shaders.
 - **Physical product**: big real product photography, specs table, price, shipping/returns, reviews (real).

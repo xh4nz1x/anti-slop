@@ -2,7 +2,24 @@
 
 > **TL;DR**
 > - Every stack has a "fresh install" look. Shipping it untouched reads as template. Own the defaults through tokens: radius, color, type, density, motion.
-> - Below: the tells per stack and how to make each look owned — without fighting the library.
+> - Below: the tells per stack and how to make each look owned, without fighting the library.
+
+## Freshness
+Library defaults change. These sections describe the defaults each stack shipped at the date below; check the current release before relying on a tell, and update the row when you do.
+
+| Stack | Section | Last reviewed |
+|---|---|---|
+| Tailwind CSS | 1 | 2026-12 |
+| shadcn/ui and Radix | 2 | 2026-12 |
+| MUI | 3 | 2026-12 |
+| Bootstrap | 4 | 2026-12 |
+| Chakra, Mantine, Ant Design | 5 | 2026-12 |
+| Next.js and Vercel-style templates | 6 | 2026-12 |
+| Webflow, Framer, site builders | 7 | 2026-12 |
+| SwiftUI | 8 | 2026-12 |
+| Jetpack Compose | 9 | 2026-12 |
+| Flutter | 10 | 2026-12 |
+| React Native and Expo | 11 | 2026-12 |
 
 ## Contents
 1. Tailwind CSS · 2. shadcn/ui & Radix · 3. MUI / Material on the web · 4. Bootstrap · 5. Chakra / Mantine / Ant Design · 6. Next.js/Vercel-style templates · 7. Webflow / Framer / site builders · 8. SwiftUI · 9. Jetpack Compose · 10. Flutter · 11. React Native / Expo · 12. Generic AI-generated code tells
@@ -13,7 +30,7 @@ Owned: define theme tokens (`@theme` in v4 or `theme.extend`) for semantic color
 
 ## 2. shadcn/ui & Radix
 Tells: untouched zinc/slate neutral theme with default `--radius: 0.5rem`; default `Card` with `CardHeader/CardTitle/CardDescription` for every block; the stock dashboard example (sidebar + 4 KPI cards + area chart + recent sales); Lucide icons in every button; default `Badge` variants used as decoration; `Sonner` toasts for every feedback.
-Owned: edit the CSS variables (neutrals tinted toward the world, accent, radius scale, fonts); adjust component variants (sizes, densities) in the copied source — that's the point of shadcn; restructure layouts beyond the example blocks; keep Radix behavior (a11y) intact.
+Owned: edit the CSS variables (neutrals tinted toward the world, accent, radius scale, fonts); adjust component variants (sizes, densities) in the copied source, that's the point of shadcn; restructure layouts beyond the example blocks; keep Radix behavior (a11y) intact.
 
 ## 3. MUI / Material on the web
 Tells: default Roboto + blue `#1976d2` primary + elevation shadows on paper; AppBar + Drawer stock layout; all-caps buttons; ripples everywhere on desktop.

@@ -1,9 +1,9 @@
-# UI audit — <scope>
+# UI audit: <scope>
 
 **Mode:** Lite | Standard | Deep  ·  **Surfaces:** <list with mode>  ·  **Evidence:** <rendered in browser at widths… | simulator | code only>
 
 ## Verdict
-<Ship | Fix then ship | Rework> — <one or two sentences why>
+<Ship | Fix then ship | Rework>, <one or two sentences why>
 
 ## Scores
 - Audit: <x>/20 (a11y <0–4>, performance <0–4>, theming <0–4>, responsive <0–4>, integrity <0–4>)

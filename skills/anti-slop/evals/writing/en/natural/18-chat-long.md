@@ -1,0 +1,1 @@
+Hey, quick question about the trip. Are we taking the early train or the later one? The early one gets in at nine, which gives us the whole day, but it leaves at five and I know you hate that. The later one is more comfortable and only costs ten euros more. I'd go with the later one, honestly, if you're okay losing the morning.

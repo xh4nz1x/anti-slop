@@ -11,11 +11,11 @@
 1. Hierarchy · 2. Grouping & rhythm · 3. Grids · 4. Containers & widths · 5. App shell · 6. Composition patterns · 7. Alignment · 8. Density · 9. Robust CSS layout · 10. Tests
 
 ## 1. Hierarchy
-- Decide the first, second and third thing the user should see. Express it with size, weight, position, contrast and space — in that order — before color.
+- Decide the first, second and third thing the user should see. Express it with size, weight, position, contrast and space, in that order, before color.
 - One primary action per view. Secondary actions visually quieter. Destructive actions separated.
 - Navigation and utilities stay quiet so content is easy to find.
 - Squint test: blur your eyes (or the screenshot); the lead should still stand out.
-- Zoom-out test: page at 25% — sections should have different weights and shapes.
+- Zoom-out test: page at 25%, sections should have different weights and shapes.
 
 ## 2. Grouping & rhythm
 - Proximity: related items close (4–8), groups apart (16–32), sections far (48–128).
@@ -49,16 +49,16 @@ At 1920+: gutters grow, the measure doesn't; column counts stay. Equal left/righ
 
 ## 6. Composition patterns
 Choose by content:
-- **Split** (text + visual ≥ half width) — feature explanation, hero.
-- **Product-first** — big real screenshot/interactive demo, headline above or beside.
-- **Statement** — type-led, short, generous space; use once.
-- **Annotated screenshot** — callouts pointing to real UI.
-- **Steps/timeline** — real sequence; numbered.
-- **Comparison table** — plans, before/after, vs. alternatives (honest).
-- **Single big example** — one realistic use case shown fully beats six teasers.
-- **List with detail** — features as plain rows with one sentence each.
-- **Master–detail** — apps with collections.
-- **Bento** — only for dashboards with real widgets or genuinely varied media; with clear hierarchy.
+- **Split** (text + visual ≥ half width), feature explanation, hero.
+- **Product-first**: big real screenshot/interactive demo, headline above or beside.
+- **Statement**: type-led, short, generous space; use once.
+- **Annotated screenshot**: callouts pointing to real UI.
+- **Steps/timeline**: real sequence; numbered.
+- **Comparison table**: plans, before/after, vs. alternatives (honest).
+- **Single big example**: one realistic use case shown fully beats six teasers.
+- **List with detail**: features as plain rows with one sentence each.
+- **Master–detail**: apps with collections.
+- **Bento**: only for dashboards with real widgets or genuinely varied media; with clear hierarchy.
 Centered stacks: for short single-focus moments (empty states, short hero without visual, closing CTA). Long headlines and paragraphs align left.
 
 ## 7. Alignment

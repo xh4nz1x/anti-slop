@@ -4,7 +4,7 @@
 > - Removing slop is half the job; a clean but generic screen is the next template. The other half is a direction **only this product could have**.
 > - Write a 5-line Design Direction before pixels: Product · Character · World · Moments · Signature.
 > - Pick a **surface mode** per screen (Persuade, Operate, Read, Experience, Native). The mode sets density, type size, motion budget and how much expression is allowed.
-> - A real, coherent brand/design system wins over everything here. Refinement preserves; redesign replaces — and only when asked.
+> - A real, coherent brand/design system wins over everything here. Refinement preserves; redesign replaces, and only when asked.
 
 ## Contents
 1. Discovery questions · 2. Design Direction · 3. Character vocabulary · 4. World → decisions · 5. Surface modes · 6. Variety (avoid convergence) · 7. Respecting existing systems
@@ -14,13 +14,13 @@ Answer from the code, content and brief first. Ask the user only when a missing 
 - What task does the user come here to complete? What must they understand first?
 - Who is the user, how often do they use it, for how long, on what device, in what setting?
 - What is the cost of a mistake here?
-- What real material exists: screenshots, data, photos, quotes, logos, numbers, docs? What is absent? (Absent stays absent — never invent it.)
+- What real material exists: screenshots, data, photos, quotes, logos, numbers, docs? What is absent? (Absent stays absent, never invent it.)
 - What is the one action this screen should lead to?
 - What does the product already say through its name, domain, data, brand, competitors' defaults (to avoid)?
 
 ## 2. Design Direction (5 lines)
 ```
-Product:   one plain sentence — what it is and for whom.
+Product:   one plain sentence: what it is and for whom.
 Character: 2–3 concrete traits (see vocabulary). Banned: clean, modern, sleek, minimal, premium, beautiful, intuitive.
 World:     the place/material/practice the product belongs to (a print shop, a cockpit, a field notebook, a trading floor, a kitchen pass).
 Moments:   1–2 places where richer color/material/motion is allowed (e.g. the hero visual, the empty state, the success screen).
@@ -61,12 +61,12 @@ Pick per surface, not per product. A docs index is *Read* even for a fashion bra
 | Expression | full | world lends type, palette, density, one signature; never layout/nav/controls | world frames the column | maximum | inside platform conventions |
 | Typical failure | template hero + invented proof | "dashboard of nothing", marketing styling in tools | cards/hero on docs, low contrast gray prose | effects over work | web port, wrong-platform skin |
 
-Operate mode warning: "a gray screen with one accent" is not restraint by itself — it's the category default without the category's polish. Density, alignment, states, keyboard and data honesty are where an app earns quality.
+Operate mode warning: "a gray screen with one accent" is not restraint by itself, it's the category default without the category's polish. Density, alignment, states, keyboard and data honesty are where an app earns quality.
 
-## 6. Variety — avoid convergence
+## 6. Variety: avoid convergence
 Agents converge on the same page. Counter it deliberately:
 - Choose the hero shape from content: **product-first** (real UI dominant), **split** (text + visual ≥ half width), **statement** (type-led, short), **scene** (one full-bleed image with calm area for the headline), **editorial** (article-like), **proof-first** (a real result/number with source), **interactive** (a working mini demo).
-- Choose section forms from content: table, timeline, annotated screenshot, before/after, single big example, FAQ, quote with context, steps, comparison, map, changelog — not "3 cards" by default.
+- Choose section forms from content: table, timeline, annotated screenshot, before/after, single big example, FAQ, quote with context, steps, comparison, map, changelog, not "3 cards" by default.
 - If you've built pages in this project before, don't repeat the last layout shape. If the user wants a consistent family, vary within the system instead.
 
 ## 7. Respecting existing systems

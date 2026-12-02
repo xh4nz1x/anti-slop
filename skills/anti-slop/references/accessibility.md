@@ -21,7 +21,7 @@
 
 ## 2. Operable
 - Keyboard: Tab order = visual order; no positive `tabindex`; Enter/Space activate buttons; Esc closes overlays; arrow keys inside composite widgets (menus, tabs, listboxes, grids, radio groups).
-- Focus visible: `:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }`; ≥ 3:1 against adjacent colors; never removed without replacement; not hidden by sticky headers (2.4.11 Focus Not Obscured — use `scroll-padding-top`).
+- Focus visible: `:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }`; ≥ 3:1 against adjacent colors; never removed without replacement; not hidden by sticky headers (2.4.11 Focus Not Obscured, use `scroll-padding-top`).
 - Skip link to main content on sites with repeated navigation.
 - Target size (2.5.8): ≥ 24×24 CSS px or sufficient spacing; recommended 44×44 for touch.
 - Dragging (2.5.7): every drag action has a single-pointer alternative (buttons, menus).
@@ -68,7 +68,7 @@
 - OS text scale: `rem` units; layouts reflow; native apps support Dynamic Type/font scale up to 200%.
 
 ## 7. Testing
-- Automated: axe-core (or Lighthouse a11y) — catches ~30–40% of issues; don't suppress rules to get green.
+- Automated: axe-core (or Lighthouse a11y), catches ~30–40% of issues; don't suppress rules to get green. `render-check.mjs` runs axe-core automatically when the package resolves from the project or a global install (WCAG 2.x A/AA tags) and says so when it is skipped; `--no-axe` turns it off. Treat violations as findings, and a clean run as a floor.
 - Keyboard pass: Tab through the whole flow; operate every control; check focus visibility and order.
 - Screen reader smoke test: VoiceOver (macOS/iOS), NVDA (Windows), TalkBack (Android) on the main task.
 - Zoom 200% and 320px width; text spacing bookmarklet; forced colors emulation; reduced motion emulation.

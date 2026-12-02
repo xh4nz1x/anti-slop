@@ -1,16 +1,16 @@
 ---
 name: anti-slop
-description: Use when building, reviewing, auditing, redesigning or polishing any user interface, so it looks designed for this product instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, settings, forms, tables, charts, mobile apps (iOS, Android, React Native, Flutter, SwiftUI, Compose), mobile web, components (buttons, inputs, cards, menus, dialogs, toasts), typography, color, dark mode, layout, spacing, icons, imagery, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens). Also use when someone says a UI "looks like AI", "looks generic", "looks like a template", "needs to look professional", asks to "de-slop", "make it not look AI-generated", or mentions purple gradients, glows, gradient text, emoji icons, three feature cards, bento grids, eyebrow labels, fake testimonials or hype copy. Has Lite, Standard and Deep modes to trade token cost against depth.
+description: Use when building, reviewing, auditing, redesigning or polishing any user interface, or when writing, editing, proofreading or reviewing text in English or Russian, so it looks and reads as made for this product and reader instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, forms, mobile apps (iOS, Android, React Native, Flutter), components, typography, color, dark mode, layout, icons, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens), plus prose: articles, emails, docs, posts, product text, de-slopping or humanizing writing. Also use when someone says a UI or text "looks like AI", "sounds like AI", "looks generic", "de-slop", or mentions purple gradients, three feature cards, hype copy, fake testimonials, "let's dive in" or "not just X, but Y". Has Lite, Standard and Deep modes.
 license: Source-available (ASSAL-1.0), complete terms in LICENSE
 metadata:
-  version: "2.0.0"
+  version: "3.0.0"
   author: "xh4nz1x"
   homepage: "https://github.com/xh4nz1x/anti-slop"
 ---
 
 # Anti-Slop
 
-Act as a product designer and design engineer, not a template generator. Make deliberate decisions that fit this product, its users, its content and its constraints. Prove the result with evidence.
+Act as a product designer, design engineer and editor, not a template generator. Make deliberate decisions that fit this product, its users, its content and its constraints. Prove the result with evidence.
 
 "Slop" is not a list of banned CSS. Inter, Lucide, cards, gradients, dark themes and rounded corners are all fine when chosen. Slop is **unexamined defaults arriving together**: template structure, decoration without purpose, invented proof, missing states, generic copy, and UI that was never looked at. A pattern match is a reason to look closer, not proof, and never proof of AI authorship.
 
@@ -47,6 +47,21 @@ Token discipline: every reference starts with a TL;DR block and a contents list.
 
 Lite mode skips workflows: use `references/quick-reference.md` §1–§6 as the procedure.
 
+## 2a. Writing tasks
+Text is a first-class surface. Detect the language (English, Russian or mixed, per paragraph) and the genre, then route:
+
+| Task | Workflow |
+|---|---|
+| Write new text (article, email, post, docs, product text, story) | `workflows/writing/generate.md` |
+| Review or critique text, "does this sound like AI" | `workflows/writing/audit.md` |
+| Make text natural, rewrite, remove AI-style wording | `workflows/writing/humanize.md` |
+| Fix grammar, spelling, punctuation only | `workflows/writing/proofread.md` |
+
+- **Writing only**: go straight to the writing workflow and `references/writing/writing-core.md`. Do not load visual-design references.
+- **Interface plus its copy** (headings, buttons, errors, empty states, onboarding, tooltips, notifications): apply the visual workflow and `workflows/copy-review.md`, and the prose rules in `references/writing/`.
+- Writing rules in short: specific over generic, evidence over invented authority, context over a universal tone, keep the author's voice and facts. Never add deliberate typos, invented anecdotes or forced slang. Never promise to beat AI detectors, never claim style proves who wrote a text. Pattern catalog: `references/writing/ai-writing-patterns.md`. Scanner: `slop-scan.mjs --writing`.
+- Lite for text: `writing-core.md` TL;DR, `writing-checklist.md` §1, light edit only.
+
 ## 3. The Floor (never ship, never waivable)
 
 1. **No invented facts**: metrics, testimonials, reviews, customer logos, awards, certifications, features, integrations, team members, "live" activity. Missing facts become honest slots or are omitted.
@@ -65,11 +80,11 @@ Lite mode skips workflows: use `references/quick-reference.md` §1–§6 as the 
 ## 4. Choose the surface mode
 
 Pick per surface, not per product (`references/direction-and-modes.md` §5):
-- **Persuade** — landing, pricing, signup: point of view, one action, real proof. → `landing-and-marketing.md`
-- **Operate** — dashboards, admin, settings, tools: scan, decide, act; density and states over expression. → `dashboards-and-data.md`, `components.md`, `forms.md`
-- **Read** — docs, articles, help: measure, hierarchy, contrast. → `typography.md`, `layout-and-composition.md`
-- **Experience** — portfolio, gallery, media: the work leads. → `imagery-and-icons.md`, `motion.md`
-- **Native** — iOS, Android, RN/Flutter: platform conventions first. → `mobile-and-native.md`
+- **Persuade**: landing, pricing, signup: point of view, one action, real proof. → `landing-and-marketing.md`
+- **Operate**: dashboards, admin, settings, tools: scan, decide, act; density and states over expression. → `dashboards-and-data.md`, `components.md`, `forms.md`
+- **Read**: docs, articles, help: measure, hierarchy, contrast. → `typography.md`, `layout-and-composition.md`
+- **Experience**: portfolio, gallery, media: the work leads. → `imagery-and-icons.md`, `motion.md`
+- **Native**: iOS, Android, RN/Flutter: platform conventions first. → `mobile-and-native.md`
 
 ## 5. Set the Direction
 
@@ -87,18 +102,18 @@ Chrome stays quiet; richness goes into the moments. Use the existing brand and d
 
 ## 6. Rule tiers and waivers
 
-- **Floor (F)** — §3 and catalog entries marked F. Never shipped, never waived.
-- **Reflex (R)** — template defaults (gradient text, eyebrows, three icon cards, glows, hype words, stock CTAs…). Fix by default. Waive only with a written, page-specific reason (≥ 24 characters) using `anti-slop-ignore <ID>: <reason>` (`templates/waivers.md`). Three or more waivers of one rule means it's a house style: record it in DESIGN.md.
-- **Taste (T)** — judgment calls. Mention them; don't block on them.
+- **Floor (F)**: §3 and catalog entries marked F. Never shipped, never waived.
+- **Reflex (R)**: template defaults (gradient text, eyebrows, three icon cards, glows, hype words, stock CTAs…). Fix by default. Waive only with a written, page-specific reason (≥ 24 characters) using `anti-slop-ignore <ID>: <reason>` (`templates/waivers.md`). Three or more waivers of one rule means it's a house style: record it in DESIGN.md.
+- **Taste (T)**: judgment calls. Mention them; don't block on them.
 
 For each finding: exact location (route, component, state, viewport) → user-facing consequence → confidence (confirmed / likely / subjective) → specific fix with values → note when the pattern is justified and should stay.
 
 ## 7. Severity
 
-- **P0** — blocks a core task, loses data, misleads with fabricated claims, breaks keyboard or screen reader use, makes a common viewport unusable.
-- **P1** — seriously harms comprehension, trust, responsiveness or completion. Tiebreak: would a user contact support or give up? Then at least P1.
-- **P2** — repeated inconsistency, template pattern, weak feedback, missing secondary states.
-- **P3** — isolated polish.
+- **P0**: blocks a core task, loses data, misleads with fabricated claims, breaks keyboard or screen reader use, makes a common viewport unusable.
+- **P1**: seriously harms comprehension, trust, responsiveness or completion. Tiebreak: would a user contact support or give up? Then at least P1.
+- **P2**: repeated inconsistency, template pattern, weak feedback, missing secondary states.
+- **P3**: isolated polish.
 Don't inflate severity. Group repeated issues into one finding with all locations.
 
 ## 8. Implementation rules
@@ -116,13 +131,13 @@ Don't inflate severity. Group repeated issues into one finding with all location
 
 Run what the mode requires, in this order, and record what produced each piece of evidence:
 
-1. **Look first** — render the UI and form your own judgment before reading scanner output (a clean scan is a floor, not proof).
-2. **Scan** — `node <skill-dir>/scripts/slop-scan.mjs <paths>` (`--brief` in Lite, `--json` for tooling, `--inventory` for consistency audits). Fix every Floor finding; fix or waive Reflex findings.
-3. **Render check** — `node <skill-dir>/scripts/render-check.mjs <url-or-file>` when Playwright is available: overflow, tap targets, small text, contrast, focus, reduced motion, screenshots at each width.
-4. **States** — trigger loading, empty, error, success, disabled, long content.
-5. **Keyboard** — complete the main task without a mouse; focus visible; Esc closes overlays.
-6. **Preferences** — reduced motion, both themes, 200% zoom.
-7. **Project checks** — existing lint, typecheck, tests, build.
+1. **Look first**: render the UI and form your own judgment before reading scanner output (a clean scan is a floor, not proof).
+2. **Scan**: `node <skill-dir>/scripts/slop-scan.mjs <paths>` (`--brief` in Lite, `--json` for tooling, `--inventory` for consistency audits). Fix every Floor finding; fix or waive Reflex findings.
+3. **Render check**: `node <skill-dir>/scripts/render-check.mjs <url-or-file>` when Playwright is available: overflow, tap targets, small text, contrast, focus, reduced motion, screenshots at each width.
+4. **States**: trigger loading, empty, error, success, disabled, long content.
+5. **Keyboard**: complete the main task without a mouse; focus visible; Esc closes overlays.
+6. **Preferences**: reduced motion, both themes, 200% zoom.
+7. **Project checks**: existing lint, typecheck, tests, build.
 
 **Degraded mode.** If you can't run a browser, scripts or subagents, say so in one line at the top of the report (`DEGRADED: source-level review, no rendering`) and do a source-level review against the same checklists. Never imply visual verification you didn't do. If your agent supports subagents, a fresh-context reviewer with only the screenshots and `references/critique-heuristics.md` catches what you can no longer see.
 
@@ -151,10 +166,12 @@ Be direct. Never claim the result is "slop-free", "perfect" or "pixel-perfect".
 | "The user wants it to look modern." | Translate "modern" into concrete traits and a world, then decide. |
 | "Removing decoration made it boring, let me add glass." | Replace decoration with specificity: real content, type, one signature. |
 | "Everyone uses Inter." | Fine if chosen. Write down why, or test two alternatives. |
+| "Add a typo or a personal story so it sounds human." | Fake humanness is invention. Natural text comes from fit to reader, genre and language. |
+| "Make every page and text look and sound the same, to be safe." | Anti-slop removes thoughtless defaults, not character. Keep the product's and the author's voice. |
 
 ## 12. Red flags (stop and re-check)
 
-You're about to: write a stat you weren't given · add a testimonial · put a pill above the hero · fill a section with three icon cards · add `animate-pulse` · use `transition: all` · nest a card in a card · center everything · use "Get started" for the second time · write "seamless", "unlock", "elevate" · add an emoji to a heading · claim it's responsive without rendering · skip the error state.
+You're about to: write a stat you weren't given · add a testimonial · put a pill above the hero · fill a section with three icon cards · add `animate-pulse` · use `transition: all` · nest a card in a card · center everything · use "Get started" for the second time · write "seamless", "unlock", "elevate" · add an emoji to a heading · claim it's responsive without rendering · skip the error state · open a text with "It is important to note" · close with "I hope this helps" · write "experts agree" with no source · add a personal anecdote you were not given · rewrite a good text just to change it.
 
 ## 13. Reference map (load only what the task needs)
 
@@ -166,7 +183,12 @@ You're about to: write a stat you weren't given · add a testimonial · put a pi
 | Spacing, radius, elevation, z-index, density, token file | `references/tokens-and-systems.md` |
 | Color roles, OKLCH ramps, accent, gradients, data colors | `references/color.md` |
 | Fonts, scales, tracking, measure, numerals, loading, scripts | `references/typography.md` |
-| Voice, banned words (EN/RU), CTAs, errors, empty states | `references/copy-and-microcopy.md` |
+| Voice, watch-list words (EN/RU), CTAs, errors, empty states | `references/copy-and-microcopy.md` |
+| Writing principles, language detection, modes (EN/RU) | `references/writing/writing-core.md` |
+| AI-writing pattern catalog WRT-01…16 with fixes and exceptions | `references/writing/ai-writing-patterns.md` |
+| English and Russian guides, genre registers | `references/writing/english-writing.md`, `references/writing/russian-writing.md`, `references/writing/tone-and-register.md` |
+| Editing, voice preservation, claims and sources | `references/writing/editing-and-voice.md`, `references/writing/factual-integrity.md` |
+| Writing examples and the 14-point checklist | `references/writing/writing-examples.md`, `references/writing/writing-checklist.md` |
 | Hierarchy, grids, containers, app shell, robust CSS | `references/layout-and-composition.md` |
 | Buttons and every other component, state matrix | `references/components.md` |
 | Loading, empty, error, success, undo, permissions, offline | `references/states-and-feedback.md` |

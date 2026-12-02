@@ -9,8 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { writingMain } from './writing-scan.mjs';
 
-const VERSION = '2.0.0';
+const VERSION = '3.0.0';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TIER_RANK = { F: 0, R: 1, T: 2 };
 const TIER_NAME = { F: 'Floor', R: 'Reflex', T: 'Taste' };
@@ -24,12 +25,17 @@ const EXT = {
   data: new Set(['.json', '.yml', '.yaml']),
 };
 const ALL_EXT = new Set(Object.values(EXT).flatMap((s) => [...s]));
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.turbo', 'coverage', 'vendor', '.vercel', '.output', 'target', 'Pods', '.gradle', '.dart_tool', 'playwright-report', 'test-results', '.cache', 'storybook-static', '.storybook']);
+const SKIP_DIRS = new Set(['node_modules', '.git', '.venv', 'venv', '__pycache__', 'site-packages', '.tox', '.mypy_cache', '.pytest_cache', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.turbo', 'coverage', 'vendor', '.vercel', '.output', 'target', 'Pods', '.gradle', '.dart_tool', 'playwright-report', 'test-results', '.cache', 'storybook-static', '.storybook']);
 const MAX_BYTES = 1_000_000;
+// Agent config folders hold other skills' prose, not the product's UI: skipped when walking a directory, scanned when named explicitly.
+const AGENT_DIRS = new Set(['.claude', '.agents', '.cursor', '.codex', '.gemini', '.kiro', '.windsurf', '.trae', '.qoder', '.cline', '.roo', '.opencode']);
+// Real emoji only: emoji-presentation characters, or a pictographic character followed by VS16.
+// Text symbols such as arrows (↗ →), © ™ and bare ✔ are not emoji.
+const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u;
 
 // ---------- args ----------
 function parseArgs(argv) {
-  const o = { paths: [], format: 'text', minTier: 'T', strict: false, max: Infinity, changed: false, config: null };
+  const o = { paths: [], format: 'text', minTier: 'T', strict: false, max: Infinity, changed: false, config: null, writing: false, genre: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--brief') o.format = 'brief';
@@ -37,6 +43,8 @@ function parseArgs(argv) {
     else if (a === '--sarif') o.format = 'sarif';
     else if (a === '--inventory') o.format = 'inventory';
     else if (a === '--rules') o.format = 'rules';
+    else if (a === '--writing') o.writing = true;
+    else if (a === '--genre') o.genre = (argv[++i] || '').toLowerCase();
     else if (a === '--changed') o.changed = true;
     else if (a === '--strict') o.strict = true;
     else if (a === '--min-tier') o.minTier = (argv[++i] || 'T').toUpperCase();
@@ -59,11 +67,15 @@ Scan UI source for generic/template patterns, accessibility floor issues and slo
   --json | --sarif                     machine-readable output
   --inventory                          histogram of spacing, radius, shadows, type, colors
   --rules                              list rules
+  --writing                            lint prose (.md/.txt, or - for stdin) for generic AI-style writing, EN/RU;
+                                       an editorial indicator, not an AI detector
+  --genre academic|technical|business|marketing|creative|casual   (with --writing) relax patterns normal in the genre
   --changed                            only files changed vs git HEAD (+ untracked)
   --min-tier F|R|T                     hide lower tiers (default T = show all)
   --strict                             exit 2 on Reflex findings too
   --max N                              cap printed findings
   --config path                        config file (default: nearest .anti-slop.json)
+                                       keys: ignorePaths, rules, waive, spacingScale [px steps], allow {RULE-ID: [substrings]}
 
 Waive inline: anti-slop-ignore RULE-ID: page-specific reason (>= 24 chars)
 Floor (F) findings cannot be waived. Exit code 2 when unwaived Floor findings exist.`;
@@ -115,6 +127,7 @@ const PROGRAMMATIC = [
   { id: 'CPY-10', tier: 'R', title: 'Exclamation mark in UI copy', fix: 'Neutral, informative copy.' },
   { id: 'TYP-08', tier: 'R', title: 'More than 3 font families in the project', fix: '≤ 2 families (+ mono for code).' },
   { id: 'SYS-01', tier: 'R', title: 'Off-scale spacing value (CSS)', fix: 'Snap to the spacing scale.' },
+  { id: 'MOT-21', tier: 'R', title: 'Animation in a file with no reduced-motion path (project has no global reset)', fix: 'Add a local reduced-motion path or a global reset covering `*`.' },
   { id: 'WAIVER', tier: 'R', title: 'Invalid or unused waiver', fix: 'Use anti-slop-ignore RULE-ID: reason (>= 24 chars, page-specific). Floor rules cannot be waived.' },
 ];
 
@@ -155,8 +168,10 @@ function collect(paths, ignoreRes) {
     const rel = path.relative(process.cwd(), p).split(path.sep).join('/');
     if (!(explicit && st.isFile()) && ignoreRes.some((re) => re.test(rel) || re.test(rel + '/'))) return;
     if (st.isDirectory()) {
-      if (SKIP_DIRS.has(path.basename(p))) return;
-      for (const e of fs.readdirSync(p)) visit(path.join(p, e));
+      if (SKIP_DIRS.has(path.basename(p)) || (!explicit && AGENT_DIRS.has(path.basename(p)))) return;
+      let names = [];
+      try { names = fs.readdirSync(p); } catch { return; } // unreadable folder (permissions): skip it
+      for (const e of names) visit(path.join(p, e));
     } else if (st.isFile() && ALL_EXT.has(extOf(p)) && st.size <= MAX_BYTES && !/\.min\.(js|css)$/.test(p) && !/(package-lock|pnpm-lock|yarn\.lock|composer\.lock)/.test(p)) {
       out.push(p);
     }
@@ -212,7 +227,7 @@ function textSegments(content, kind, rel) {
     while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= idx) lo = mid; else hi = mid - 1; }
     return lo + 1;
   };
-  const push = (text, idx, ctx) => { if (/\p{Extended_Pictographic}/u.test(text) || !looksLikeCode(text)) segs.push({ text: text.replace(/\s+/g, ' ').trim(), line: lineAt(idx), ctx }); };
+  const push = (text, idx, ctx) => { if (EMOJI.test(text) || !looksLikeCode(text)) segs.push({ text: text.replace(/\s+/g, ' ').trim(), line: lineAt(idx), ctx }); };
 
   if (kind === 'prose') {
     let inFence = false;
@@ -231,7 +246,7 @@ function textSegments(content, kind, rel) {
   }
   if (kind === 'markup' || kind === 'script' || kind === 'native') {
     // strip <style>/<script type=module> css blocks for markup? keep simple: text nodes + string literals
-    const node = /[>}]([^<>{}]*[\p{L}\p{Extended_Pictographic}][^<>{}]*)(?=[<{])/gu;
+    const node = /[>}]([^<>{}]*[\p{L}\p{Emoji_Presentation}][^<>{}]*)(?=[<{])/gu;
     let m;
     while ((m = node.exec(content))) {
       const before = content.slice(Math.max(0, content.lastIndexOf('<', m.index)), m.index + 1);
@@ -258,11 +273,31 @@ function tagCtx(tag) {
 }
 
 // ---------- CSS block helpers ----------
+// Brace-depth CSS tokenizer: handles comments, strings, @media/@supports wrappers and CSS nesting.
+// Each block carries only its own declarations plus `at` (the chain of enclosing at-rules/selectors) and `end`.
 function cssBlocks(content) {
   const blocks = [];
-  const re = /([^{}]*)\{([^{}]*)\}/g;
-  let m;
-  while ((m = re.exec(content))) blocks.push({ selector: m[1].trim(), body: m[2], index: m.index + m[1].length });
+  const stack = [];
+  let buf = '';
+  let i = 0;
+  const n = content.length;
+  while (i < n) {
+    const ch = content[i];
+    if (ch === '/' && content[i + 1] === '*') { const e = content.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+    if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < n && content[j] !== ch && content[j] !== '\n') j += content[j] === '\\' ? 2 : 1;
+      buf += content.slice(i, j + 1); i = j + 1; continue;
+    }
+    if (ch === '{') { stack.push({ selector: buf.trim(), body: '', index: i, at: stack.map((f) => f.selector) }); buf = ''; }
+    else if (ch === ';') { buf += ch; if (stack.length) stack[stack.length - 1].body += buf; buf = ''; }
+    else if (ch === '}') {
+      const f = stack.pop();
+      if (f) { f.body += buf; blocks.push({ selector: f.selector, body: f.body, index: f.index, end: i, at: f.at }); }
+      buf = '';
+    } else buf += ch;
+    i++;
+  }
   return blocks;
 }
 function styleSource(content, kind) {
@@ -289,11 +324,22 @@ function scanFile(file, rules, ctx) {
   const codeKinds = new Set(['style', 'markup', 'script', 'native']);
   const isStyle = kind === 'style';
 
+  // @media print ranges (rules about on-screen text size do not apply there)
+  const printLines = new Set();
+  if (codeKinds.has(kind) && /@media[^{]*\bprint\b/.test(content)) {
+    for (const src of styleSource(content, kind)) {
+      for (const b of cssBlocks(src.text)) {
+        if (/^@media[^{]*\bprint\b/.test(b.selector)) for (let l = lineAtIdx(src.offset + b.index); l <= lineAtIdx(src.offset + b.end); l++) printLines.add(l);
+      }
+    }
+  }
+
   // line rules
   if (codeKinds.has(kind)) {
     lines.forEach((line, i) => {
       if (line.length > 2000) return;
       for (const r of rules.lineRules) {
+        if (r.id === 'TYP-10' && printLines.has(i + 1)) continue;
         if (r.scope === 'style' && !(isStyle || /<style|style=|css`|styled\./.test(content))) continue;
         if (!r.re.test(line)) continue;
         if (r.unlessRe && r.unlessRe.test(line)) continue;
@@ -305,6 +351,10 @@ function scanFile(file, rules, ctx) {
   // motion usage for project-level reduced-motion check
   if (codeKinds.has(kind) && /(transition|animation|@keyframes|animate-|motion\.|framer-motion|useSpring|gsap)/.test(content)) ctx.usesMotion.push(rel);
   if (/prefers-reduced-motion|motion-reduce:|motion-safe:|useReducedMotion|reducedMotion|MotionConfig/.test(content)) ctx.handlesReducedMotion = true;
+  {
+    const am = /@keyframes|animation(-name)?\s*:|\banimate-(spin|pulse|bounce|ping)\b|framer-motion|<motion\.|\bgsap\b|useSpring|\.animate\(/.exec(content);
+    if (codeKinds.has(kind) && am) ctx.animators.push({ rel, line: lineAtIdx(am.index), guarded: /prefers-reduced-motion|motion-reduce:|motion-safe:|useReducedMotion|reducedMotion|MotionConfig/.test(content) });
+  }
 
   // fonts
   const ff = /font-family:\s*([^;}\n]+)/gi;
@@ -319,11 +369,12 @@ function scanFile(file, rules, ctx) {
     for (const b of cssBlocks(src.text)) {
       const line = lineAtIdx(src.offset + b.index);
       const body = b.body;
+      if (b.at.some((a) => /prefers-reduced-motion\s*:\s*reduce/.test(a)) && /(^|,)\s*\*/.test(b.selector) && /(animation|transition)/.test(body)) ctx.globalReset = true;
       if (/text-transform:\s*uppercase/i.test(body)) {
         const ls = body.match(/letter-spacing:\s*([\d.]+)(em|px|rem)/i);
         const fs_ = body.match(/font-size:\s*([\d.]+)(px|rem)/i);
         const small = !fs_ || (fs_[2] === 'px' ? +fs_[1] <= 15 : +fs_[1] <= 0.95);
-        if (ls && small && ((ls[2] === 'px' && +ls[1] >= 1) || (ls[2] !== 'px' && +ls[1] >= 0.05))) add('TYP-06', 'R', 'Uppercase + letter-spacing label (CSS block)', line, b.selector, 'Sentence case, weight 500, no tracking below 16px.');
+        if (ls && small && ((ls[2] === 'px' && +ls[1] >= 1) || (ls[2] !== 'px' && +ls[1] >= 0.05))) add('TYP-06', fs_ && !/var\(/.test(fs_[0]) ? 'R' : 'T', 'Uppercase + letter-spacing label (CSS block)', line, b.selector, 'Sentence case, weight 500, no tracking below 16px.');
       }
       if (/(^|,|\s)(html|body|:root)(\s*,|\s*$)/.test(b.selector) && /overflow(-x)?:\s*hidden/i.test(body)) add('LAY-12', 'R', 'overflow-x: hidden on html/body (masks overflow bugs)', line, b.selector, 'Fix the overflowing element; overflow-x: clip only as a guard.');
       if (/^(from|to|[\d.]+%)(\s*,\s*(from|to|[\d.]+%))*$/.test(b.selector) && /(^|;|\s)(width|height|top|left|right|bottom|margin[\w-]*|padding[\w-]*)\s*:/i.test(body)) add('MOT-02', 'F', 'Keyframes animate layout properties', line, `${b.selector} { ${body.trim().slice(0, 80)} }`, 'Animate transform/opacity.');
@@ -336,10 +387,11 @@ function scanFile(file, rules, ctx) {
       const sp = /(?:^|;|\s)(margin|padding|gap|row-gap|column-gap)(-[\w-]+)?\s*:\s*([^;]+)/gi;
       let sm;
       while ((sm = sp.exec(body))) {
+        const computed = /\b(calc|clamp|min|max|var)\(/.test(sm[3]);
         for (const v of sm[3].matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
           const n = Math.abs(+v[1]);
           ctx.inv.spacing.set(n, (ctx.inv.spacing.get(n) || 0) + 1);
-          if (!SPACING_OK.has(n)) add('SYS-01', 'R', 'Off-scale spacing value (CSS)', line, `${sm[1]}${sm[2] || ''}: ${sm[3].trim()}`, 'Snap to the spacing scale.');
+          if (!computed && !(ctx.spacingScale || SPACING_OK).has(n)) add('SYS-01', 'R', 'Off-scale spacing value (CSS)', line, `${sm[1]}${sm[2] || ''}: ${sm[3].trim()}`, 'Snap to the spacing scale.');
         }
       }
     }
@@ -381,16 +433,18 @@ function scanFile(file, rules, ctx) {
       }
       if (r.res.some((re) => re.test(t)) || r.pats.some((re) => re.test(t))) add(r.id, r.tier, r.title, s.line, t, r.fix);
     }
-    const emoji = /\p{Extended_Pictographic}/u;
+    const emoji = EMOJI;
     if (emoji.test(t)) {
-      const onlyEmoji = t.replace(/[\p{Extended_Pictographic}\u200d\ufe0f\s]/gu, '') === '';
+      const onlyEmoji = t.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\ufe0f\s]/gu, '') === '';
       if (onlyEmoji && t.length <= 8) add('IMG-01', 'F', 'Emoji used as an icon', s.line, t, 'Use one icon set; emoji are never icons.');
-      else if (s.ctx === 'heading' || s.ctx === 'label' || /^\p{Extended_Pictographic}/u.test(t)) add('CPY-07', 'R', 'Emoji in heading, button, nav or list label', s.line, t, 'Remove; use an icon from the set only if it carries meaning.');
+      else if (s.ctx === 'heading' || s.ctx === 'label' || /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)/u.test(t)) add('CPY-07', 'R', 'Emoji in heading, button, nav or list label', s.line, t, 'Remove; use an icon from the set only if it carries meaning.');
     }
     if (!/[\p{Script=Cyrillic}]/u.test(t) && t.length < 160 && (t.match(/\s—\s|\w—\w/g) || []).length >= 1 && kind !== 'prose') add('CPY-06', 'R', 'Em-dash rhythm in short UI/marketing copy', s.line, t, 'Use a period or comma.');
     if (kind !== 'prose' && t.length < 90 && /!\s*$/.test(t) && !/!=|!==/.test(t) && s.ctx !== 'string') add('CPY-10', 'R', 'Exclamation mark in UI copy', s.line, t, 'Neutral, informative copy.');
   }
 
+  // tests, stories and fixtures: keep Floor, downgrade template-style findings to Taste
+  if (/\.(test|spec|stories)\.[a-z]+$|(^|\/)(__tests__|__mocks__|fixtures?)\//i.test(rel)) for (const f of findings) if (f.tier === 'R') f.tier = 'T';
   return { findings, lines, rel };
 }
 function bump(map, k) { map.set(k, (map.get(k) || 0) + 1); }
@@ -400,6 +454,7 @@ function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { console.log(HELP); return 0; }
   if (opts.version) { console.log(VERSION); return 0; }
+  if (opts.writing) return writingMain(opts, VERSION);
   const rules = loadRules();
 
   if (opts.format === 'rules') {
@@ -429,7 +484,7 @@ function main() {
     files = collect(roots, ignoreRes);
   }
 
-  const ctx = { usesMotion: [], handlesReducedMotion: false, focusVisibleDefined: false, families: new Map(), ctas: [], inv: { spacing: new Map(), radius: new Map(), shadow: new Map(), fontSize: new Map(), weight: new Map(), color: new Map() } };
+  const ctx = { animators: [], globalReset: false, spacingScale: Array.isArray(cfg.spacingScale) ? new Set(cfg.spacingScale) : null, usesMotion: [], handlesReducedMotion: false, focusVisibleDefined: false, families: new Map(), ctas: [], inv: { spacing: new Map(), radius: new Map(), shadow: new Map(), fontSize: new Map(), weight: new Map(), color: new Map() } };
   // pre-pass: is :focus-visible defined anywhere?
   for (const f of files) { try { if (/:focus-visible/.test(fs.readFileSync(f, 'utf8'))) { ctx.focusVisibleDefined = true; break; } } catch {} }
 
@@ -446,13 +501,15 @@ function main() {
   }
 
   // repeated stock CTAs (one conventional use is fine)
-  const ctaCount = new Map();
-  ctx.ctas.forEach((c) => ctaCount.set(c.phrase, (ctaCount.get(c.phrase) || 0) + 1));
-  const totalCtas = ctx.ctas.length;
-  if (totalCtas >= 2) ctx.ctas.forEach((c) => findings.push({ ...c.finding, title: `${c.finding.title} (${totalCtas} stock CTAs in scope)` }));
+  const ctasByFile = new Map();
+  for (const c of ctx.ctas) { const k = c.finding.file; if (!ctasByFile.has(k)) ctasByFile.set(k, []); ctasByFile.get(k).push(c); }
+  for (const list of ctasByFile.values()) if (list.length >= 2) list.forEach((c) => findings.push({ ...c.finding, title: `${c.finding.title} (${list.length} stock CTAs in this file)` }));
 
   // project-level rules
   if (ctx.usesMotion.length && !ctx.handlesReducedMotion) findings.push({ id: 'MOT-03', tier: 'F', title: 'Motion without any prefers-reduced-motion handling', file: ctx.usesMotion[0], line: 1, snippet: `${ctx.usesMotion.length} file(s) animate; none handle reduced motion`, fix: 'Add a reduced-motion path: fewer, gentler animations (keep opacity/color).' });
+  if (ctx.handlesReducedMotion && !ctx.globalReset) {
+    for (const a of ctx.animators) if (!a.guarded) findings.push({ id: 'MOT-21', tier: 'R', title: 'Animation in a file with no reduced-motion path (project has no global reset)', file: a.rel, line: a.line, snippet: 'animates; no prefers-reduced-motion / motion-reduce / useReducedMotion here', fix: 'Add a local reduced-motion path, or a global `@media (prefers-reduced-motion: reduce)` reset covering `*`.' });
+  }
   if (ctx.families.size > 3) findings.push({ id: 'TYP-08', tier: 'R', title: 'More than 3 font families', file: '(project)', line: 0, snippet: [...ctx.families.keys()].join(', '), fix: '≤ 2 families (+ mono for code).' });
 
   // dedupe (same id+file+line)
@@ -469,8 +526,11 @@ function main() {
     }
   }
   const cfgWaive = cfg.waive || [];
+  const allow = cfg.allow || {};
   findings = findings.filter((f) => {
     if (off.has(f.id) && f.tier !== 'F') return false;
+    // project-specific value allow-list, e.g. { "TYP-07": ["font-weight: 800"], "SYS-01": ["13px"] } (never Floor)
+    if (f.tier !== 'F' && (allow[f.id] || []).some((s) => (f.snippet || '').includes(s))) return false;
     const p = byFile.get(f.file);
     const cw = cfgWaive.find((w) => w.rule === f.id && (!w.path || globToRe(w.path).test(f.file)) && (!w.value || (f.snippet || '').includes(w.value)) && (w.reason || '').length >= 24);
     if (cw && f.tier !== 'F') { f.waived = cw.reason; return true; }

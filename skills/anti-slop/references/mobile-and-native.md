@@ -36,7 +36,7 @@ Report this score in mobile audits.
 - Materials: system blur materials over content for bars and sheets; not as card decoration.
 - Icons: SF Symbols matching text weight and scale.
 - Spacing: 16pt margins (20 on larger screens), 8pt grid.
-- Haptics: selection change, success/warning/error notifications, impact for snapping — sparingly.
+- Haptics: selection change, success/warning/error notifications, impact for snapping, sparingly.
 - Motion: springs, interruptible, from current state; respect Reduce Motion (crossfades instead of zooms/slides).
 - Tells of a web port: hamburger menus, centered web headers, custom back arrows, hover effects, web-style toasts at top, bottom sheets without grabbers, links styled as underlined text, tiny tap targets, no large titles, non-native date pickers.
 
@@ -53,7 +53,7 @@ Report this score in mobile audits.
 
 ## 5. Cross-platform (React Native, Expo, Flutter)
 - Use platform-adaptive components (or explicitly branch): navigation patterns, date/time pickers, alerts, switches, haptics.
-- Animations on the UI thread (Reanimated worklets, Flutter's raster thread) — never JS-driven per-frame animation for gestures.
+- Animations on the UI thread (Reanimated worklets, Flutter's raster thread), never JS-driven per-frame animation for gestures.
 - `Pressable` with immediate pressed feedback (opacity/scale ~0.97, 100ms) and Android ripple.
 - Safe areas via the platform library (react-native-safe-area-context, SafeArea in Flutter).
 - Keyboard handling: KeyboardAvoidingView/Flutter insets tested on both OSes.

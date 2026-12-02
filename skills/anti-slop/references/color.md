@@ -4,7 +4,7 @@
 > - Define **roles** before hues: background, surfaces, borders, 3 text roles, one accent, focus, semantic states.
 > - Neutrals from one ramp tinted toward the product world (OKLCH chroma 0.003–0.015); no raw #000/#fff.
 > - One accent, used for actions and current state, ≤ ~5% of the viewport. Color in content (data, status, media), not in chrome.
-> - Contrast: text 4.5:1, large text/UI/focus 3:1 — in both themes. Never color alone.
+> - Contrast: text 4.5:1, large text/UI/focus 3:1, in both themes. Never color alone.
 > - Gradients: only tonal shifts inside one hue, data encodings, or genuine brand assets. Dark mode is designed, not inverted.
 
 ## Contents
@@ -26,7 +26,7 @@
 ## 2. Building ramps in OKLCH
 - Use OKLCH for perceptual steps. Neutral ramp: same hue as the world, chroma 0.003–0.015; lower chroma near white and black.
 - Light paper L 96–99; dark paper L 13–19. Ink L 16–24 (light) / 88–96 (dark).
-- Accent chroma ~0.10–0.20; check sRGB gamut (browsers don't gamut-map raw OKLCH perfectly — test the rendered value).
+- Accent chroma ~0.10–0.20; check sRGB gamut (browsers don't gamut-map raw OKLCH perfectly, test the rendered value).
 - Tints: `color-mix(in oklab, var(--color-accent) 12%, var(--color-bg))` rather than ad-hoc rgba.
 - Secondary text on a colored surface: tint it from that surface's hue, don't use gray.
 
@@ -70,7 +70,7 @@ Theme the details models skip: `::selection` (accent tint), `caret-color`, `acce
 
 ## 9. Checks
 - [ ] Every color comes from a token; no literals in components.
-- [ ] Contrast measured (not eyeballed) for text-secondary, text-muted, placeholder, disabled-with-meaning, accent text on bg, text on accent, borders of inputs, focus ring — in both themes.
+- [ ] Contrast measured (not eyeballed) for text-secondary, text-muted, placeholder, disabled-with-meaning, accent text on bg, text on accent, borders of inputs, focus ring, in both themes.
 - [ ] Status readable in grayscale.
 - [ ] Accent coverage small; no glow, no hue gradients without reason.
 - [ ] `forced-colors: active` doesn't hide boundaries (use real borders/outlines, not only box-shadows, for essential edges).

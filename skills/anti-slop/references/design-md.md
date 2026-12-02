@@ -12,7 +12,7 @@
 ## 1. When to read/write
 - **Read**: always before UI work (also look for `design-system/`, `tokens.*`, `theme.*`, `tailwind.config.*`, `globals.css`, Figma links, brand guides).
 - **Write**: new product (Deep mode), redesign, or when consistency audits show drift. Lite mode never writes it unless asked.
-- **Update**: after a redesign, new component patterns, or when the user corrects a taste decision ("we never use uppercase labels") — capture it as a rule.
+- **Update**: after a redesign, new component patterns, or when the user corrects a taste decision ("we never use uppercase labels"), capture it as a rule.
 
 ## 2. DESIGN.md format
 Optional YAML frontmatter with machine-readable tokens, then 9 sections (compatible with the common DESIGN.md format used by design agents):
@@ -26,15 +26,15 @@ space: [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96]
 radius: { sm: 6, md: 8, lg: 14 }
 motion: { fast: 150ms, base: 220ms, ease-out: "cubic-bezier(0.23, 1, 0.32, 1)" }
 ---
-1. Visual theme & atmosphere — Direction (product, character, world, moments, signature), mode per surface, density.
-2. Color palette & roles — semantic name, value (light/dark), role, contrast notes.
-3. Typography — families and why, scale table (role, size, line-height, weight, tracking), case rules, numerals.
-4. Components — buttons (variants, sizes, states), inputs, cards, nav, tables, dialogs, toasts — with do/don't.
-5. Layout — grid, containers, spacing rules, app shell metrics, breakpoints.
-6. Depth & elevation — surface ladder, shadows, borders, z-index.
-7. Do's and don'ts — product-specific bans (e.g. "no uppercase labels", "no gradients", "accent only on primary actions").
-8. Responsive behavior — breakpoints, touch targets, collapse strategy, mobile patterns.
-9. Agent prompt guide — 5–10 lines an agent can follow quickly; quick color/type reference.
+1. Visual theme & atmosphere: Direction (product, character, world, moments, signature), mode per surface, density.
+2. Color palette & roles: semantic name, value (light/dark), role, contrast notes.
+3. Typography: families and why, scale table (role, size, line-height, weight, tracking), case rules, numerals.
+4. Components: buttons (variants, sizes, states), inputs, cards, nav, tables, dialogs, toasts, with do/don't.
+5. Layout: grid, containers, spacing rules, app shell metrics, breakpoints.
+6. Depth & elevation: surface ladder, shadows, borders, z-index.
+7. Do's and don'ts: product-specific bans (e.g. "no uppercase labels", "no gradients", "accent only on primary actions").
+8. Responsive behavior: breakpoints, touch targets, collapse strategy, mobile patterns.
+9. Agent prompt guide: 5–10 lines an agent can follow quickly; quick color/type reference.
 ```
 Use `templates/DESIGN.md` as the starting file.
 
@@ -55,7 +55,7 @@ Use `templates/PRODUCT.md`.
 2. Cluster into scales; pick the canonical value per cluster.
 3. Identify components and their variants/states; note duplicates.
 4. Write DESIGN.md with the canonical values and the rules implied by the best existing screens.
-5. List drift to fix (values outside scales, duplicate components) as follow-up tasks — don't mass-refactor without agreement.
+5. List drift to fix (values outside scales, duplicate components) as follow-up tasks, don't mass-refactor without agreement.
 
 ## 5. Keeping it alive
 - One source of truth: tokens in code are generated from or mirrored by DESIGN.md frontmatter; note which is canonical.

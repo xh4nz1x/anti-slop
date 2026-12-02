@@ -17,7 +17,7 @@
 ## 2. Dark ramp
 - Background L ≈ 13–19% (OKLCH), slightly tinted with the world hue; avoid pure #000 except OLED-specific "true black" modes.
 - Surfaces step up in lightness: bg → surface (+3–4%) → raised (+3–4%) → overlay.
-- Text: primary L ≈ 90–95% (not pure white), secondary ≈ 72–78%, muted ≈ 62–68% — check 4.5:1 for each against its actual surface.
+- Text: primary L ≈ 90–95% (not pure white), secondary ≈ 72–78%, muted ≈ 62–68%, check 4.5:1 for each against its actual surface.
 - Reduce large bright areas; full-white cards on dark pages glare.
 
 ## 3. Elevation & borders
@@ -43,7 +43,7 @@
 
 ## 7. Multi-brand & white-label
 - Brand layer overrides only primitives (accent hue, radius, font); semantic layer stays stable.
-- Validate contrast per brand automatically; customers pick terrible accent colors — derive accessible variants (`accent-text`, `accent-contrast`) programmatically.
+- Validate contrast per brand automatically; customers pick terrible accent colors, derive accessible variants (`accent-text`, `accent-contrast`) programmatically.
 
 ## 8. Checklist
 - [ ] Every semantic token defined in both themes; no component-level theme branching.

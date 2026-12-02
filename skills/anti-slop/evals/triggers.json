@@ -1,25 +1,109 @@
 {
   "$comment": "Trigger evaluation set for the skill description. Run each query 3x with the skill installed alongside others; should_trigger=true queries must load anti-slop, false ones must not. Near-misses share keywords but need something else.",
   "queries": [
-    { "q": "our landing page looks like every other AI startup site, purple gradient and three cards. can you redo the hero so it actually shows the product?", "should_trigger": true },
-    { "q": "audit the admin panel in apps/admin for UI issues, dont change anything yet", "should_trigger": true },
-    { "q": "make the settings screen in the expo app feel native on iOS, right now it looks like a website", "should_trigger": true },
-    { "q": "build a pricing page for our invoicing tool, 3 plans, we have real numbers in PRODUCT.md", "should_trigger": true },
-    { "q": "buttons in our design system are inconsistent, some have shadows some dont, sizes all over the place. fix it", "should_trigger": true },
-    { "q": "rewrite the empty states and error messages in the dashboard, they say 'Oops something went wrong'", "should_trigger": true },
-    { "q": "сделай нормальный дизайн для дашборда, сейчас выглядит как сгенерированный нейросетью", "should_trigger": true },
-    { "q": "pick fonts and a type scale for our editorial blog, currently everything is Inter 16px", "should_trigger": true },
-    { "q": "the dark mode looks muddy and the glow effects are too much, can you clean up the theme", "should_trigger": true },
-    { "q": "quick check: is this button component accessible and does it have all states? src/ui/Button.tsx", "should_trigger": true },
-    { "q": "create a DESIGN.md for this repo from the existing tailwind config", "should_trigger": true },
-    { "q": "fix the race condition in the websocket reconnect logic in src/realtime.ts", "should_trigger": false },
-    { "q": "write unit tests for the date formatting utils", "should_trigger": false },
-    { "q": "add a REST endpoint that returns the invoice PDF", "should_trigger": false },
-    { "q": "the CI build fails on tailwind postcss plugin version mismatch, help", "should_trigger": false },
-    { "q": "generate a logo for my coffee shop", "should_trigger": false },
-    { "q": "explain how CSS grid auto-fit differs from auto-fill", "should_trigger": false },
-    { "q": "migrate the database schema to add a 'status' column to orders", "should_trigger": false },
-    { "q": "write a blog post about our Q3 results for the investors newsletter", "should_trigger": false },
-    { "q": "make a matplotlib chart of monthly revenue for my notebook", "should_trigger": false }
+    {
+      "q": "our landing page looks like every other AI startup site, purple gradient and three cards. can you redo the hero so it actually shows the product?",
+      "should_trigger": true
+    },
+    {
+      "q": "audit the admin panel in apps/admin for UI issues, dont change anything yet",
+      "should_trigger": true
+    },
+    {
+      "q": "make the settings screen in the expo app feel native on iOS, right now it looks like a website",
+      "should_trigger": true
+    },
+    {
+      "q": "build a pricing page for our invoicing tool, 3 plans, we have real numbers in PRODUCT.md",
+      "should_trigger": true
+    },
+    {
+      "q": "buttons in our design system are inconsistent, some have shadows some dont, sizes all over the place. fix it",
+      "should_trigger": true
+    },
+    {
+      "q": "rewrite the empty states and error messages in the dashboard, they say 'Oops something went wrong'",
+      "should_trigger": true
+    },
+    {
+      "q": "сделай нормальный дизайн для дашборда, сейчас выглядит как сгенерированный нейросетью",
+      "should_trigger": true
+    },
+    {
+      "q": "pick fonts and a type scale for our editorial blog, currently everything is Inter 16px",
+      "should_trigger": true
+    },
+    {
+      "q": "the dark mode looks muddy and the glow effects are too much, can you clean up the theme",
+      "should_trigger": true
+    },
+    {
+      "q": "quick check: is this button component accessible and does it have all states? src/ui/Button.tsx",
+      "should_trigger": true
+    },
+    {
+      "q": "create a DESIGN.md for this repo from the existing tailwind config",
+      "should_trigger": true
+    },
+    {
+      "q": "fix the race condition in the websocket reconnect logic in src/realtime.ts",
+      "should_trigger": false
+    },
+    {
+      "q": "write unit tests for the date formatting utils",
+      "should_trigger": false
+    },
+    {
+      "q": "add a REST endpoint that returns the invoice PDF",
+      "should_trigger": false
+    },
+    {
+      "q": "the CI build fails on tailwind postcss plugin version mismatch, help",
+      "should_trigger": false
+    },
+    {
+      "q": "generate a logo for my coffee shop",
+      "should_trigger": false
+    },
+    {
+      "q": "explain how CSS grid auto-fit differs from auto-fill",
+      "should_trigger": false
+    },
+    {
+      "q": "migrate the database schema to add a 'status' column to orders",
+      "should_trigger": false
+    },
+    {
+      "q": "write a blog post about our Q3 results for the investors newsletter",
+      "should_trigger": true
+    },
+    {
+      "q": "make a matplotlib chart of monthly revenue for my notebook",
+      "should_trigger": false
+    },
+    {
+      "q": "this paragraph sounds like ChatGPT wrote it, can you make it read naturally? keep my meaning",
+      "should_trigger": true
+    },
+    {
+      "q": "проверь мой текст на штампы и канцелярит, ничего не переписывай",
+      "should_trigger": true
+    },
+    {
+      "q": "proofread this email to my landlord, just fix grammar",
+      "should_trigger": true
+    },
+    {
+      "q": "напиши пост для блога про запуск нашего приложения, без воды и клише",
+      "should_trigger": true
+    },
+    {
+      "q": "translate this contract clause from German into English",
+      "should_trigger": false
+    },
+    {
+      "q": "write a regex that matches ISO dates",
+      "should_trigger": false
+    }
   ]
 }

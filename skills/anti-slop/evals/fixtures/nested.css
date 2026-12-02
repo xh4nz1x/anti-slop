@@ -1,0 +1,13 @@
+/* CSS nesting and at-rule wrappers: no false positives, print text size ignored */
+.card {
+  display: grid;
+  gap: 16px;
+  padding: calc(var(--space-4) + 2px);
+  & .title { font-size: 1.125rem; margin: 0 0 8px; }
+  @media (min-width: 48rem) { padding: 24px; }
+}
+@media print { .note { font-size: 9px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms; transition-duration: 0.01ms; } }
+:root { --space-odd: 13px; }
+.pulse { animation: fade 400ms ease-out; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }

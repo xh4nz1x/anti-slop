@@ -1,0 +1,4 @@
+/* Project with its own spacing scale (see tokens-clean.config.json): custom steps must not be flagged */
+.stack { display: grid; gap: 18px; padding: 22px; }
+.stack > * + * { margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none; transition: none; } }

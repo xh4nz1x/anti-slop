@@ -58,7 +58,8 @@ else {
 }
 
 // 3. references structure
-for (const f of fs.readdirSync(path.join(SKILL, 'references')).filter((f) => f.endsWith('.md'))) {
+const refFiles = walk(path.join(SKILL, 'references')).filter((f) => f.endsWith('.md')).map((f) => path.relative(path.join(SKILL, 'references'), f));
+for (const f of refFiles) {
   const p = path.join(SKILL, 'references', f);
   const t = read(p);
   const head = t.split('\n').slice(0, 4).join('\n');
@@ -78,8 +79,29 @@ for (const f of mdFiles) {
   for (const m of t.matchAll(/`([a-z0-9-]+\.md)`/g)) {
     const name = m[1];
     if (['DESIGN.md', 'PRODUCT.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md'].includes(name)) continue;
-    const exists = [path.join(SKILL, 'references', name), path.join(SKILL, 'workflows', name), path.join(SKILL, 'templates', name)].some((p) => fs.existsSync(p));
+    const exists = ['references', 'references/writing', 'workflows', 'workflows/writing', 'templates'].some((d) => fs.existsSync(path.join(SKILL, d, name)));
     if (!exists) err(`${path.relative(SKILL, f)}: unknown file ${name}`);
+  }
+}
+
+// 4b. license: the copy shipped inside the skill must match the repository LICENSE
+if (path.resolve(SKILL) === path.join(ROOT, 'skills', 'anti-slop')) {
+  const a = path.join(ROOT, 'LICENSE'), b = path.join(SKILL, 'LICENSE');
+  if (!fs.existsSync(a)) err('LICENSE is missing at the repository root');
+  else if (!fs.existsSync(b)) err('skills/anti-slop/LICENSE is missing (the installer copies only the skill folder)');
+  else if (read(a) !== read(b)) err('skills/anti-slop/LICENSE differs from LICENSE');
+  const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
+  if (pkg.license !== 'SEE LICENSE IN LICENSE') err(`package.json license is "${pkg.license}", expected "SEE LICENSE IN LICENSE"`);
+}
+
+// 4c. stack-specific-tells must carry review dates; warn when older than 12 months
+const stacks = path.join(SKILL, 'references', 'stack-specific-tells.md');
+if (fs.existsSync(stacks)) {
+  const rows = [...read(stacks).matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*(\d{4}-\d{2})\s*\|$/gm)];
+  if (!rows.length) warn('references/stack-specific-tells.md: no "Last reviewed" table found');
+  for (const r of rows) {
+    const months = (Date.now() - new Date(`${r[3]}-01`).getTime()) / (30.4 * 864e5);
+    if (months > 12) warn(`references/stack-specific-tells.md: ${r[1]} last reviewed ${r[3]} (over 12 months ago)`);
   }
 }
 

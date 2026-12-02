@@ -1,0 +1,1 @@
+The Aldo 22 is a 22-litre backpack weighing 900 g. The laptop sleeve fits 15-inch machines, the zip is rated waterproof to IPX4, and the shoulder straps use 12 mm foam that we tested over a 40 km hike. It costs 89 euros. We ship within two working days and accept returns for 30 days.

@@ -7,3 +7,4 @@ For UI work, follow the anti-slop skill in `.cursor/skills/anti-slop/SKILL.md` (
 Pick a mode first (Lite for small changes: read only SKILL.md + references/quick-reference.md; Standard/Deep for pages, audits, redesigns).
 Never ship: invented metrics/testimonials/logos, dead buttons or fake sends, contrast below 4.5:1, missing focus-visible, horizontal overflow, `transition: all`, cards inside cards, emoji as icons, missing loading/empty/error states.
 Run `node .cursor/skills/anti-slop/scripts/slop-scan.mjs <changed files> --brief` before finishing. Say what you verified and what you didn't.
+For writing tasks (new text, review, rewrite, proofreading in English or Russian), follow the routing in SKILL.md section 2a and the workflows in `workflows/writing/`; do not load visual references for text-only work.

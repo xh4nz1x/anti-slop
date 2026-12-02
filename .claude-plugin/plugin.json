@@ -1,6 +1,6 @@
 {
   "name": "anti-slop",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Anti-slop design skill: build, audit and redesign UI (landing pages, dashboards, mobile, components, typography, copy, motion, accessibility) so it looks designed, not generated. Lite/Standard/Deep modes, static scanner and render check.",
   "author": {
     "name": "xh4nz1x",

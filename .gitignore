@@ -3,3 +3,4 @@ node_modules/
 *.log
 anti-slop-shots/
 .anti-slop-cache/
+dist/

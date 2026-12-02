@@ -18,7 +18,7 @@ Write down why. Test 2–3 candidates with the actual headline, a paragraph, a t
 | Editorial | Newsreader, Fraunces, Instrument Serif, Playfair (display only), with a neutral sans for UI |
 | Industrial / utilitarian | Space Grotesk, Archivo, Barlow, Familjen Grotesk, Chivo |
 | Playful | Bricolage Grotesque, Sora, Outfit, Recoleta-like soft serifs |
-| Native feel | system stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, …`) — correct for app UIs that should feel native |
+| Native feel | system stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, …`), correct for app UIs that should feel native |
 Rules: display serif never on labels/buttons/dense UI. A system font as *display* voice (Impact, Arial Black) reads as fallback. Monospace only for code, keys, IDs, measurements.
 
 ## 2. Pairing
@@ -29,14 +29,14 @@ Rules: display serif never on labels/buttons/dense UI. A system font as *display
 ## 3. Scales
 - Ratio 1.125–1.2 for dense apps, 1.25 for general product, 1.333 for marketing/editorial. Base 16px (14–15px body acceptable in Operate mode).
 - 6–8 sizes total. Example product scale: 12 · 13 · 14 · 16 · 18 · 22 · 28 · 36. Marketing: 14 · 16 · 18 · 22 · 28 · 40 · 56 · 72.
-- Fluid display: `font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem)` — never bare `vw` (breaks zoom). Sizes in `rem`.
+- Fluid display: `font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem)`, never bare `vw` (breaks zoom). Sizes in `rem`.
 - Hero headline length → size: ≤ 20 chars full display; 21–50 display; 51–90 smaller display or split; > 90 rewrite.
 - Display max ~6rem; beyond that it's a poster, decide deliberately.
 
 ## 4. Weight
 - 2–3 weights. Product UI: 400 / 500 / 600. Marketing: can use contrasting extremes (300 + 600, 400 + 700) if the face supports it.
 - No 800–900 by reflex. Bold body paragraphs = no hierarchy.
-- Variable fonts: use specific values (e.g. 450, 550) consistently — tokens, not ad-hoc.
+- Variable fonts: use specific values (e.g. 450, 550) consistently, tokens, not ad-hoc.
 
 ## 5. Tracking & leading
 | Size | Tracking | Line-height |
@@ -83,7 +83,7 @@ Uppercase (if used) needs +0.02–0.06em and ≥ 12px. Leading moves inversely w
 ## 11. Native platforms
 - iOS: SF Pro (system), Dynamic Type text styles (Large Title 34, Title 1 28, Title 2 22, Title 3 20, Headline 17 semibold, Body 17, Callout 16, Subhead 15, Footnote 13, Caption 12/11). Support text size changes.
 - Android: Roboto/system or brand font via Material type roles (Display/Headline/Title/Body/Label, each L/M/S; Body Large 16sp, Body Medium 14sp, Label Large 14sp). Use `sp`, respect font scale up to 200%.
-- Custom brand fonts are fine — keep platform scale semantics and dynamic sizing.
+- Custom brand fonts are fine: keep platform scale semantics and dynamic sizing.
 
 ## 12. Checks
 - [ ] Every family/weight is intentional and loaded (no synthetic).

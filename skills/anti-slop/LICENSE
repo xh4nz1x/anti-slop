@@ -44,8 +44,11 @@ documents, texts and other products You build, audit, improve or deliver
 using the Software.
 
 "Competing Product" means any product, service, course or publication, free
-or paid, whose purpose is to provide a substantial part of the functionality
-or original content of the Software. Examples: another AI skill or prompt
+or paid, that contains, is derived from, or was created by using a
+Substantial Portion of the Materials, and whose purpose is to provide a
+substantial part of the functionality or original content of the Software.
+A tool that was created without using the Materials is not a Competing
+Product (see Section 5.9). Examples: another AI skill or prompt
 set, an AI agent plugin, a stand-alone AI agent, a UI or writing linter or
 analyzer, a UI/UX quality checker, an interface audit or redesign system,
 or a course that reproduces the methodology of the Software.
@@ -93,6 +96,14 @@ non-exclusive, non-transferable license, without the right to sublicense, to:
      Distribute them and they comply with Section 4;
 2.9  create a fork to contribute to the Licensor's project, to submit pull
      requests, and to keep for private internal use (see Section 6).
+
+2.10 use the Software internally to build or deliver a different product or
+     service, including in the development or CI of a SaaS product, provided
+     the Software and its Materials are not made available to Your customers
+     as a feature, as separate access, or as a deliverable. Example: a SaaS
+     team that scans its own interface in CI may do so; a SaaS that offers a
+     "run anti-slop on your site" button to its customers needs written
+     permission (Section 4.9).
 
 No fee is owed for any of the above, including when You use the Software to
 develop commercial products.
@@ -144,7 +155,10 @@ D. Commercialization
 4.8  sell the Software, or any part of it, or sell access to it as a
      stand-alone paid tool;
 4.9  include the Software in a paid subscription or SaaS product where it is
-     offered to Your customers as a stand-alone value or feature;
+     offered to Your customers as a stand-alone value or feature, that is,
+     where customers can invoke the Software or are sold access to it or to
+     the Materials (internal use under Section 2.10 is not covered by this
+     clause);
 4.10 rent, lease or sublicense the Materials, or grant third parties paid
      access to the functionality of the Software as a separate service;
 4.11 use Materials to create a commercial Competing Product.
@@ -180,7 +194,13 @@ from:
      the official repository, and (e) is not sold and is not presented as the
      Directory's own or anyone else's product. No permission request is
      needed for this. Section 4.4 applies to anything outside these
-     conditions.
+     conditions;
+5.9  independent development: a tool, course, method or publication that
+     You create without using the Materials is not restricted, even if it
+     is similar in purpose, topic or general approach to the Software, and
+     even if You know the Software exists. Running the Software, reading its
+     Output and learning from its public behavior is use as a user, not
+     "using Materials to create" anything.
 
 The Licensor claims no exclusive right in ideas, concepts, facts, methods of
 work or common practice. The protection in this license is limited to the
@@ -220,6 +240,11 @@ the Materials.
 7.3  If a permitted modification is shared within Your organization, it must
      state that it is modified and name the original Software.
 7.4  Notices need not appear in Output or in Your Work.
+7.5  This license grants no trademark rights. The names "Anti-Slop" and
+     "ASSAL" and any logos of the Licensor may be used only to describe or
+     link to the Software factually (including by a Directory under Section
+     5.8), and not to suggest endorsement or an official connection, or to
+     name a derivative product.
 
 --------------------------------------------------------------------------
 8. Third-party components

@@ -49,7 +49,7 @@ Touch: hit area ≥ 44px even if visual is smaller (padding or pseudo-element). 
 - No gradients, glows, shine sweeps, shadows for "pop". Hover = one tone step (~6–14% toward ink), press = scale 0.97 or 1px down.
 - Loading: keep width, show spinner in place of icon or before label, disable, announce politely.
 - Full width on phones for primary form submit; otherwise natural width.
-- Order: in dialogs follow platform (macOS/iOS: primary right; Windows: primary left is common) — be consistent across the product; destructive never the default-focused button.
+- Order: in dialogs follow platform (macOS/iOS: primary right; Windows: primary left is common), be consistent across the product; destructive never the default-focused button.
 - Don't disable submit without explanation; prefer enabled + validation message.
 - `type="button"` for non-submit buttons inside forms.
 - Split buttons/dropdown buttons: clear separation, separate accessible names.
@@ -106,7 +106,7 @@ Touch: hit area ≥ 44px even if visual is smaller (padding or pseudo-element). 
 | Inline disclosure | `<details>` / accordion |
 | Contextual editing alongside content | side panel/drawer (non-modal where possible) |
 | Mobile secondary tasks | bottom sheet with detents, drag to dismiss, visible close |
-Rules: title states the task; focus moves in, is contained, returns to trigger; Esc and backdrop close (except unsaved destructive contexts — then confirm); scroll lock on body; max-width ~480–640 for forms; never a dialog on page load; never nested dialogs. Modal enter 200–300ms from `scale(0.96)`+fade, center origin; exit faster. Drawers slide with `--ease-drawer`.
+Rules: title states the task; focus moves in, is contained, returns to trigger; Esc and backdrop close (except unsaved destructive contexts, then confirm); scroll lock on body; max-width ~480–640 for forms; never a dialog on page load; never nested dialogs. Modal enter 200–300ms from `scale(0.96)`+fade, center origin; exit faster. Drawers slide with `--ease-drawer`.
 
 ## 9. Tooltips
 - For names of icon buttons and supplementary info only; never essential content or interactive elements inside.
@@ -143,7 +143,7 @@ Rules: title states the task; focus moves in, is contained, returns to trigger; 
 - `aria-current="page"` on the active link.
 
 ## 16. Command palette
-- ⌘K / Ctrl K; opens instantly (no animation — used many times a day); fuzzy search; recent items; grouped results with shortcut hints; Enter runs, Esc closes; empty state suggests commands.
+- ⌘K / Ctrl K; opens instantly (no animation, used many times a day); fuzzy search; recent items; grouped results with shortcut hints; Enter runs, Esc closes; empty state suggests commands.
 
 ## 17. Pagination & infinite lists
 - Pagination for tables and tasks that need position ("page 3 of 12", total count). Infinite scroll for feeds; keep footer reachable; restore position on back.

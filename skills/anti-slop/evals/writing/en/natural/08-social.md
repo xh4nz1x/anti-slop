@@ -1,0 +1,1 @@
+Spent the weekend repainting the hallway. Two coats, a lot of tape, one ruined t-shirt. The colour looks darker on the wall than it did on the sample card, which I should have expected. Still happy with it. Next up: the skirting boards, which I've been avoiding for a year.

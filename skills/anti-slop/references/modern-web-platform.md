@@ -46,7 +46,7 @@
 ## 5. Scroll-driven effects
 - `animation-timeline: scroll()` (progress bars) and `view()` (element entering) with `animation-range`.
 - Detect: `@supports (animation-timeline: view())`. Content must be fully visible without the effect.
-- Use for one authored moment or reading progress — never to gate content visibility or hijack scroll.
+- Use for one authored moment or reading progress, never to gate content visibility or hijack scroll.
 - `scroll-snap` for carousels with `scroll-snap-align`, `overscroll-behavior-x: contain`; scroll-state queries (where supported) to style snapped items.
 - `scroll-margin-top`/`scroll-padding-top` for sticky headers.
 

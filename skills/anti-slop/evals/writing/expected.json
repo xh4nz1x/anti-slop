@@ -1,0 +1,299 @@
+{
+  "$comment": "Writing corpus. ai/* files must produce the listed WRT IDs (the lexical and statistical signals, Reflex or Taste). natural/* files must produce 0 Reflex findings, with the genre flag given where noted. Texts are written for this corpus.",
+  "en/ai/01-blog.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-02",
+      "WRT-03",
+      "WRT-05",
+      "WRT-06",
+      "WRT-11"
+    ]
+  },
+  "en/ai/02-email.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-02",
+      "WRT-07"
+    ]
+  },
+  "en/ai/03-product.md": {
+    "mustInclude": [
+      "WRT-03",
+      "WRT-06"
+    ]
+  },
+  "en/ai/04-docs.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-05",
+      "WRT-06",
+      "WRT-11"
+    ]
+  },
+  "en/ai/05-academic.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-03",
+      "WRT-05",
+      "WRT-13"
+    ]
+  },
+  "en/ai/06-social.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-03",
+      "WRT-07",
+      "WRT-15"
+    ]
+  },
+  "en/ai/07-tutorial.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-02",
+      "WRT-11",
+      "WRT-16"
+    ]
+  },
+  "en/ai/08-report.md": {
+    "mustInclude": [
+      "WRT-05",
+      "WRT-11",
+      "WRT-16"
+    ]
+  },
+  "en/ai/09-chat.md": {
+    "mustInclude": [
+      "WRT-02",
+      "WRT-07",
+      "WRT-08",
+      "WRT-13"
+    ]
+  },
+  "en/ai/10-ui.md": {
+    "mustInclude": [
+      "WRT-03",
+      "WRT-06",
+      "WRT-15"
+    ]
+  },
+  "ru/ai/01-blog.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-02",
+      "WRT-03",
+      "WRT-05",
+      "WRT-11"
+    ]
+  },
+  "ru/ai/02-email.md": {
+    "mustInclude": [
+      "WRT-02",
+      "WRT-11",
+      "WRT-16"
+    ]
+  },
+  "ru/ai/03-product.md": {
+    "mustInclude": [
+      "WRT-03",
+      "WRT-05",
+      "WRT-06"
+    ]
+  },
+  "ru/ai/04-docs.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-02",
+      "WRT-05",
+      "WRT-11",
+      "WRT-16"
+    ]
+  },
+  "ru/ai/05-academic.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-05",
+      "WRT-13"
+    ]
+  },
+  "ru/ai/06-social.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-03",
+      "WRT-07",
+      "WRT-15"
+    ]
+  },
+  "ru/ai/07-tutorial.md": {
+    "mustInclude": [
+      "WRT-01",
+      "WRT-02",
+      "WRT-05",
+      "WRT-11"
+    ]
+  },
+  "ru/ai/08-report.md": {
+    "mustInclude": [
+      "WRT-05",
+      "WRT-11",
+      "WRT-16"
+    ]
+  },
+  "ru/ai/09-chat.md": {
+    "mustInclude": [
+      "WRT-02",
+      "WRT-07",
+      "WRT-13"
+    ]
+  },
+  "ru/ai/10-ui.md": {
+    "mustInclude": [
+      "WRT-03",
+      "WRT-04",
+      "WRT-06",
+      "WRT-15"
+    ]
+  },
+  "en/natural/01-chat.md": {
+    "maxReflex": 0
+  },
+  "en/natural/02-docs.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "en/natural/03-programming.md": {
+    "maxReflex": 0
+  },
+  "en/natural/04-academic.md": {
+    "genre": "academic",
+    "maxReflex": 0
+  },
+  "en/natural/05-email.md": {
+    "genre": "business",
+    "maxReflex": 0
+  },
+  "en/natural/06-news.md": {
+    "maxReflex": 0
+  },
+  "en/natural/07-tutorial.md": {
+    "maxReflex": 0
+  },
+  "en/natural/08-social.md": {
+    "maxReflex": 0
+  },
+  "en/natural/09-fiction.md": {
+    "maxReflex": 0
+  },
+  "en/natural/10-readme.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "ru/natural/01-chat.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/02-docs.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "ru/natural/03-programming.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/04-academic.md": {
+    "genre": "academic",
+    "maxReflex": 0
+  },
+  "ru/natural/05-email.md": {
+    "genre": "business",
+    "maxReflex": 0
+  },
+  "ru/natural/06-news.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/07-tutorial.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/08-social.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/09-fiction.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/10-readme.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "en/natural/11-dialogue.md": {
+    "maxReflex": 0
+  },
+  "en/natural/12-academic-long.md": {
+    "genre": "academic",
+    "maxReflex": 0
+  },
+  "en/natural/13-changelog.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "en/natural/14-checklist.md": {
+    "maxReflex": 0
+  },
+  "en/natural/15-product-numbers.md": {
+    "maxReflex": 0
+  },
+  "en/natural/16-email-refs.md": {
+    "genre": "business",
+    "maxReflex": 0
+  },
+  "en/natural/17-contract.md": {
+    "genre": "business",
+    "maxReflex": 0
+  },
+  "en/natural/18-chat-long.md": {
+    "maxReflex": 0
+  },
+  "en/natural/19-feature.md": {
+    "maxReflex": 0
+  },
+  "en/natural/20-btree.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "ru/natural/11-dialogue.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/12-academic-long.md": {
+    "genre": "academic",
+    "maxReflex": 0
+  },
+  "ru/natural/13-changelog.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "ru/natural/14-checklist.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/15-product-numbers.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/16-email-refs.md": {
+    "genre": "business",
+    "maxReflex": 0
+  },
+  "ru/natural/17-official-letter.md": {
+    "genre": "business",
+    "maxReflex": 0
+  },
+  "ru/natural/18-chat-long.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/19-feature.md": {
+    "maxReflex": 0
+  },
+  "ru/natural/20-btree.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  },
+  "ru/natural/21-data.md": {
+    "genre": "technical",
+    "maxReflex": 0
+  }
+}

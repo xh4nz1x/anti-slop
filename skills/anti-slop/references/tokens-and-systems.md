@@ -3,7 +3,7 @@
 > **TL;DR**
 > - Most slop is inconsistency: "one page using five values where it needed two". Pick **one scale per property** and hold it everywhere.
 > - Spacing 4-based; radius by size with the concentric rule; elevation ladder with ≤ 2 shadows; z-index ladder; semantic color tokens; one control height per density.
-> - Audit by listing every radius, shadow, gap, font size and color in the code — values used once are suspects.
+> - Audit by listing every radius, shadow, gap, font size and color in the code, values used once are suspects.
 
 ## Contents
 1. Token layers · 2. Spacing · 3. Radius · 4. Elevation · 5. Z-index · 6. Sizing & density · 7. Borders · 8. Motion tokens · 9. Consistency audit · 10. Starter token file
@@ -56,7 +56,7 @@ Ladder, lightest first: **whitespace → 1px hairline → tinted well (no border
 
 ## 7. Borders
 - Hairline: 1px, ink at 6–10% (light) / 8–15% (dark). Stronger 1px at ~18% for inputs (must reach 3:1 against background where it's the only boundary of a control).
-- 2px+ borders only for focus, selection, or an explicitly brutalist system — never on rounded content containers.
+- 2px+ borders only for focus, selection, or an explicitly brutalist system, never on rounded content containers.
 
 ## 8. Motion tokens
 ```css

@@ -53,7 +53,7 @@ Exit ≈ 60–75% of enter. Larger distance → slightly longer; small elements 
 - Gate hover under `@media (hover: hover) and (pointer: fine)`.
 - One hover signal per element: background step, border darken, 1–2px lift with soft shadow for linked cards, photo zoom 1.02–1.03 inside its frame (600ms in / 400ms out). No tilt, glow, shine sweep, magnetic pull, cursor followers.
 - Press: `scale(0.97)` (range 0.95–0.98) or 1px down, 100–160ms ease-out.
-- Focus ring appears instantly — never transitioned.
+- Focus ring appears instantly: never transitioned.
 
 ## 6. Overlays
 - Dropdown: 150–200ms ease-out from trigger origin, `scale(0.97)`+fade; close 100–150ms.
@@ -72,7 +72,7 @@ Exit ≈ 60–75% of enter. Larger distance → slightly longer; small elements 
 ## 8. Springs
 - Use for gestures, drag release with velocity, and interruptible physical motion.
 - Default critically damped (no bounce). Apple-like: `{ type: "spring", duration: 0.5, bounce: 0.2 }` only for playful/drag contexts; bounce 0.1–0.3 max.
-- Springs animate from current velocity — that's their advantage; don't use them for simple fades.
+- Springs animate from current velocity: that's their advantage; don't use them for simple fades.
 
 ## 9. Performance
 | Cost tier | Properties |
@@ -85,7 +85,7 @@ Exit ≈ 60–75% of enter. Larger distance → slightly longer; small elements 
 - Budget: 16.7ms per frame at 60Hz, 8.3ms at 120Hz. Blur ≤ 20px (2–5px usually enough); avoid animating `backdrop-filter`.
 - `will-change` only during a known animation, removed after; never blanket.
 - Prefer CSS transitions/WAAPI (can run off the main thread) over rAF loops; in React, write styles to refs for per-frame updates, not state; don't drive child transforms through an inherited CSS variable on a parent.
-- Transitions are interruptible; keyframes restart — use transitions for rapidly re-triggered UI.
+- Transitions are interruptible; keyframes restart, use transitions for rapidly re-triggered UI.
 
 ## 10. Reduced motion & safety
 ```css
@@ -97,7 +97,7 @@ Exit ≈ 60–75% of enter. Larger distance → slightly longer; small elements 
 }
 ```
 - Keep opacity/color feedback; remove movement, parallax, zoom, auto-play. Loops show their final frame.
-- Don't use a global `*{animation-duration:0.01ms !important}` — it breaks final states and JS that waits for `transitionend`.
+- Don't use a global `*{animation-duration:0.01ms !important}`, it breaks final states and JS that waits for `transitionend`.
 - Anything moving > 5s: pause/stop control. Never more than 3 flashes per second. Avoid large-area slow oscillation.
 - Also honor `prefers-reduced-transparency` (solid surfaces) and `prefers-contrast: more`.
 - Video: autoplay only muted, with controls, and not when reduced motion is on.

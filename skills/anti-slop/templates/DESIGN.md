@@ -52,12 +52,12 @@ Rules: accent ≤ ~5% of a screen; status always with icon/text; no hue gradient
 Sentence case everywhere. Tabular numbers in tables, prices, counters. Why these faces: <reason>.
 
 ## 4. Components
-- **Button** — variants: primary (one per view), secondary (outline), ghost, destructive, icon (aria-label + tooltip). Sizes sm 32 / md 36 / lg 44. States: hover (tone step), focus-visible (2px ring, 2px offset), active (scale .97), disabled, loading (keeps width).
-- **Input** — label above, 1px border-strong, 16px text on mobile, error = icon + text + aria-invalid.
-- **Card** — only for distinct objects; border OR shadow; radius lg; never nested.
-- **Navigation** — <sidebar/top bar spec>.
-- **Table** — horizontal rules, sticky header, numbers right + tabular.
-- **Dialog / Sheet / Toast / Tooltip** — <specs>.
+- **Button**: variants: primary (one per view), secondary (outline), ghost, destructive, icon (aria-label + tooltip). Sizes sm 32 / md 36 / lg 44. States: hover (tone step), focus-visible (2px ring, 2px offset), active (scale .97), disabled, loading (keeps width).
+- **Input**: label above, 1px border-strong, 16px text on mobile, error = icon + text + aria-invalid.
+- **Card**: only for distinct objects; border OR shadow; radius lg; never nested.
+- **Navigation**: <sidebar/top bar spec>.
+- **Table**: horizontal rules, sticky header, numbers right + tabular.
+- **Dialog / Sheet / Toast / Tooltip**: <specs>.
 
 ## 5. Layout
 Grid <12 col, 24 gap>; container <1280>; app shell sidebar <256>, header <56>, content padding <24>; section spacing <values>; more space above headings than below.

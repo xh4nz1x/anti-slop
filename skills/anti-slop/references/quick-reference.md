@@ -2,7 +2,7 @@
 
 > **TL;DR**
 > - Self-sufficient cheat sheet for small tasks: one component, one screen, one fix, a quick review.
-> - Contains the Floor, the top tells with one-line fixes, and the numbers you need. Load nothing else unless you hit a P0/P1 or the change spans more than one surface — then switch to Standard.
+> - Contains the Floor, the top tells with one-line fixes, and the numbers you need. Load nothing else unless you hit a P0/P1 or the change spans more than one surface, then switch to Standard.
 > - Defaults below are **starting values**. A real, coherent project design system (DESIGN.md, tokens, brand) always wins.
 
 ## 1. Before you touch anything (30 seconds)
@@ -10,7 +10,7 @@
 2. One-line direction: *"This is a ___ for ___; it should feel ___ and ___."* (Not: clean, modern, sleek, minimal, premium.)
 3. Identify the surface mode: **Persuade** (marketing) · **Operate** (app/dashboard/admin) · **Read** (docs/articles) · **Experience** (portfolio/media) · **Native** (iOS/Android).
 
-## 2. The Floor — never ship these
+## 2. The Floor: never ship these
 - Invented metrics, testimonials, logos, reviews, awards, features, compliance badges, "live" activity. Missing fact → visible slot or omit.
 - Fake send / dead button / `href="#"` / fake progress / artificial delays.
 - Text contrast < 4.5:1 (large text, icons, borders of inputs, focus rings < 3:1). Color as the only signal.
@@ -57,8 +57,8 @@
 | Caption/label | 12–13 / 16–18 | 13–14 / 20 |
 | Body | 14–15 / 20–22 | 16–18 / 1.5–1.65 |
 | Section title | 16–20 | 28–40 |
-| Page title | 22–32 / 1.15–1.25 | — |
-| Hero | — | 44–72 desktop, 34–44 phone, lh 1.0–1.1 |
+| Page title | 22–32 / 1.15–1.25 | none |
+| Hero | none | 44–72 desktop, 34–44 phone, lh 1.0–1.1 |
 Tracking: 0 below 16px; −0.01 to −0.02em at 24–40px; −0.02 to −0.03em above 40px; floor −0.04em. Measure 45–75ch (`max-width: 65ch`). `text-wrap: balance` headings, `pretty` body. `tabular-nums` on changing numbers/tables. Sentence case everywhere.
 
 **Controls:** height app 32 (compact) / 36 (default) / 40–44 (touch); marketing 44–52. Hit area ≥ 44px on touch. One primary button per view. Input text 16px on mobile.
@@ -85,11 +85,17 @@ Easing: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (enter/exit) · `--ease-in-
 - Button: verb + object ("Create invoice", "Export CSV"). No period. Destructive names the object ("Delete project").
 - Error: what happened + what to do ("Card declined. Try another card or contact your bank."). No "Oops", no blame, no codes alone.
 - Empty: why it's empty + one action ("No invoices yet. Create your first invoice.").
-- Confirmation: name the consequence ("Delete 'Q3 report'? This can't be undone.") — or prefer undo.
+- Confirmation: name the consequence ("Delete 'Q3 report'? This can't be undone."), or prefer undo.
 - Numbers/dates via `Intl.*`; plurals via `Intl.PluralRules` ("1 member", "2 members"); absolute dates after ~7 days.
 
+## 5b. Text (Lite)
+- Start with the answer; cut openers ("It is important to note", «Важно отметить»), closers ("I hope this helps", «Надеюсь, это поможет») and empty importance claims.
+- Every claim needs a noun, number or source. Never invent facts, quotes, sources or personal experience. Keep real uncertainty.
+- Match genre and language; Russian follows Russian norms. Keep the author's voice and terms. No fake typos, slang or anecdotes.
+- Pattern catalog and workflows: `references/writing/ai-writing-patterns.md`, `workflows/writing/audit.md`.
+
 ## 6. Finish check (Lite)
-- [ ] Ran `node <skill>/scripts/slop-scan.mjs --brief <changed files>`; Floor findings fixed (or the scanner was unavailable — say so).
+- [ ] Ran `node <skill>/scripts/slop-scan.mjs --brief <changed files>`; Floor findings fixed (or the scanner was unavailable, say so).
 - [ ] Looked at the rendered result at one desktop and one phone width, or stated that rendering wasn't possible.
 - [ ] Hover, focus-visible, active, disabled, loading states exist for touched controls.
 - [ ] Keyboard path works; reduced motion handled.

@@ -3,7 +3,7 @@
 > **TL;DR**
 > - Visible labels, 16px inputs on mobile, correct `type`/`autocomplete`/`inputmode`, one column, only the fields you need now.
 > - Validate after interaction (`:user-invalid` / on blur), summarize on submit, focus the first error, keep all input.
-> - Submit button names the result; pending state blocks double submit; a form without a backend says so — never a fake "Sent!".
+> - Submit button names the result; pending state blocks double submit; a form without a backend says so, never a fake "Sent!".
 
 ## Contents
 1. Structure · 2. Fields · 3. Validation · 4. Submission · 5. Long & multi-step forms · 6. Auth forms · 7. Payment forms · 8. Accessibility · 9. Checklist
@@ -18,7 +18,7 @@
 ## 2. Fields
 - Label above (top-aligned labels are fastest); left labels only in dense settings tables.
 - Help text under the label or field for format/why; error text replaces/augments it.
-- Mark optional fields "(optional)" — usually the minority.
+- Mark optional fields "(optional)", usually the minority.
 - `type`: email, tel, url, number (only for real numbers, not IDs/phones), date (consider custom for ranges), search, password.
 - `autocomplete`: name, given-name, email, tel, street-address, postal-code, cc-number, one-time-code, new-password, current-password, etc.
 - `inputmode` (numeric, decimal, tel, email, url, search) and `enterkeyhint` (next, done, search, send).
@@ -41,7 +41,7 @@
 - Pending: disable button, show spinner/"Sending…", keep width, prevent double submit, keep form editable state predictable.
 - Success: confirm with what happens next ("We'll reply to anna@example.com within 1 business day.").
 - Failure: keep everything typed; explain; retry.
-- No backend: say "This form isn't connected yet; nothing will be sent." in development builds — never show fake success.
+- No backend: say "This form isn't connected yet; nothing will be sent." in development builds, never show fake success.
 - Don't use modals for forms unless the task is short and contextual.
 
 ## 5. Long & multi-step forms

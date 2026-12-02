@@ -1,0 +1,1 @@
+“We didn't expect anyone to come,” said Lena Ortiz, who runs the library's Saturday repair café. By ten o'clock, forty people were queuing with toasters, lamps and a broken sewing machine. Volunteers fixed 23 of the 31 items brought in, according to the sign-in sheet. The café will run again on the first Saturday of each month.

@@ -23,7 +23,7 @@ Add a dev-only switcher (Demo / Empty / One / Worst case / 1,000 rows / Error) t
 | > 2s | say what's happening ("Importing 1,240 contacts…") |
 | > 10s | determinate progress, estimate, allow leaving/backgrounding, notify on completion |
 - Delay showing the indicator ~150–300ms, then keep it ≥ 300ms to avoid flashes.
-- Skeletons match the final layout (same heights/columns); don't skeleton instant content; no shimmer storms — a subtle, slow pulse or static blocks.
+- Skeletons match the final layout (same heights/columns); don't skeleton instant content; no shimmer storms, a subtle, slow pulse or static blocks.
 - Refreshing existing data: keep old data visible with a small indicator; don't blank the screen.
 - Screen readers: `aria-busy` on the region; use `<progress>` for determinate progress; don't spam "Loading" announcements.
 - Never fake progress or add artificial delays.

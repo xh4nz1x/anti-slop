@@ -2,19 +2,44 @@
 
 A design skill for coding agents. It helps Claude Code, Codex, Google Antigravity, Cursor, Gemini CLI, GitHub Copilot, Kiro, ZCode, DeepSeek Harness, Qwen Code, Kimi, OpenCode, Trae, Qoder, Factory Droid, Amp, Cline, Roo Code, Grok Build, Devin, Hermes, Mistral Vibe, Windsurf and any other agent that reads `SKILL.md` build, audit and redesign interfaces that look designed for the product, not generated from a template.
 
-It covers landing pages, dashboards and admin panels, mobile apps (iOS, Android, React Native, Flutter) and mobile web, components and buttons, typography, color and dark mode, layout, icons and imagery, motion, microcopy in English and Russian, accessibility, responsive behavior and design systems.
+It covers landing pages, dashboards and admin panels, mobile apps (iOS, Android, React Native, Flutter) and mobile web, components and buttons, typography, color and dark mode, layout, icons and imagery, motion, microcopy in English and Russian, accessibility, responsive behavior and design systems. It also covers writing in English and Russian: generating, auditing, rewriting and proofreading text so it reads as written for a reader, not generated.
 
 [Русская версия](README.ru.md)
 
 ## What's inside
 
-- **`SKILL.md`**: the entry point. It sets the operating mode, routes to a workflow, and defines the Floor (12 never-ship rules), the rule tiers, severity, the verification ladder and the output contracts.
-- **26 references**, loaded on demand. Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
-- **9 workflows**: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review.
-- **Templates**: DESIGN.md, PRODUCT.md, design direction, audit report and waivers.
-- **`slop-scan.mjs`**: a zero-dependency static scanner with about 50 rules. It reads CSS, Tailwind, JSX/TSX, HTML, Vue, Svelte, Astro, Markdown and i18n JSON, and lints copy in English and Russian. It can output brief text, JSON, SARIF or a token inventory, and it supports inline waivers that must give a reason.
-- **`render-check.mjs`**: an optional browser check that uses Playwright or an installed Chrome. It covers horizontal overflow, tap targets, small text, computed contrast, focus visibility, reduced motion and console errors at 320–1920px in both themes, and saves screenshots.
-- **Evals**: trigger queries, pressure scenarios and fixtures with expected findings, all covered by `node --test`.
+- `SKILL.md`: the entry point. It sets the operating mode, routes to a workflow, and defines the Floor (12 never-ship rules), the rule tiers, severity, the verification ladder and the output contracts.
+- 35 references, loaded on demand (26 for design, 9 for writing). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
+- 13 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review, plus four for writing (generate, audit, humanize, proofread).
+- Templates: DESIGN.md, PRODUCT.md, design direction, audit report and waivers.
+- `slop-scan.mjs`: a zero-dependency static scanner with about 50 rules. It reads CSS (including nesting and `@media`), Tailwind, JSX/TSX, HTML, Vue, Svelte, Astro, Markdown and i18n JSON, and lints copy in English and Russian. A project config can add its own spacing scale and allow-lists. `--writing` lints prose. It can output brief text, JSON, SARIF or a token inventory, and it supports inline waivers that must give a reason.
+- `render-check.mjs`: an optional browser check that uses Playwright or an installed Chrome. It covers horizontal overflow, tap targets, small text, computed contrast, focus visibility, reduced motion and console errors at 320–1920px in both themes, and saves screenshots. It also reports page-level integrity (heading outline, repeated section shapes, drift in sizes, colors and radii) and runs axe-core when the package is available. Focus visibility counts only a style that changes on focus, not a static shadow. Page limits are defaults you can override with `--integrity-limits`.
+- Evals: trigger queries, pressure scenarios and fixtures with expected findings, all covered by `node --test`.
+
+## Writing
+
+Text is a first-class surface. The agent detects the language (English, Russian or mixed, per paragraph) and the genre, then routes to one of four workflows:
+
+| Task | Workflow |
+|---|---|
+| Write new text | `workflows/writing/generate.md` |
+| Review a text, "does this sound like AI" | `workflows/writing/audit.md` |
+| Rewrite to remove generic patterns | `workflows/writing/humanize.md` |
+| Fix grammar, spelling, punctuation only | `workflows/writing/proofread.md` |
+
+```
+anti-slop: проверь этот текст на штампы и канцелярит, ничего не переписывай
+anti-slop: rewrite this README intro so it says what the tool does; keep my terms
+node ~/.claude/skills/anti-slop/scripts/slop-scan.mjs --writing docs/ --genre technical
+```
+
+- Patterns: 16 families (`WRT-01` to `WRT-16`) in `references/writing/ai-writing-patterns.md`: formulaic openings and closings, contrast formulas, triads, empty statements, promotional language, filler politeness, hedging, mechanical rhythm, excess formatting, repeated transitions, fake humanization, unsupported authority, repetition, punctuation habits and unnatural register. Each has Detect, Fix and OK-when.
+- Two languages, two guides: English and Russian have separate guides. Russian is judged by Russian norms (the grammatical dash, «ёлочки», participles, канцелярит, calques), not by English rules.
+- Genres: 13 genres from casual chat to technical docs, academic writing and fiction, each with what fits and what a reviewer should leave alone. `--genre` relaxes patterns that are normal in that genre.
+- Facts first: no invented facts, sources, quotes or personal stories. Editing never adds or changes a claim and keeps the author's voice and terms.
+- Limits: this is editorial analysis. It cannot tell who or what wrote a text, never reports a probability of AI authorship, and does not help text pass AI detectors. A single common phrase is a prompt to look, not a finding. Scanner results are leads for a reader.
+
+For interface text, the visual workflows and `workflows/copy-review.md` apply together with the writing rules. For writing-only tasks the visual references are not loaded.
 
 ## Modes
 
@@ -76,7 +101,7 @@ bash install.sh --agent all --both --dry-run
 | Devin | `devin` | `~/.config/devin/skills/anti-slop` | `.devin/skills/anti-slop` |
 | Hermes Agent | `hermes` | `~/.hermes/skills/anti-slop` | `.hermes/skills/anti-slop` |
 | Mistral Vibe | `vibe` | `~/.vibe/skills/anti-slop` | `.vibe/skills/anti-slop` |
-| Windsurf | `windsurf` | — | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
+| Windsurf | `windsurf` | none | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
 | Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
 
 Some agents also read other agents' folders. OpenCode, for example, reads `.claude/skills` and `.agents/skills` as well as its own. If you install for several of them, such an agent may list the skill twice; install only one copy for it.
@@ -121,6 +146,7 @@ Floor rules can't be waived. Project config lives in `.anti-slop.json` (see `ski
 
 ```bash
 npm run check        # validate the package (spec, budgets, links) and run the tests
+npm run zip          # build dist/anti-slop-<version>.zip from skills/anti-slop
 npm run scan -- skills/anti-slop/evals/fixtures --brief
 ```
 Rules live as data in `skills/anti-slop/scripts/rules/*.json`, and each ID must exist in `references/slop-catalog.md` (a test enforces this). See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -130,6 +156,7 @@ Rules live as data in `skills/anti-slop/scripts/rules/*.json`, and each ID must 
 anti-slop is released under the [Anti-Slop Source-Available License (ASSAL) v1.0](LICENSE). It is source-available, not open source.
 
 - Free to use in personal, work, client and commercial projects. Install it globally or per project, run the scanners in CI, give it to your whole team.
+- Free to use inside your own product's development, including its CI. Offering anti-slop itself to your customers as a feature needs permission.
 - Free to use while building client products. Audit a store, fix what the audit finds and sell the result.
 - Not allowed: copying or rewording its materials (SKILL.md, rules, references, workflows, templates, scanner code, evals) to build another skill, plugin, linter, audit tool or course.
 - Directories, leaderboards and registries of skills and plugins (skills.sh and similar) may list, link, rank and install the unmodified original from the official repository, with credit.
