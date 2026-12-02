@@ -79,6 +79,8 @@ bash install.sh --agent all --both --dry-run
 | Windsurf | `windsurf` | — | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
 | Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
 
+Some agents also read other agents' folders. OpenCode, for example, reads `.claude/skills` and `.agents/skills` as well as its own. If you install for several of them, such an agent may list the skill twice; install only one copy for it.
+
 For an agent without skill support, paste `adapters/generic/agents-md.snippet.md` into `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`. For Copilot, use `adapters/copilot/copilot-instructions.snippet.md`. Remove everything with `bash uninstall.sh`.
 
 ## Use

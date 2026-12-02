@@ -80,6 +80,8 @@ bash install.sh --agent all --both --dry-run
 | Windsurf | `windsurf` | — | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
 | Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
 
+Некоторые агенты читают и чужие папки. OpenCode, например, видит не только свою папку, но и `.claude/skills` и `.agents/skills`. Если поставить скилл сразу для нескольких таких агентов, он может появиться дважды; в этом случае оставь одну копию.
+
 Если агент не умеет загружать скиллы, вставьте `adapters/generic/agents-md.snippet.md` в `AGENTS.md`, `CLAUDE.md` или `GEMINI.md`. Удаление: `bash uninstall.sh`.
 
 ## Как пользоваться
