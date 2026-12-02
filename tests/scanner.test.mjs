@@ -149,3 +149,11 @@ test('agent config folders are skipped when walking, scanned when named; virtual
   assert.equal(scanJson('.', dir).data.findings.filter((f) => f.file.startsWith('.claude') || f.file.startsWith('.venv')).length, 0);
   assert.ok(scanJson('.claude', dir).data.findings.some((f) => f.id === 'CPY-01'));
 });
+
+test('product names are not hype: "DeepSeek Harness" passes, "harness the power" is flagged', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  fs.writeFileSync(path.join(dir, 'a.html'), '<td>DeepSeek Harness</td>');
+  assert.equal(scanJson(dir, dir).data.findings.filter((f) => f.id === 'CPY-01').length, 0);
+  fs.writeFileSync(path.join(dir, 'b.html'), '<p>Harness the power of your data</p>');
+  assert.ok(scanJson(dir, dir).data.findings.some((f) => f.id === 'CPY-01'));
+});

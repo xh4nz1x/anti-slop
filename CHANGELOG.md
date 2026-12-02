@@ -10,6 +10,8 @@
 - Scanner fixes found by running it on real projects (`tools/fp-report.mjs`): text symbols (arrows, (c), (tm), bare check marks) are no longer emoji, so IMG-01 and CPY-07 stop firing on them; unreadable folders are skipped instead of crashing; virtualenv folders and agent config folders (`.claude`, `.agents`, ...) are skipped when walking; the Russian noun "данные" no longer counts as the bureaucratic "данный".
 - License text clarified in the same release: Competing Product requires use of the Materials, independent development clause (5.9), internal use inside another service (2.10), no trademark license (7.5); contribution terms are shown at the top of `CONTRIBUTING.md`.
 - Evals: 61-text writing corpus (EN/RU, AI-style and natural), new CSS and TSX fixtures, five writing and restraint pressure scenarios, writing trigger queries.
+- README redesigned (EN and RU) as a galley proof: three SVG figures in `assets/readme/` (paper, black type, red proof marks, catalog IDs in the margin), a real scanner output section, a collapsible agent table. The README passes the skill's own scanner with no Floor or Reflex findings.
+- `CPY-01` no longer flags the product name of the DeepSeek agent: the verb pattern now needs an object after it.
 - Tooling: validator checks nested references, LICENSE copy parity and stack review dates; `npm run zip`.
 - Review notes for the "Watch-list vocabulary" in `copy-and-microcopy.md`: wording changed from "banned" to "watch-list" to match the rule that no phrase is banned outright.
 

@@ -1,22 +1,49 @@
-# anti-slop
+<p align="right"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
-A design skill for coding agents. It helps Claude Code, Codex, Google Antigravity, Cursor, Gemini CLI, GitHub Copilot, Kiro, ZCode, DeepSeek Harness, Qwen Code, Kimi, OpenCode, Trae, Qoder, Factory Droid, Amp, Cline, Roo Code, Grok Build, Devin, Hermes, Mistral Vibe, Windsurf and any other agent that reads `SKILL.md` build, audit and redesign interfaces that look designed for the product, not generated from a template.
+<img src="assets/readme/en/hero.svg" width="100%" alt="A galley proof: the title anti-slop and a one-line description. Below, a two-line marketing headline is struck through in red, with CPY-01 (hype verb) and CPY-14 (AI sticker) in the margin. The plain replacement is written underneath in red: See which customers are likely to churn this month, and why.">
 
-It covers landing pages, dashboards and admin panels, mobile apps (iOS, Android, React Native, Flutter) and mobile web, components and buttons, typography, color and dark mode, layout, icons and imagery, motion, microcopy in English and Russian, accessibility, responsive behavior and design systems. It also covers writing in English and Russian: generating, auditing, rewriting and proofreading text so it reads as written for a reader, not generated.
+<sub>Version 3.0.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 18+, no dependencies · 25 agents · English and Russian</sub>
 
-[Русская версия](README.ru.md)
+anti-slop is a skill for coding agents. It covers building, auditing and redesigning interfaces, and writing and editing text. The agent gets a procedure, a catalog of about 230 interface patterns and 16 writing pattern families, a static scanner and a browser check. With them it finds the defaults that make work look generated and replaces them with decisions that fit the product. Inter, cards, gradients and dark themes are not banned: every rule names the case where it does not apply.
 
-## What's inside
+It works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and 20 more agents that read `SKILL.md`.
 
-- `SKILL.md`: the entry point. It sets the operating mode, routes to a workflow, and defines the Floor (12 never-ship rules), the rule tiers, severity, the verification ladder and the output contracts.
-- 35 references, loaded on demand (26 for design, 9 for writing). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
-- 13 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review, plus four for writing (generate, audit, humanize, proofread).
-- Templates: DESIGN.md, PRODUCT.md, design direction, audit report and waivers.
-- `slop-scan.mjs`: a zero-dependency static scanner with about 50 rules. It reads CSS (including nesting and `@media`), Tailwind, JSX/TSX, HTML, Vue, Svelte, Astro, Markdown and i18n JSON, and lints copy in English and Russian. A project config can add its own spacing scale and allow-lists. `--writing` lints prose. It can output brief text, JSON, SARIF or a token inventory, and it supports inline waivers that must give a reason.
-- `render-check.mjs`: an optional browser check that uses Playwright or an installed Chrome. It covers horizontal overflow, tap targets, small text, computed contrast, focus visibility, reduced motion and console errors at 320–1920px in both themes, and saves screenshots. It also reports page-level integrity (heading outline, repeated section shapes, drift in sizes, colors and radii) and runs axe-core when the package is available. Focus visibility counts only a style that changes on focus, not a static shadow. Page limits are defaults you can override with `--integrity-limits`.
-- Evals: trigger queries, pressure scenarios and fixtures with expected findings, all covered by `node --test`.
+## What a scan looks like
+
+The scanner is plain Node with no dependencies. Below is its output on two fixtures from `skills/anti-slop/evals/`, a deliberately bad landing page and a deliberately generic blog post, abridged.
+
+```text
+F MOT-01   slop-landing.html:14   transition: all
+F A11Y-02  slop-landing.html:17   Focus outline removed without a visible replacement
+F IMG-01   slop-landing.html:38   Emoji used as an icon
+R CPY-08   slop-landing.html:32   Stock CTA (repeated)
+R WRT-06   01-blog.md:1           Promotional language without evidence
+R WRT-11   01-blog.md:3           Repetitive transitions
+```
+
+`F` findings can't be shipped or waived, so the exit code is `2` and the scanner works as a CI gate. `R` findings are fixed by default, or waived with a written reason that applies to that page.
+
+## How findings are marked
+
+<img src="assets/readme/en/tiers.svg" width="100%" alt="Three ways a finding is marked. Floor: an invented user count underlined in red with a circled F, CPY-09, cut it or cite it. Reflex: a generic button label struck through and replaced with Start 14-day trial, CPY-08. Taste: a sentence using the word workspace with a pencil query, CPY-19, one term or two?">
+
+Floor has 12 rules: invented proof, fake behavior, contrast, keyboard access, overflow, touch targets, motion safety and a few more. Reflex covers template defaults. Taste is a question for the author, not a block. Each finding gives the location, the consequence for a user, a confidence level and a specific fix.
+
+## Modes
+
+Pick a mode by name, or let the agent infer it from the size of the task.
+
+| Mode | When | Loads | Verifies |
+|---|---|---|---|
+| **Lite** | one component, a small fix, quick review, tight token budget | `SKILL.md` + `quick-reference.md` (≈ 6k tokens) | Floor checklist, scanner on changed files, one desktop and one phone render |
+| **Standard** (default) | a page, feature or flow | + one workflow + 2–4 references | desktop, tablet and phone; states; keyboard; reduced motion |
+| **Deep** | full audit, new product, design system, launch | everything relevant | 6 widths, both themes, worst-case data, scores, fresh-eyes review |
+
+The Floor and the honesty rules apply in every mode. Lite loads less; it does not lower the bar on what it touches.
 
 ## Writing
+
+<img src="assets/readme/en/writing.svg" width="100%" alt="Two sentences with proof marks. English: 'It is important to note that' is deleted and 'the' capitalized, giving 'The cache is invalidated on deploy.' Russian: 'Важно отметить, что' and 'данный' are deleted and 'является удобным' is replaced with 'удобен', giving 'Сервис удобен.' WRT-01 and WRT-16 in the margin.">
 
 Text is a first-class surface. The agent detects the language (English, Russian or mixed, per paragraph) and the genre, then routes to one of four workflows:
 
@@ -41,18 +68,6 @@ node ~/.claude/skills/anti-slop/scripts/slop-scan.mjs --writing docs/ --genre te
 
 For interface text, the visual workflows and `workflows/copy-review.md` apply together with the writing rules. For writing-only tasks the visual references are not loaded.
 
-## Modes
-
-Pick a mode by name, or let the agent infer it from the size of the task.
-
-| Mode | When | Loads | Verifies |
-|---|---|---|---|
-| **Lite** | one component, a small fix, quick review, tight token budget | `SKILL.md` + `quick-reference.md` (≈ 6k tokens) | Floor checklist, scanner on changed files, one desktop and one phone render |
-| **Standard** (default) | a page, feature or flow | + one workflow + 2–4 references | desktop, tablet and phone; states; keyboard; reduced motion |
-| **Deep** | full audit, new product, design system, launch | everything relevant | 6 widths, both themes, worst-case data, scores, fresh-eyes review |
-
-The Floor and the honesty rules apply in every mode. Lite loads less; it does not lower the bar on what it touches.
-
 ## Install
 
 **Any agent, through the open skills CLI**
@@ -75,6 +90,9 @@ bash install.sh --agent zcode,dsh --local         # this project only (commit it
 bash install.sh --list                            # all supported agents and paths
 bash install.sh --agent all --both --dry-run
 ```
+
+<details>
+<summary>Paths for all 25 agents</summary>
 
 | Agent | id | User-wide | Project |
 |---|---|---|---|
@@ -103,6 +121,8 @@ bash install.sh --agent all --both --dry-run
 | Mistral Vibe | `vibe` | `~/.vibe/skills/anti-slop` | `.vibe/skills/anti-slop` |
 | Windsurf | `windsurf` | none | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
 | Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+
+</details>
 
 Some agents also read other agents' folders. OpenCode, for example, reads `.claude/skills` and `.agents/skills` as well as its own. If you install for several of them, such an agent may list the skill twice; install only one copy for it.
 
@@ -134,9 +154,18 @@ Waive a Reflex rule when the brief justifies it. The reason has to be specific t
 ```
 Floor rules can't be waived. Project config lives in `.anti-slop.json` (see `skills/anti-slop/templates/waivers.md`).
 
+## What's inside
+
+- `SKILL.md`: the entry point. It sets the operating mode, routes to a workflow, and defines the Floor (12 never-ship rules), the rule tiers, severity, the verification ladder and the output contracts.
+- 35 references, loaded on demand (26 for design, 9 for writing). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
+- 13 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review, plus four for writing (generate, audit, humanize, proofread).
+- Templates: DESIGN.md, PRODUCT.md, design direction, audit report and waivers.
+- `slop-scan.mjs`: a zero-dependency static scanner with about 50 rules. It reads CSS (including nesting and `@media`), Tailwind, JSX/TSX, HTML, Vue, Svelte, Astro, Markdown and i18n JSON, and lints copy in English and Russian. A project config can add its own spacing scale and allow-lists. `--writing` lints prose. It can output brief text, JSON, SARIF or a token inventory, and it supports inline waivers that must give a reason.
+- `render-check.mjs`: an optional browser check that uses Playwright or an installed Chrome. It covers horizontal overflow, tap targets, small text, computed contrast, focus visibility, reduced motion and console errors at 320–1920px in both themes, and saves screenshots. It also reports page-level integrity (heading outline, repeated section shapes, drift in sizes, colors and radii) and runs axe-core when the package is available. Focus visibility counts only a style that changes on focus, not a static shadow. Page limits are defaults you can override with `--integrity-limits`.
+- Evals: trigger queries, pressure scenarios and fixtures with expected findings, all covered by `node --test`.
+
 ## Philosophy
 
-- Slop is unexamined defaults arriving together: template structure, decoration without purpose, invented proof, missing states, generic copy, and UI nobody looked at.
 - Not a blacklist. Inter, Lucide, cards, gradients and dark themes are fine when someone chose them. Every catalog entry names its legitimate exception.
 - Direction before pixels. Every product gets a five-line direction (product, character, world, moments, signature). The test at the end is whether a competitor's name would fit the page.
 - Honesty is part of the Floor. No invented metrics, testimonials or logos, and no claim of "verified" for anything the agent didn't render.

@@ -7,7 +7,7 @@
       "unlock(s|ed|ing)?", "unleash(es|ed|ing)?", "elevate(s|d)?", "empower(s|ed|ing)?", "supercharg(e|es|ed|ing)", "turbocharg(e|es|ed|ing)",
       "seamless(ly)?", "effortless(ly)?", "frictionless", "revolutioni[sz](e|es|ed|ing)", "revolutionary", "game[- ]chang(ing|er)",
       "next[- ]gen(eration)?", "cutting[- ]edge", "state[- ]of[- ]the[- ]art", "world[- ]class", "best[- ]in[- ]class", "industry[- ]leading",
-      "robust", "future[- ]proof", "leverag(e|es|ing)", "streamlin(e|es|ed|ing)", "synerg(y|ies)", "holistic", "delve", "harness(es|ing)?",
+      "robust", "future[- ]proof", "leverag(e|es|ing)", "streamlin(e|es|ed|ing)", "synerg(y|ies)", "holistic", "delve", "harness(es|ing)? (the|your|ai)",
       "in today'?s fast[- ]paced world", "take (it|your \\w+) to the next level", "all[- ]in[- ]one", "one[- ]stop", "reimagin(e|ed|ing)",
       "transformative", "magical(ly)?", "like magic", "boost your productivity", "built for the future", "unparalleled", "skyrocket"
     ],
