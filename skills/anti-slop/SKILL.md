@@ -1,6 +1,6 @@
 ---
 name: anti-slop
-description: Use when building, reviewing, auditing, redesigning or polishing any user interface, so it looks designed for this product instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, settings, forms, tables, charts, mobile apps (iOS, Android, React Native, Flutter, SwiftUI, Compose), mobile web, components (buttons, inputs, cards, menus, dialogs, toasts), typography, color, dark mode, layout, spacing, icons, imagery, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens). Also use when someone says a UI "looks like AI", "looks generic", "looks like a template", "needs to look professional", asks to "unslop", "de-slop", "make it not look AI-generated", or mentions purple gradients, glows, gradient text, emoji icons, three feature cards, bento grids, eyebrow labels, fake testimonials or hype copy. Has Lite, Standard and Deep modes to trade token cost against depth.
+description: Use when building, reviewing, auditing, redesigning or polishing any user interface, so it looks designed for this product instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, settings, forms, tables, charts, mobile apps (iOS, Android, React Native, Flutter, SwiftUI, Compose), mobile web, components (buttons, inputs, cards, menus, dialogs, toasts), typography, color, dark mode, layout, spacing, icons, imagery, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens). Also use when someone says a UI "looks like AI", "looks generic", "looks like a template", "needs to look professional", asks to "de-slop", "make it not look AI-generated", or mentions purple gradients, glows, gradient text, emoji icons, three feature cards, bento grids, eyebrow labels, fake testimonials or hype copy. Has Lite, Standard and Deep modes to trade token cost against depth.
 license: Source-available (ASSAL-1.0), complete terms in LICENSE
 metadata:
   version: "2.0.0"
@@ -37,7 +37,7 @@ Token discipline: every reference starts with a TL;DR block and a contents list.
 |---|---|
 | Build a new page, screen, feature, component | `workflows/build-new.md` |
 | Review/critique/audit without editing | `workflows/audit.md` |
-| Redesign, clean up, "unslop" existing UI | `workflows/redesign.md` |
+| Redesign, clean up, "de-slop" existing UI | `workflows/redesign.md` |
 | Final pass before shipping, "polish" | `workflows/polish.md` |
 | Buttons, inputs, component library | `workflows/component-review.md` |
 | Tokens, theme, DESIGN.md, "make it consistent" | `workflows/design-system.md` |

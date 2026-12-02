@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Removes anti-slop installs created by install.sh. Only deletes folders whose SKILL.md declares name: anti-slop.
+# Removes anti-slop installs for every agent in agents.tsv. Only deletes folders whose SKILL.md declares
+# name: anti-slop (or symlinks named anti-slop).
 # Usage: bash uninstall.sh [--global|--local|--both] [--project DIR] [--dry-run]
 set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TABLE="$ROOT/agents.tsv"
 SCOPE="both"; PROJECT="$PWD"; DRY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -14,22 +17,32 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
 done
-cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
-G=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.cursor/skills" "$HOME/.gemini/skills" "$cfg/opencode/skills" "$HOME/.copilot/skills" "$HOME/.kiro/skills")
-L=("$PROJECT/.claude/skills" "$PROJECT/.agents/skills" "$PROJECT/.cursor/skills" "$PROJECT/.gemini/skills" "$PROJECT/.opencode/skills" "$PROJECT/.github/skills" "$PROJECT/.kiro/skills")
-targets=()
-[[ "$SCOPE" != "local" ]] && targets+=("${G[@]}")
-[[ "$SCOPE" != "global" ]] && targets+=("${L[@]}")
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+expand() {
+  local p="$1"
+  [[ "$p" == "-" ]] && { echo ""; return; }
+  p="${p//\{cfg\}/$CFG}"; p="${p//\{dsh\}/${DSH_HOME:-$HOME/.dsh}}"; p="${p//\{hermes\}/${HERMES_HOME:-$HOME/.hermes}}"
+  [[ "$p" == "~"* ]] && p="$HOME${p:1}"
+  echo "$p"
+}
 rm_path() { if [[ $DRY -eq 1 ]]; then echo "  [dry-run] rm -rf $1"; else rm -rf "$1"; echo "  ✔ removed $1"; fi; }
-for parent in "${targets[@]}"; do
-  d="$parent/anti-slop"
-  if [[ -L "$d" ]]; then rm_path "$d"
-  elif [[ -f "$d/SKILL.md" ]] && grep -q '^name: anti-slop$' "$d/SKILL.md"; then rm_path "$d"
-  fi
-done
+SEEN=" "
+while IFS=$'\t' read -r id name g l d; do
+  targets=()
+  [[ "$SCOPE" != "local" && "$g" != "-" ]] && targets+=("$(expand "$g")")
+  [[ "$SCOPE" != "global" && "$l" != "-" ]] && targets+=("$PROJECT/$l")
+  for parent in "${targets[@]}"; do
+    dir="$parent/anti-slop"
+    [[ "$SEEN" == *" $dir "* ]] && continue
+    SEEN="$SEEN$dir "
+    if [[ -L "$dir" ]]; then rm_path "$dir"
+    elif [[ -f "$dir/SKILL.md" ]] && grep -q '^name: anti-slop$' "$dir/SKILL.md"; then rm_path "$dir"
+    fi
+  done
+done < <(grep -v '^#' "$TABLE" | grep -v '^[[:space:]]*$')
 if [[ "$SCOPE" != "global" ]]; then
   for f in "$PROJECT/.cursor/rules/anti-slop.mdc" "$PROJECT/.windsurf/rules/anti-slop.md"; do
-    [[ -f "$f" ]] && grep -q 'anti-slop' "$f" && rm_path "$f"
+    if [[ -f "$f" ]] && grep -q 'anti-slop' "$f"; then rm_path "$f"; fi
   done
 fi
 echo "Done."

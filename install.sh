@@ -1,29 +1,33 @@
 #!/usr/bin/env bash
-# anti-slop installer — copies (or links) skills/anti-slop into each agent's skills folder.
-# Usage: bash install.sh [--agent NAME[,NAME…]|all|auto] [--global|--local|--both] [--link] [--force] [--dry-run] [--project DIR]
+# anti-slop installer: copies (or links) skills/anti-slop into each agent's skills folder.
+# Agent paths live in agents.tsv (one row per agent); edit it to add an agent.
+# Usage: bash install.sh [--agent ID[,ID…]|all|auto] [--global|--local|--both] [--link] [--force] [--dry-run] [--project DIR] [--list]
 set -euo pipefail
 
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills/anti-slop"
-ADAPTERS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/adapters"
-AGENTS="auto"; SCOPE="global"; MODE="copy"; FORCE=0; DRY=0; PROJECT="$PWD"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC="$ROOT/skills/anti-slop"
+ADAPTERS="$ROOT/adapters"
+TABLE="$ROOT/agents.tsv"
+AGENTS="auto"; SCOPE="global"; MODE="copy"; FORCE=0; DRY=0; PROJECT="$PWD"; LIST_ONLY=0
 
 usage() {
   cat <<'EOF'
 anti-slop installer
 
-  --agent LIST   claude, codex, cursor, gemini, opencode, copilot, kiro, windsurf, agents (generic ~/.agents),
-                 all, or auto (default: detect installed agents; falls back to claude + agents)
+  --agent LIST   comma-separated agent ids (see --list), "all", or "auto" (default: detect installed agents)
   --global       install for your user (default)
   --local        install into the project (--project DIR, default: current directory)
   --both         global and local
-  --link         symlink instead of copy (for development; auto-updates with git pull)
+  --link         symlink instead of copy (updates with git pull)
   --force        overwrite an existing install
   --dry-run      print what would happen
+  --list         show supported agents and their paths
   -h, --help     this help
 
 Examples
-  bash install.sh                         # detected agents, global
-  bash install.sh --agent claude --local  # this project only (commit .claude/skills/anti-slop for your team)
+  bash install.sh                                  # detected agents, user-wide
+  bash install.sh --agent claude,codex,antigravity # specific agents
+  bash install.sh --agent zcode,dsh --local        # this project only
   bash install.sh --agent all --both --dry-run
 Universal alternative: npx skills add xh4nz1x/anti-slop
 EOF
@@ -39,54 +43,55 @@ while [[ $# -gt 0 ]]; do
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
     --project) PROJECT="$(cd "$2" && pwd)"; shift 2 ;;
+    --list) LIST_ONLY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
 
-[[ -f "$SRC/SKILL.md" ]] || { echo "Cannot find $SRC/SKILL.md — run from the repository." >&2; exit 1; }
+[[ -f "$SRC/SKILL.md" ]] || { echo "Cannot find $SRC/SKILL.md (run from the repository)." >&2; exit 1; }
+[[ -f "$TABLE" ]] || { echo "Cannot find $TABLE" >&2; exit 1; }
 
-run() { if [[ $DRY -eq 1 ]]; then echo "  [dry-run] $*"; else "$@"; fi; }
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+expand() { # expand placeholders from agents.tsv
+  local p="$1"
+  [[ "$p" == "-" ]] && { echo ""; return; }
+  p="${p//\{cfg\}/$CFG}"
+  p="${p//\{dsh\}/${DSH_HOME:-$HOME/.dsh}}"
+  p="${p//\{hermes\}/${HERMES_HOME:-$HOME/.hermes}}"
+  [[ "$p" == "~"* ]] && p="$HOME${p:1}"
+  echo "$p"
+}
+rows() { grep -v '^#' "$TABLE" | grep -v '^[[:space:]]*$'; }
+field() { rows | awk -F'\t' -v id="$1" -v n="$2" '$1==id {print $n}'; }
+
+if [[ $LIST_ONLY -eq 1 ]]; then
+  printf "%-12s %-20s %-36s %s\n" "id" "agent" "user-wide" "project"
+  rows | while IFS=$'\t' read -r id name g l d; do printf "%-12s %-20s %-36s %s\n" "$id" "$name" "$g" "$l"; done
+  exit 0
+fi
+
+run() { if [[ $DRY -eq 1 ]]; then echo "  [dry-run] $*" >&2; else "$@"; fi; }
 say() { echo "$@" >&2; }
 
-# agent -> "global_dir|local_dir" (skills parent folders)
-dirs_for() {
-  local cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
-  case "$1" in
-    claude)   echo "$HOME/.claude/skills|$PROJECT/.claude/skills" ;;
-    codex)    echo "$HOME/.agents/skills|$PROJECT/.agents/skills" ;;
-    agents)   echo "$HOME/.agents/skills|$PROJECT/.agents/skills" ;;
-    cursor)   echo "$HOME/.cursor/skills|$PROJECT/.cursor/skills" ;;
-    gemini)   echo "$HOME/.gemini/skills|$PROJECT/.gemini/skills" ;;
-    opencode) echo "$cfg/opencode/skills|$PROJECT/.opencode/skills" ;;
-    copilot)  echo "$HOME/.copilot/skills|$PROJECT/.github/skills" ;;
-    kiro)     echo "$HOME/.kiro/skills|$PROJECT/.kiro/skills" ;;
-    windsurf) echo "|" ;;
-    *) return 1 ;;
-  esac
-}
-
-detect() {
-  local found=()
-  [[ -d "$HOME/.claude" ]] && found+=(claude)
-  [[ -d "$HOME/.codex" || -d "$HOME/.agents" ]] && found+=(codex)
-  [[ -d "$HOME/.cursor" ]] && found+=(cursor)
-  [[ -d "$HOME/.gemini" ]] && found+=(gemini)
-  [[ -d "${XDG_CONFIG_HOME:-$HOME/.config}/opencode" ]] && found+=(opencode)
-  [[ -d "$HOME/.copilot" ]] && found+=(copilot)
-  [[ -d "$HOME/.kiro" ]] && found+=(kiro)
-  [[ ${#found[@]} -eq 0 ]] && found=(claude agents)
-  echo "${found[*]}"
-}
-
 case "$AGENTS" in
-  auto) LIST="$(detect)" ;;
-  all)  LIST="claude codex cursor gemini opencode copilot kiro windsurf" ;;
-  *)    LIST="${AGENTS//,/ }" ;;
+  auto)
+    LIST=""
+    while IFS=$'\t' read -r id name g l d; do
+      [[ "$d" == "-" ]] && continue
+      [[ -e "$(expand "$d")" ]] && LIST="$LIST $id"
+    done < <(rows)
+    [[ -z "$LIST" ]] && LIST="claude agents"
+    ;;
+  all) LIST="$(rows | cut -f1 | tr '\n' ' ')" ;;
+  *) LIST="${AGENTS//,/ }" ;;
 esac
 
+DONE=" "
 install_to() {
   local parent="$1" dest="$1/anti-slop"
+  [[ "$DONE" == *" $dest "* ]] && { say "  = $dest (already done)"; return; }
+  DONE="$DONE$dest "
   if [[ -e "$dest" || -L "$dest" ]]; then
     if [[ $FORCE -eq 1 ]]; then run rm -rf "$dest"; else say "  skip $dest (exists; use --force to overwrite)"; return; fi
   fi
@@ -94,38 +99,32 @@ install_to() {
   if [[ "$MODE" == "link" ]]; then run ln -s "$SRC" "$dest"; else run cp -R "$SRC" "$dest"; fi
   say "  ✔ $dest"
 }
-
-add_pointer() { # local policy files for tools that use rules instead of skills
-  local agent="$1"
-  case "$agent" in
-    cursor)
-      run mkdir -p "$PROJECT/.cursor/rules"
-      if [[ -e "$PROJECT/.cursor/rules/anti-slop.mdc" && $FORCE -eq 0 ]]; then say "  skip .cursor/rules/anti-slop.mdc (exists)"; else run cp "$ADAPTERS/cursor/anti-slop.mdc" "$PROJECT/.cursor/rules/anti-slop.mdc"; say "  ✔ $PROJECT/.cursor/rules/anti-slop.mdc"; fi ;;
-    windsurf)
-      run mkdir -p "$PROJECT/.windsurf/rules" "$PROJECT/.agents/skills"
-      install_to "$PROJECT/.agents/skills"
-      if [[ -e "$PROJECT/.windsurf/rules/anti-slop.md" && $FORCE -eq 0 ]]; then say "  skip .windsurf/rules/anti-slop.md (exists)"; else run cp "$ADAPTERS/windsurf/anti-slop.md" "$PROJECT/.windsurf/rules/anti-slop.md"; say "  ✔ $PROJECT/.windsurf/rules/anti-slop.md"; fi ;;
-    copilot)
-      say "  tip: add adapters/copilot/copilot-instructions.snippet.md to .github/copilot-instructions.md if your Copilot doesn't load skills" ;;
-    gemini)
-      say "  tip: add adapters/generic/agents-md.snippet.md to GEMINI.md if your Gemini CLI version doesn't load skills" ;;
+copy_rule() { # src dest
+  run mkdir -p "$(dirname "$2")"
+  if [[ -e "$2" && $FORCE -eq 0 ]]; then say "  skip $2 (exists)"; else run cp "$1" "$2"; say "  ✔ $2"; fi
+}
+local_extras() {
+  case "$1" in
+    cursor)   copy_rule "$ADAPTERS/cursor/anti-slop.mdc" "$PROJECT/.cursor/rules/anti-slop.mdc" ;;
+    windsurf) copy_rule "$ADAPTERS/windsurf/anti-slop.md" "$PROJECT/.windsurf/rules/anti-slop.md" ;;
+    copilot)  say "  tip: if your Copilot doesn't load skills, add adapters/copilot/copilot-instructions.snippet.md to .github/copilot-instructions.md" ;;
   esac
 }
 
-say "anti-slop → agents: $LIST · scope: $SCOPE · mode: $MODE$([[ $DRY -eq 1 ]] && echo ' · dry-run')"
+say "anti-slop → agents:$( [[ "$LIST" == " "* ]] || echo ' ')$LIST · scope: $SCOPE · mode: $MODE$([[ $DRY -eq 1 ]] && echo ' · dry-run')"
 for agent in $LIST; do
-  pair="$(dirs_for "$agent")" || { say "Unknown agent: $agent"; exit 1; }
-  g="${pair%%|*}"; l="${pair##*|}"
-  say "$agent"
+  name="$(field "$agent" 2)"
+  [[ -z "$name" ]] && { say "Unknown agent: $agent (see --list)"; exit 1; }
+  g="$(expand "$(field "$agent" 3)")"; l="$(field "$agent" 4)"
+  say "$name"
   if [[ "$SCOPE" == "global" || "$SCOPE" == "both" ]]; then
-    if [[ -n "$g" ]]; then install_to "$g"; else say "  (no global skills folder; use --local)"; fi
+    if [[ -n "$g" ]]; then install_to "$g"; else say "  (no user-wide skills folder; use --local)"; fi
   fi
   if [[ "$SCOPE" == "local" || "$SCOPE" == "both" ]]; then
-    [[ -n "$l" ]] && install_to "$l"
-    add_pointer "$agent"
+    [[ "$l" != "-" ]] && install_to "$PROJECT/$l"
+    local_extras "$agent"
   fi
 done
 say ""
 say "Done. Start a new agent session so the skill is discovered."
-say "Try: \"Use anti-slop (lite) to review src/components/Button.tsx\" or \"anti-slop deep audit of the dashboard\"."
-say "Scanner: node <skill-dir>/scripts/slop-scan.mjs src --brief"
+say "Try: \"anti-slop lite: review src/components/Button.tsx\" or \"anti-slop deep audit of the dashboard\"."

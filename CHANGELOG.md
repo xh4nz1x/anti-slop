@@ -8,7 +8,7 @@ Complete rewrite as an agent-agnostic skill package.
 - 9 workflows and templates for DESIGN.md, PRODUCT.md, direction, audit report, waivers.
 - `slop-scan.mjs`: zero-dependency scanner (≈ 50 rules, EN/RU copy lint, brief/JSON/SARIF/inventory, inline and config waivers).
 - `render-check.mjs`: rendered checks with Playwright or a system Chrome.
-- Installer for Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Copilot, Kiro and Windsurf, plus a Claude Code plugin manifest and adapters.
+- Installer driven by `agents.tsv`: 25 agents including Claude Code, Codex, Google Antigravity, Cursor, Gemini CLI, Copilot, Kiro, ZCode, DeepSeek Harness, Qwen Code, Kimi, OpenCode, Trae, Qoder, Factory Droid, Amp, Cline, Roo Code, Grok Build, Devin, Hermes, Mistral Vibe and Windsurf; plus a Claude Code plugin manifest and adapters.
 - Evals: trigger set, pressure scenarios, fixtures with expected findings; `node --test` suite.
 
 ## 1.0.0

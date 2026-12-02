@@ -1,0 +1,27 @@
+# id	name	global skills dir	project skills dir	detect (exists → agent installed)
+# Placeholders: ~ = $HOME, {cfg} = ${XDG_CONFIG_HOME:-~/.config}, {dsh} = ${DSH_HOME:-~/.dsh}, {hermes} = ${HERMES_HOME:-~/.hermes}, - = none
+claude	Claude Code	~/.claude/skills	.claude/skills	~/.claude
+codex	OpenAI Codex	~/.agents/skills	.agents/skills	~/.codex
+antigravity	Google Antigravity	~/.gemini/config/skills	.agents/skills	~/.gemini/antigravity
+gemini	Gemini CLI	~/.gemini/skills	.gemini/skills	~/.gemini
+cursor	Cursor	~/.cursor/skills	.cursor/skills	~/.cursor
+copilot	GitHub Copilot	~/.copilot/skills	.github/skills	~/.copilot
+kiro	Kiro	~/.kiro/skills	.kiro/skills	~/.kiro
+zcode	ZCode (Z.ai)	~/.zcode/skills	.zcode/skills	~/.zcode
+dsh	DeepSeek Harness	{dsh}/skills	.dsh/skills	{dsh}
+qwen	Qwen Code	~/.qwen/skills	.qwen/skills	~/.qwen
+kimi	Kimi Code CLI	{cfg}/agents/skills	.agents/skills	~/.kimi
+opencode	OpenCode	{cfg}/opencode/skills	.opencode/skills	{cfg}/opencode
+trae	Trae	~/.trae/skills	.trae/skills	~/.trae
+trae-cn	Trae CN	~/.trae-cn/skills	.trae/skills	~/.trae-cn
+qoder	Qoder	~/.qoder/skills	.qoder/skills	~/.qoder
+droid	Factory Droid	~/.factory/skills	.factory/skills	~/.factory
+amp	Amp	{cfg}/agents/skills	.agents/skills	{cfg}/amp
+cline	Cline	~/.cline/skills	.cline/skills	~/.cline
+roo	Roo Code	~/.roo/skills	.roo/skills	~/.roo
+grok	Grok Build	~/.grok/skills	.grok/skills	~/.grok
+devin	Devin	{cfg}/devin/skills	.devin/skills	{cfg}/devin
+hermes	Hermes Agent	{hermes}/skills	.hermes/skills	{hermes}
+vibe	Mistral Vibe	~/.vibe/skills	.vibe/skills	~/.vibe
+windsurf	Windsurf	-	.agents/skills	~/.codeium/windsurf
+agents	Any .agents reader	~/.agents/skills	.agents/skills	-

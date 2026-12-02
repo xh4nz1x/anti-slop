@@ -1,6 +1,6 @@
 # anti-slop
 
-Дизайн-скилл для ИИ-агентов. С ним Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode, Kiro, Windsurf и любой агент, который читает `SKILL.md`, создают, проверяют и переделывают интерфейсы так, чтобы они выглядели сделанными под продукт, а не собранными из шаблона.
+Дизайн-скилл для ИИ-агентов. С ним Claude Code, Codex, Google Antigravity, Cursor, Gemini CLI, GitHub Copilot, Kiro, ZCode, DeepSeek Harness, Qwen Code, Kimi, OpenCode, Trae, Qoder, Factory Droid, Amp, Cline, Roo Code, Grok Build, Devin, Hermes, Mistral Vibe, Windsurf и любой другой агент, который читает `SKILL.md`, создают, проверяют и переделывают интерфейсы так, чтобы они выглядели сделанными под продукт, а не собранными из шаблона.
 
 Охватывает лендинги, дашборды и админки, мобильные приложения (iOS, Android, React Native, Flutter) и мобильный веб, компоненты и кнопки, шрифты, цвет и тёмную тему, сетку, иконки и картинки, анимацию, тексты интерфейса на русском и английском, доступность, адаптив и дизайн-системы.
 
@@ -45,10 +45,42 @@ npx skills add xh4nz1x/anti-slop
 ```bash
 git clone https://github.com/xh4nz1x/anti-slop && cd anti-slop
 bash install.sh                          # найденные агенты, для пользователя
-bash install.sh --agent claude --local   # только этот проект (закоммитьте для команды)
+bash install.sh --agent claude,codex,antigravity   # конкретные агенты
+bash install.sh --agent zcode,dsh --local         # только этот проект (закоммитьте для команды)
+bash install.sh --list                            # все агенты и пути
 bash install.sh --agent all --both --dry-run
 ```
-Таблица путей для каждого агента есть в [README.md](README.md#install). Если агент не умеет загружать скиллы, вставьте `adapters/generic/agents-md.snippet.md` в `AGENTS.md`, `CLAUDE.md` или `GEMINI.md`. Удаление: `bash uninstall.sh`.
+Пути для каждого агента хранятся в `agents.tsv`, новый агент добавляется одной строкой.
+
+| Агент | id | Для пользователя | Для проекта |
+|---|---|---|---|
+| Claude Code | `claude` | `~/.claude/skills/anti-slop` | `.claude/skills/anti-slop` |
+| OpenAI Codex | `codex` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+| Google Antigravity | `antigravity` | `~/.gemini/config/skills/anti-slop` | `.agents/skills/anti-slop` |
+| Gemini CLI | `gemini` | `~/.gemini/skills/anti-slop` | `.gemini/skills/anti-slop` |
+| Cursor | `cursor` | `~/.cursor/skills/anti-slop` | `.cursor/skills/anti-slop` + `.cursor/rules/anti-slop.mdc` |
+| GitHub Copilot | `copilot` | `~/.copilot/skills/anti-slop` | `.github/skills/anti-slop` |
+| Kiro | `kiro` | `~/.kiro/skills/anti-slop` | `.kiro/skills/anti-slop` |
+| ZCode (Z.ai) | `zcode` | `~/.zcode/skills/anti-slop` | `.zcode/skills/anti-slop` |
+| DeepSeek Harness | `dsh` | `~/.dsh/skills/anti-slop` | `.dsh/skills/anti-slop` |
+| Qwen Code | `qwen` | `~/.qwen/skills/anti-slop` | `.qwen/skills/anti-slop` |
+| Kimi Code CLI | `kimi` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+| OpenCode | `opencode` | `~/.config/opencode/skills/anti-slop` | `.opencode/skills/anti-slop` |
+| Trae | `trae` | `~/.trae/skills/anti-slop` | `.trae/skills/anti-slop` |
+| Trae CN | `trae-cn` | `~/.trae-cn/skills/anti-slop` | `.trae/skills/anti-slop` |
+| Qoder | `qoder` | `~/.qoder/skills/anti-slop` | `.qoder/skills/anti-slop` |
+| Factory Droid | `droid` | `~/.factory/skills/anti-slop` | `.factory/skills/anti-slop` |
+| Amp | `amp` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+| Cline | `cline` | `~/.cline/skills/anti-slop` | `.cline/skills/anti-slop` |
+| Roo Code | `roo` | `~/.roo/skills/anti-slop` | `.roo/skills/anti-slop` |
+| Grok Build | `grok` | `~/.grok/skills/anti-slop` | `.grok/skills/anti-slop` |
+| Devin | `devin` | `~/.config/devin/skills/anti-slop` | `.devin/skills/anti-slop` |
+| Hermes Agent | `hermes` | `~/.hermes/skills/anti-slop` | `.hermes/skills/anti-slop` |
+| Mistral Vibe | `vibe` | `~/.vibe/skills/anti-slop` | `.vibe/skills/anti-slop` |
+| Windsurf | `windsurf` | — | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
+| Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+
+Если агент не умеет загружать скиллы, вставьте `adapters/generic/agents-md.snippet.md` в `AGENTS.md`, `CLAUDE.md` или `GEMINI.md`. Удаление: `bash uninstall.sh`.
 
 ## Как пользоваться
 

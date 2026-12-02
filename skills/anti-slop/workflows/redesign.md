@@ -1,4 +1,4 @@
-# Workflow: redesign / unslop
+# Workflow: redesign / de-slop
 
 Use when asked to redesign, clean up, de-slop, or improve existing UI. Preserve features, content, section order, business logic, routes, analytics and API contracts unless told otherwise.
 

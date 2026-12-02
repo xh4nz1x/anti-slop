@@ -1,6 +1,6 @@
 # anti-slop
 
-A design skill for coding agents. It helps Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode, Kiro, Windsurf and any agent that reads `SKILL.md` build, audit and redesign interfaces that look designed for the product, not generated from a template.
+A design skill for coding agents. It helps Claude Code, Codex, Google Antigravity, Cursor, Gemini CLI, GitHub Copilot, Kiro, ZCode, DeepSeek Harness, Qwen Code, Kimi, OpenCode, Trae, Qoder, Factory Droid, Amp, Cline, Roo Code, Grok Build, Devin, Hermes, Mistral Vibe, Windsurf and any other agent that reads `SKILL.md` build, audit and redesign interfaces that look designed for the product, not generated from a template.
 
 It covers landing pages, dashboards and admin panels, mobile apps (iOS, Android, React Native, Flutter) and mobile web, components and buttons, typography, color and dark mode, layout, icons and imagery, motion, microcopy in English and Russian, accessibility, responsive behavior and design systems.
 
@@ -41,24 +41,43 @@ npx skills add xh4nz1x/anti-slop
 /plugin install anti-slop@anti-slop
 ```
 
-**Installer script** (copies, or links with `--link`, into each agent's skills folder)
+**Installer script** (copies, or links with `--link`, into each agent's skills folder; paths live in `agents.tsv`, so adding an agent is one line)
 ```bash
 git clone https://github.com/xh4nz1x/anti-slop && cd anti-slop
 bash install.sh                          # detected agents, user-wide
-bash install.sh --agent claude --local   # this project only (commit it for your team)
+bash install.sh --agent claude,codex,antigravity   # specific agents
+bash install.sh --agent zcode,dsh --local         # this project only (commit it for your team)
+bash install.sh --list                            # all supported agents and paths
 bash install.sh --agent all --both --dry-run
 ```
 
-| Agent | User-wide | Project |
-|---|---|---|
-| Claude Code | `~/.claude/skills/anti-slop` | `.claude/skills/anti-slop` |
-| Codex and other `.agents` readers | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
-| Cursor | `~/.cursor/skills/anti-slop` | `.cursor/skills/anti-slop` + `.cursor/rules/anti-slop.mdc` |
-| Gemini CLI | `~/.gemini/skills/anti-slop` | `.gemini/skills/anti-slop` |
-| OpenCode | `~/.config/opencode/skills/anti-slop` | `.opencode/skills/anti-slop` |
-| GitHub Copilot | `~/.copilot/skills/anti-slop` | `.github/skills/anti-slop` |
-| Kiro | `~/.kiro/skills/anti-slop` | `.kiro/skills/anti-slop` |
-| Windsurf | — | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
+| Agent | id | User-wide | Project |
+|---|---|---|---|
+| Claude Code | `claude` | `~/.claude/skills/anti-slop` | `.claude/skills/anti-slop` |
+| OpenAI Codex | `codex` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+| Google Antigravity | `antigravity` | `~/.gemini/config/skills/anti-slop` | `.agents/skills/anti-slop` |
+| Gemini CLI | `gemini` | `~/.gemini/skills/anti-slop` | `.gemini/skills/anti-slop` |
+| Cursor | `cursor` | `~/.cursor/skills/anti-slop` | `.cursor/skills/anti-slop` + `.cursor/rules/anti-slop.mdc` |
+| GitHub Copilot | `copilot` | `~/.copilot/skills/anti-slop` | `.github/skills/anti-slop` |
+| Kiro | `kiro` | `~/.kiro/skills/anti-slop` | `.kiro/skills/anti-slop` |
+| ZCode (Z.ai) | `zcode` | `~/.zcode/skills/anti-slop` | `.zcode/skills/anti-slop` |
+| DeepSeek Harness | `dsh` | `~/.dsh/skills/anti-slop` | `.dsh/skills/anti-slop` |
+| Qwen Code | `qwen` | `~/.qwen/skills/anti-slop` | `.qwen/skills/anti-slop` |
+| Kimi Code CLI | `kimi` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+| OpenCode | `opencode` | `~/.config/opencode/skills/anti-slop` | `.opencode/skills/anti-slop` |
+| Trae | `trae` | `~/.trae/skills/anti-slop` | `.trae/skills/anti-slop` |
+| Trae CN | `trae-cn` | `~/.trae-cn/skills/anti-slop` | `.trae/skills/anti-slop` |
+| Qoder | `qoder` | `~/.qoder/skills/anti-slop` | `.qoder/skills/anti-slop` |
+| Factory Droid | `droid` | `~/.factory/skills/anti-slop` | `.factory/skills/anti-slop` |
+| Amp | `amp` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+| Cline | `cline` | `~/.cline/skills/anti-slop` | `.cline/skills/anti-slop` |
+| Roo Code | `roo` | `~/.roo/skills/anti-slop` | `.roo/skills/anti-slop` |
+| Grok Build | `grok` | `~/.grok/skills/anti-slop` | `.grok/skills/anti-slop` |
+| Devin | `devin` | `~/.config/devin/skills/anti-slop` | `.devin/skills/anti-slop` |
+| Hermes Agent | `hermes` | `~/.hermes/skills/anti-slop` | `.hermes/skills/anti-slop` |
+| Mistral Vibe | `vibe` | `~/.vibe/skills/anti-slop` | `.vibe/skills/anti-slop` |
+| Windsurf | `windsurf` | — | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
+| Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
 
 For an agent without skill support, paste `adapters/generic/agents-md.snippet.md` into `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`. For Copilot, use `adapters/copilot/copilot-instructions.snippet.md`. Remove everything with `bash uninstall.sh`.
 
