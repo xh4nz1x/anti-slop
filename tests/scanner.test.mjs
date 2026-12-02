@@ -157,3 +157,52 @@ test('product names are not hype: "DeepSeek Harness" passes, "harness the power"
   fs.writeFileSync(path.join(dir, 'b.html'), '<p>Harness the power of your data</p>');
   assert.ok(scanJson(dir, dir).data.findings.some((f) => f.id === 'CPY-01'));
 });
+
+const tmp = (files) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  for (const [n, c] of Object.entries(files)) fs.writeFileSync(path.join(dir, n), c);
+  return dir;
+};
+const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
+
+test('A11Y-02: a :focus-visible rule in another file does not cover a removed outline', () => {
+  const dir = tmp({ 'button.css': 'a:focus-visible { outline: 2px solid red; }', 'modal.css': 'button:focus { outline: none; }' });
+  const { data } = scanJson('.', dir);
+  const hits = data.findings.filter((f) => f.id === 'A11Y-02');
+  assert.deepEqual(hits.map((f) => f.file), ['modal.css']);
+});
+
+test('an unreadable file gives exit code 3 and is listed in scanErrors', { skip: isRoot }, () => {
+  const dir = tmp({ 'a.css': '.a { color: red; }', 'b.css': '.b { color: blue; }' });
+  fs.chmodSync(path.join(dir, 'b.css'), 0o000);
+  try {
+    const r = scan(['--json', '.'], dir);
+    assert.equal(r.code, 3);
+    assert.equal(JSON.parse(r.out).scanErrors.length, 1);
+  } finally { fs.chmodSync(path.join(dir, 'b.css'), 0o644); }
+});
+
+test('CSS-in-JS: styled-components templates are parsed, interpolations are not flagged', () => {
+  const dir = tmp({ 'B.jsx': "const B = styled.button`\n  margin: 13px;\n  padding: ${(p) => p.pad}px;\n`;\n" });
+  const { data } = scanJson('.', dir);
+  const sys = data.findings.filter((f) => f.id === 'SYS-01');
+  assert.equal(sys.length, 1);
+  assert.match(sys[0].snippet, /13px/);
+});
+
+test('motion: the word "transition" in a comment does not make a file animate', () => {
+  const dir = tmp({ 'a.js': '// page transition notes\nexport const x = 1;\n' });
+  const { data } = scanJson('.', dir);
+  assert.ok(!data.findings.some((f) => f.id === 'MOT-03'));
+});
+
+test('--changed applies ignorePaths to changed files', () => {
+  const dir = tmp({ 'keep.css': '.a { color: red; }', '.anti-slop.json': JSON.stringify({ ignorePaths: ['gen/**'] }) });
+  fs.mkdirSync(path.join(dir, 'gen'));
+  fs.writeFileSync(path.join(dir, 'gen', 'out.css'), '.b { transition: all 1s; }');
+  const git = (...a) => spawnSync('git', a, { cwd: dir, encoding: 'utf8' });
+  git('init', '-q'); git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--allow-empty', '-qm', 'i');
+  const r = scan(['--json', '--changed'], dir);
+  const data = JSON.parse(r.out);
+  assert.ok(!data.findings.some((f) => f.file.startsWith('gen/')), 'gen/out.css must be ignored');
+});

@@ -21,7 +21,7 @@ R WRT-06   01-blog.md:1           Promotional language without evidence
 R WRT-11   01-blog.md:3           Repetitive transitions
 ```
 
-`F` findings can't be shipped or waived, so the exit code is `2` and the scanner works as a CI gate. `R` findings are fixed by default, or waived with a written reason that applies to that page.
+`F` findings can't be shipped or waived, so the exit code is `2` and the scanner works as a CI gate. Exit code `3` means some files could not be read and the scan is incomplete. `R` findings are fixed by default, or waived with a written reason that applies to that page.
 
 ## How findings are marked
 
@@ -126,7 +126,7 @@ bash install.sh --agent all --both --dry-run
 
 Some agents also read other agents' folders. OpenCode, for example, reads `.claude/skills` and `.agents/skills` as well as its own. If you install for several of them, such an agent may list the skill twice; install only one copy for it.
 
-For an agent without skill support, paste `adapters/generic/agents-md.snippet.md` into `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`. For Copilot, use `adapters/copilot/copilot-instructions.snippet.md`. Remove everything with `bash uninstall.sh`.
+For an agent without skill support, paste `adapters/generic/agents-md.snippet.md` into `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`. For Copilot, use `adapters/copilot/copilot-instructions.snippet.md`. Remove everything with `bash uninstall.sh`. The installer is a Bash script: on Windows run it in WSL or Git Bash.
 
 ## Use
 

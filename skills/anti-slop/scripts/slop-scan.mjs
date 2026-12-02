@@ -2,7 +2,7 @@
 // anti-slop static scanner. Zero dependencies, Node >= 18.
 // Usage: node slop-scan.mjs [paths...] [--brief|--json|--sarif|--inventory|--rules]
 //        [--changed] [--min-tier F|R|T] [--strict] [--max N] [--config file]
-// Exit codes: 0 = no unwaived Floor findings (or none at all with --strict), 2 = findings, 1 = usage/scan error.
+// Exit codes: 0 = no unwaived Floor findings (or none at all with --strict), 2 = findings, 3 = some files could not be read (incomplete scan), 1 = usage error.
 // Rule IDs map to references/slop-catalog.md.
 
 import fs from 'node:fs';
@@ -70,7 +70,7 @@ Scan UI source for generic/template patterns, accessibility floor issues and slo
   --writing                            lint prose (.md/.txt, or - for stdin) for generic AI-style writing, EN/RU;
                                        an editorial indicator, not an AI detector
   --genre academic|technical|business|marketing|creative|casual   (with --writing) relax patterns normal in the genre
-  --changed                            only files changed vs git HEAD (+ untracked)
+  --changed                            only files changed vs git HEAD (+ untracked); ignorePaths apply
   --min-tier F|R|T                     hide lower tiers (default T = show all)
   --strict                             exit 2 on Reflex findings too
   --max N                              cap printed findings
@@ -78,7 +78,7 @@ Scan UI source for generic/template patterns, accessibility floor issues and slo
                                        keys: ignorePaths, rules, waive, spacingScale [px steps], allow {RULE-ID: [substrings]}
 
 Waive inline: anti-slop-ignore RULE-ID: page-specific reason (>= 24 chars)
-Floor (F) findings cannot be waived. Exit code 2 when unwaived Floor findings exist.`;
+Floor (F) findings cannot be waived. Exit code 2 when unwaived Floor findings exist, 3 when a file could not be read.`;
 
 // ---------- unicode-aware regex helpers ----------
 const W = '[\\p{L}\\p{N}_]';
@@ -159,14 +159,14 @@ function kindOf(file) {
   for (const [k, set] of Object.entries(EXT)) if (set.has(e)) return k;
   return null;
 }
-function collect(paths, ignoreRes) {
+function collect(paths, ignoreRes, { ignoreFiles = false } = {}) {
   const out = [];
-  // Explicitly named files are always scanned; ignorePaths apply to directory walks.
+  // Files named on the command line are always scanned; ignorePaths apply to directory walks and, with ignoreFiles (--changed), to named files too.
   const visit = (p, explicit = false) => {
     let st;
     try { st = fs.statSync(p); } catch { return; }
     const rel = path.relative(process.cwd(), p).split(path.sep).join('/');
-    if (!(explicit && st.isFile()) && ignoreRes.some((re) => re.test(rel) || re.test(rel + '/'))) return;
+    if (!(explicit && st.isFile() && !ignoreFiles) && ignoreRes.some((re) => re.test(rel) || re.test(rel + '/'))) return;
     if (st.isDirectory()) {
       if (SKIP_DIRS.has(path.basename(p)) || (!explicit && AGENT_DIRS.has(path.basename(p)))) return;
       let names = [];
@@ -306,6 +306,16 @@ function styleSource(content, kind) {
   const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
   let m;
   while ((m = re.exec(content))) out.push({ text: m[1], offset: m.index + m[0].indexOf('>') + 1 });
+  // CSS-in-JS: styled.x`...`, styled(X)`...`, css`...`, keyframes`...`, createGlobalStyle`...`.
+  // Interpolations become var(--i) (computed values); declaration-only bodies are wrapped in a selector so cssBlocks() can parse them.
+  const tpl = /(\bstyled(?:\.\w+|\([^)]*\))(?:\.attrs\([^`]*?\))?|\bcss|\bkeyframes|\bcreateGlobalStyle)\s*`((?:[^`\\]|\\.)*)`/g;
+  while ((m = tpl.exec(content))) {
+    // same-length replacement keeps offsets (and so line numbers) exact
+    const raw = m[2].replace(/\$\{[^}]*\}/g, (x) => { const t = x.length >= 8 ? 'var(--i)' : '0'; return t + x.slice(t.length).replace(/[^\n]/g, ' '); });
+    const offset = m.index + m[0].indexOf('`') + 1;
+    const prefix = m[1] === 'keyframes' ? '@keyframes x{' : /\{/.test(raw) && !/^\s*[\w-]+\s*:/.test(raw) ? '' : '.x{';
+    out.push({ text: prefix ? prefix + raw + '}' : raw, offset: offset - prefix.length });
+  }
   return out;
 }
 const SPACING_OK = new Set([0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96, 112, 120, 128, 144, 160, 192, 224, 256]);
@@ -322,6 +332,8 @@ function scanFile(file, rules, ctx) {
     findings.push({ id, tier, title, file: rel, line, snippet: (snippet || '').trim().slice(0, 160), fix, ...extra });
 
   const codeKinds = new Set(['style', 'markup', 'script', 'native']);
+  // A11Y-02: a replacement counts only when this file defines one (a rule in another file does not cover it).
+  const fileHasFocusVisible = /:focus-visible|focus-visible:/.test(content);
   const isStyle = kind === 'style';
 
   // @media print ranges (rules about on-screen text size do not apply there)
@@ -349,7 +361,7 @@ function scanFile(file, rules, ctx) {
   }
 
   // motion usage for project-level reduced-motion check
-  if (codeKinds.has(kind) && /(transition|animation|@keyframes|animate-|motion\.|framer-motion|useSpring|gsap)/.test(content)) ctx.usesMotion.push(rel);
+  if (codeKinds.has(kind) && /(transition\s*:|transition-(?:property|duration|all|colors|opacity|transform|shadow)|duration-\d+|animation|@keyframes|animate-|motion\.|framer-motion|useSpring|gsap)/.test(content)) ctx.usesMotion.push(rel);
   if (/prefers-reduced-motion|motion-reduce:|motion-safe:|useReducedMotion|reducedMotion|MotionConfig/.test(content)) ctx.handlesReducedMotion = true;
   {
     const am = /@keyframes|animation(-name)?\s*:|\banimate-(spin|pulse|bounce|ping)\b|framer-motion|<motion\.|\bgsap\b|useSpring|\.animate\(/.exec(content);
@@ -381,7 +393,7 @@ function scanFile(file, rules, ctx) {
       if (/outline(-style)?:\s*(none|0)\b/i.test(body)) {
         const focusSel = /:focus/.test(b.selector) || /^\*|button|input|a\b|select|textarea/.test(b.selector);
         const replaced = /box-shadow|border(-color)?:|outline:\s*\d|outline-color/.test(body);
-        if (focusSel && !replaced && !ctx.focusVisibleDefined) add('A11Y-02', 'F', 'Focus outline removed without a visible replacement', line, b.selector, ':focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }');
+        if (focusSel && !replaced && !fileHasFocusVisible) add('A11Y-02', 'F', 'Focus outline removed without a visible replacement', line, b.selector, ':focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }');
       }
       // spacing off-scale
       const sp = /(?:^|;|\s)(margin|padding|gap|row-gap|column-gap)(-[\w-]+)?\s*:\s*([^;]+)/gi;
@@ -396,7 +408,6 @@ function scanFile(file, rules, ctx) {
       }
     }
   }
-  if (/:focus-visible/.test(content)) ctx.focusVisibleDefined = true;
 
   // Tailwind outline-none without replacement
   lines.forEach((line, i) => {
@@ -477,25 +488,25 @@ function main() {
   if (opts.changed) {
     const ch = changedFiles();
     if (!ch) { console.error('--changed needs a git repository'); return 1; }
-    files = collect(ch, ignoreRes);
+    files = collect(ch, ignoreRes, { ignoreFiles: true });
   } else {
     const roots = opts.paths.length ? opts.paths : ['.'];
     for (const r of roots) if (!fs.existsSync(r)) { console.error(`Not found: ${r}`); return 1; }
     files = collect(roots, ignoreRes);
   }
 
-  const ctx = { animators: [], globalReset: false, spacingScale: Array.isArray(cfg.spacingScale) ? new Set(cfg.spacingScale) : null, usesMotion: [], handlesReducedMotion: false, focusVisibleDefined: false, families: new Map(), ctas: [], inv: { spacing: new Map(), radius: new Map(), shadow: new Map(), fontSize: new Map(), weight: new Map(), color: new Map() } };
-  // pre-pass: is :focus-visible defined anywhere?
-  for (const f of files) { try { if (/:focus-visible/.test(fs.readFileSync(f, 'utf8'))) { ctx.focusVisibleDefined = true; break; } } catch {} }
+  const ctx = { animators: [], globalReset: false, spacingScale: Array.isArray(cfg.spacingScale) ? new Set(cfg.spacingScale) : null, usesMotion: [], handlesReducedMotion: false, families: new Map(), ctas: [], inv: { spacing: new Map(), radius: new Map(), shadow: new Map(), fontSize: new Map(), weight: new Map(), color: new Map() } };
 
   let findings = [];
   const perFile = [];
+  const scanErrors = [];
   for (const f of files) {
     try {
       const r = scanFile(f, rules, ctx);
       perFile.push(r);
       findings.push(...r.findings);
     } catch (e) {
+      scanErrors.push({ file: f, error: e.message });
       console.error(`Could not scan ${f}: ${e.message}`);
     }
   }
@@ -550,10 +561,12 @@ function main() {
 
   const active = findings.filter((f) => !f.waived);
   const counts = { F: active.filter((f) => f.tier === 'F').length, R: active.filter((f) => f.tier === 'R').length, T: active.filter((f) => f.tier === 'T').length, waived: findings.length - active.length };
-  const exit = counts.F > 0 || (opts.strict && counts.R > 0) ? 2 : 0;
+  // 3 = some files could not be read (the scan is incomplete); 2 = Floor findings or --strict Reflex findings
+  const exit = counts.F > 0 || (opts.strict && counts.R > 0) ? 2 : scanErrors.length ? 3 : 0;
+  if (scanErrors.length && opts.format !== 'json') console.error(`${scanErrors.length} file(s) could not be scanned; the result is incomplete.`);
 
   if (opts.format === 'inventory') { printInventory(ctx, files.length); return 0; }
-  if (opts.format === 'json') { console.log(JSON.stringify({ version: VERSION, files: files.length, counts, findings }, null, 2)); return exit; }
+  if (opts.format === 'json') { console.log(JSON.stringify({ version: VERSION, files: files.length, counts, scanErrors, findings }, null, 2)); return exit; }
   if (opts.format === 'sarif') { console.log(JSON.stringify(toSarif(findings, rules), null, 2)); return exit; }
 
   const shown = active.slice(0, opts.max);

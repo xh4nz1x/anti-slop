@@ -134,7 +134,13 @@ export function analyzeText(text, { file = '(text)', genre = null } = {}) {
   const ctx = (s, idx, len) => s.slice(Math.max(0, idx - 30), Math.min(s.length, idx + len + 30));
 
   // ---- lexical rules (prose + headings + list items, i.e. everything a reader reads)
-  const scanBlocks = bl.filter((b) => b.kind !== 'table');
+  // Table rows: every cell is scanned on its own (separator rows skipped). Cells are not sentences, so they stay out of the statistics below.
+  const scanBlocks = [];
+  for (const b of bl) {
+    if (b.kind !== 'table') { scanBlocks.push(b); continue; }
+    if (/^\s*\|?[\s:|-]+\|?\s*$/.test(b.raw)) continue;
+    for (const cell of b.raw.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/)) if (words(cell).length) scanBlocks.push({ kind: 'cell', text: cell.trim(), start: b.start });
+  }
   const hits = new Map(rules.map((r) => [r.id, { strong: [], weak: [] }]));
   for (const b of scanBlocks) {
     const lang = langOf(b.text);

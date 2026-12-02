@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+Fixes from a full-project audit.
+- A11Y-02: a `:focus-visible` rule only counts as the replacement when it is in the same file; a rule in another file no longer hides a removed outline.
+- Exit code `3` (and `scanErrors` in `--json`) when a file could not be read, so a CI run no longer passes on an incomplete scan.
+- Writing scanner: text in Markdown table cells is checked by the lexical rules (separator rows skipped, real line numbers); cells stay out of the sentence statistics.
+- CSS-in-JS: `styled.x`, `styled(X)`, `css`, `keyframes` and `createGlobalStyle` templates go through the CSS block rules; `${...}` interpolations count as computed values.
+- Motion detection needs a real `transition:` declaration or a Tailwind transition/duration class, not the bare word.
+- `--changed` now applies `ignorePaths` to the changed files (files named on the command line are still always scanned).
+- Docs: exit codes, `--changed` behavior, Bash requirement for the installer on Windows.
+
 ## 3.0.0 (2026-12-02)
 - License: Anti-Slop Source-Available License (ASSAL) v1.0. Free use in personal, client and commercial work; copying, repackaging, renaming and reselling the materials, or building competing tools from them, need written permission. Skill directories and leaderboards may list and install the unmodified original. `LICENSE` ships inside the skill folder too. See README for a summary.
 - Writing Anti-Slop module: `references/writing/` (9 files: core principles, 16-family pattern catalog WRT-01 to WRT-16, English and Russian guides, genre registers, editing and voice, factual integrity, examples, checklist) and `workflows/writing/` (generate, audit, humanize, proofread). Routing added to `SKILL.md`.

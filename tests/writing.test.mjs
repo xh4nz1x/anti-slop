@@ -128,3 +128,11 @@ test('citation locality: same sentence or attached marker suppresses, next sente
   assert.equal(f('Studies show that sleep helps recall. Unrelated text follows here (Smith, 2019).'), 1);
   assert.equal(f('Исследования показывают, что сон помогает памяти. Подробнее: https://example.org.'), 1);
 });
+
+test('tables: hype inside a cell is reported on the right line, separator rows are ignored', () => {
+  const md = 'Intro line here.\n\n| Feature | Notes |\n|---|:--:|\n| Speed | Unlock the power of seamless, cutting-edge synergy |\n';
+  const { data } = run(['-'], md);
+  const hit = data.findings.find((f) => f.id === 'WRT-06');
+  assert.ok(hit, 'WRT-06 expected in the table cell');
+  assert.equal(hit.line, 5);
+});
