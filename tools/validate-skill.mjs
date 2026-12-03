@@ -34,6 +34,12 @@ if (!fm) err('SKILL.md: missing YAML frontmatter');
 else {
   const keys = [...fm[1].matchAll(/^([A-Za-z][\w-]*):/gm)].map((m) => m[1]);
   for (const k of keys) if (!ALLOWED_KEYS.has(k)) err(`SKILL.md: top-level key "${k}" is not in the Agent Skills spec (put it under metadata)`);
+  // Unquoted values that real YAML parsers reject, although the line regexes below would accept them.
+  for (const m of fm[1].matchAll(/^\s*([A-Za-z][\w-]*):[ \t]+(.+?)\s*$/gm)) {
+    const [, key, value] = m;
+    if (/^["'|>\[{]/.test(value)) continue;
+    if (/:(\s|$)|\s#/.test(value) || /^[&*!%@`]/.test(value)) err(`SKILL.md: "${key}" is not valid YAML unquoted (": " or " #" inside); rephrase or quote it`);
+  }
   const name = (fm[1].match(/^name:\s*(.+)$/m) || [])[1]?.trim();
   if (!name) err('SKILL.md: name is required');
   else {
