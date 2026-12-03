@@ -10,7 +10,7 @@
     "url": "git+https://github.com/xh4nz1x/anti-slop.git"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=24"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",

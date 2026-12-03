@@ -2,6 +2,7 @@
 
 ## Unreleased
 Fixes from a full-project audit.
+- Requirement raised: Node 24 or later (was 18). CI runs on Node 24 and 26.
 - `SKILL.md` frontmatter is valid YAML again: an unquoted `: ` in `description` made strict parsers reject it. The validator now catches this.
 - A11Y-02: a `:focus-visible` rule only counts as the replacement when it is in the same file; a rule in another file no longer hides a removed outline.
 - Exit code `3` (and `scanErrors` in `--json`) when a file could not be read, so a CI run no longer passes on an incomplete scan.

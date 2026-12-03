@@ -1,4 +1,4 @@
-// Writing Anti-Slop scanner (used by `slop-scan.mjs --writing`). Zero dependencies, Node >= 18.
+// Writing Anti-Slop scanner (used by `slop-scan.mjs --writing`). Zero dependencies, Node >= 24.
 // Finds lexical and statistical signals of generic, formulaic or unsupported writing in English and Russian prose.
 // It is an editorial quality indicator. It does not detect AI and must never be used to claim who wrote a text.
 import fs from 'node:fs';

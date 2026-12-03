@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// anti-slop static scanner. Zero dependencies, Node >= 18.
+// anti-slop static scanner. Zero dependencies, Node >= 24.
 // Usage: node slop-scan.mjs [paths...] [--brief|--json|--sarif|--inventory|--rules]
 //        [--changed] [--min-tier F|R|T] [--strict] [--max N] [--config file]
 // Exit codes: 0 = no unwaived Floor findings (or none at all with --strict), 2 = findings, 3 = some files could not be read (incomplete scan), 1 = usage error.

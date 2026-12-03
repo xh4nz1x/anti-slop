@@ -2,7 +2,7 @@
 
 <img src="assets/readme/en/hero.svg" width="100%" alt="A galley proof: the title anti-slop and a one-line description. Below, a two-line marketing headline is struck through in red, with CPY-01 (hype verb) and CPY-14 (AI sticker) in the margin. The plain replacement is written underneath in red: See which customers are likely to churn this month, and why.">
 
-<sub>Version 3.0.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 18+, no dependencies · 25 agents · English and Russian</sub>
+<sub>Version 3.0.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 24+, no dependencies · 25 agents · English and Russian</sub>
 
 anti-slop is a skill for coding agents. It covers building, auditing and redesigning interfaces, and writing and editing text. The agent gets a procedure, a catalog of about 230 interface patterns and 16 writing pattern families, a static scanner and a browser check. With them it finds the defaults that make work look generated and replaces them with decisions that fit the product. Inter, cards, gradients and dark themes are not banned: every rule names the case where it does not apply.
 
