@@ -15,6 +15,7 @@ const warn = (m) => warns.push(m);
 
 const ALLOWED_KEYS = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
 const LITE_TOKEN_BUDGET = 8000; // SKILL.md + quick-reference.md, estimated at chars / 4
+const GLOBAL_RULES_WORDS = 350;
 const FORBIDDEN = (process.env.ANTI_SLOP_FORBIDDEN || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 function read(p) { return fs.readFileSync(p, 'utf8'); }
@@ -108,6 +109,22 @@ if (fs.existsSync(stacks)) {
   for (const r of rows) {
     const months = (Date.now() - new Date(`${r[3]}-01`).getTime()) / (30.4 * 864e5);
     if (months > 12) warn(`references/stack-specific-tells.md: ${r[1]} last reviewed ${r[3]} (over 12 months ago)`);
+  }
+}
+
+// 4d. standing rules stay short; every agents.tsv row has all columns
+if (path.resolve(SKILL) === path.join(ROOT, 'skills', 'anti-slop')) {
+  const rules = path.join(ROOT, 'GLOBAL_RULES.md');
+  if (!fs.existsSync(rules)) err('GLOBAL_RULES.md is missing');
+  else {
+    const words = read(rules).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    if (words > GLOBAL_RULES_WORDS) err(`GLOBAL_RULES.md: ${words} words (budget ${GLOBAL_RULES_WORDS})`);
+  }
+  for (const line of read(path.join(ROOT, 'agents.tsv')).split('\n')) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const cols = line.split('\t');
+    if (cols.length !== 8 || cols.some((c) => !c)) err(`agents.tsv: row "${cols[0]}" needs 8 non-empty tab-separated columns`);
+    else if (!['block', 'manual'].includes(cols[7])) err(`agents.tsv: row "${cols[0]}" has unknown rules integration "${cols[7]}"`);
   }
 }
 

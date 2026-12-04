@@ -91,36 +91,49 @@ bash install.sh --list                            # all supported agents and pat
 bash install.sh --agent all --both --dry-run
 ```
 
-<details>
-<summary>Paths for all 25 agents</summary>
+### Standing rules for everyday replies
 
-| Agent | id | User-wide | Project |
-|---|---|---|---|
-| Claude Code | `claude` | `~/.claude/skills/anti-slop` | `.claude/skills/anti-slop` |
-| OpenAI Codex | `codex` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
-| Google Antigravity | `antigravity` | `~/.gemini/config/skills/anti-slop` | `.agents/skills/anti-slop` |
-| Gemini CLI | `gemini` | `~/.gemini/skills/anti-slop` | `.gemini/skills/anti-slop` |
-| Cursor | `cursor` | `~/.cursor/skills/anti-slop` | `.cursor/skills/anti-slop` + `.cursor/rules/anti-slop.mdc` |
-| GitHub Copilot | `copilot` | `~/.copilot/skills/anti-slop` | `.github/skills/anti-slop` |
-| Kiro | `kiro` | `~/.kiro/skills/anti-slop` | `.kiro/skills/anti-slop` |
-| ZCode (Z.ai) | `zcode` | `~/.zcode/skills/anti-slop` | `.zcode/skills/anti-slop` |
-| DeepSeek Harness | `dsh` | `~/.dsh/skills/anti-slop` | `.dsh/skills/anti-slop` |
-| Qwen Code | `qwen` | `~/.qwen/skills/anti-slop` | `.qwen/skills/anti-slop` |
-| Kimi Code CLI | `kimi` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` |
-| OpenCode | `opencode` | `~/.config/opencode/skills/anti-slop` | `.opencode/skills/anti-slop` |
-| Trae | `trae` | `~/.trae/skills/anti-slop` | `.trae/skills/anti-slop` |
-| Trae CN | `trae-cn` | `~/.trae-cn/skills/anti-slop` | `.trae/skills/anti-slop` |
-| Qoder | `qoder` | `~/.qoder/skills/anti-slop` | `.qoder/skills/anti-slop` |
-| Factory Droid | `droid` | `~/.factory/skills/anti-slop` | `.factory/skills/anti-slop` |
-| Amp | `amp` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` |
-| Cline | `cline` | `~/.cline/skills/anti-slop` | `.cline/skills/anti-slop` |
-| Roo Code | `roo` | `~/.roo/skills/anti-slop` | `.roo/skills/anti-slop` |
-| Grok Build | `grok` | `~/.grok/skills/anti-slop` | `.grok/skills/anti-slop` |
-| Devin | `devin` | `~/.config/devin/skills/anti-slop` | `.devin/skills/anti-slop` |
-| Hermes Agent | `hermes` | `~/.hermes/skills/anti-slop` | `.hermes/skills/anti-slop` |
-| Mistral Vibe | `vibe` | `~/.vibe/skills/anti-slop` | `.vibe/skills/anti-slop` |
-| Windsurf | `windsurf` | none | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` |
-| Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` |
+The skill loads when a task calls for it. `GLOBAL_RULES.md` is a separate short file (under 350 words) that an agent reads in every session, so ordinary chat replies follow it too: answer first, match the length, invent nothing.
+
+```bash
+bash install.sh --agent claude,codex,antigravity --all     # skill and rules
+bash install.sh --agent claude --rules --dry-run           # show the diff, write nothing
+bash install.sh --agent claude --local --rules             # project instructions file only
+bash uninstall.sh --rules                                  # remove only the rules block
+```
+
+Rules are never installed unless you pass `--rules`, `--all` or `--no-global-rules` (skill plus project rules). The installer writes one block between `BEGIN` and `END ANTI-SLOP GLOBAL RULES` markers, leaves the rest of the file as it was, keeps a `.anti-slop.bak` copy of a file before first changing it, and updates the block in place on the next run. Where an agent has several instruction files, one of them gets the block: a non-empty `AGENTS.override.md` for Codex, and for Claude Code an existing project `AGENTS.md` when there is no `CLAUDE.md`. Skill support and standing-rules support differ by agent; the table below lists both. "Manual" means paste `GLOBAL_RULES.md` into that agent's instructions yourself.
+
+<details>
+<summary>Skill and standing-rules paths for all 25 agents</summary>
+
+| Agent | id | User-wide | Project | Standing rules, user-wide | Standing rules, project |
+|---|---|---|---|---|---|
+| Claude Code | `claude` | `~/.claude/skills/anti-slop` | `.claude/skills/anti-slop` | `~/.claude/CLAUDE.md` | `CLAUDE.md` |
+| OpenAI Codex | `codex` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` | `~/.codex/AGENTS.md` | `AGENTS.md` |
+| Google Antigravity | `antigravity` | `~/.gemini/config/skills/anti-slop` | `.agents/skills/anti-slop` | `~/.gemini/GEMINI.md` | `AGENTS.md` |
+| Gemini CLI | `gemini` | `~/.gemini/skills/anti-slop` | `.gemini/skills/anti-slop` | `~/.gemini/GEMINI.md` | `GEMINI.md` |
+| Cursor | `cursor` | `~/.cursor/skills/anti-slop` | `.cursor/skills/anti-slop` + `.cursor/rules/anti-slop.mdc` | manual | manual |
+| GitHub Copilot | `copilot` | `~/.copilot/skills/anti-slop` | `.github/skills/anti-slop` | manual | manual |
+| Kiro | `kiro` | `~/.kiro/skills/anti-slop` | `.kiro/skills/anti-slop` | manual | manual |
+| ZCode (Z.ai) | `zcode` | `~/.zcode/skills/anti-slop` | `.zcode/skills/anti-slop` | manual | manual |
+| DeepSeek Harness | `dsh` | `~/.dsh/skills/anti-slop` | `.dsh/skills/anti-slop` | manual | manual |
+| Qwen Code | `qwen` | `~/.qwen/skills/anti-slop` | `.qwen/skills/anti-slop` | manual | manual |
+| Kimi Code CLI | `kimi` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` | manual | manual |
+| OpenCode | `opencode` | `~/.config/opencode/skills/anti-slop` | `.opencode/skills/anti-slop` | manual | manual |
+| Trae | `trae` | `~/.trae/skills/anti-slop` | `.trae/skills/anti-slop` | manual | manual |
+| Trae CN | `trae-cn` | `~/.trae-cn/skills/anti-slop` | `.trae/skills/anti-slop` | manual | manual |
+| Qoder | `qoder` | `~/.qoder/skills/anti-slop` | `.qoder/skills/anti-slop` | manual | manual |
+| Factory Droid | `droid` | `~/.factory/skills/anti-slop` | `.factory/skills/anti-slop` | manual | manual |
+| Amp | `amp` | `~/.config/agents/skills/anti-slop` | `.agents/skills/anti-slop` | manual | manual |
+| Cline | `cline` | `~/.cline/skills/anti-slop` | `.cline/skills/anti-slop` | manual | manual |
+| Roo Code | `roo` | `~/.roo/skills/anti-slop` | `.roo/skills/anti-slop` | manual | manual |
+| Grok Build | `grok` | `~/.grok/skills/anti-slop` | `.grok/skills/anti-slop` | manual | manual |
+| Devin | `devin` | `~/.config/devin/skills/anti-slop` | `.devin/skills/anti-slop` | manual | manual |
+| Hermes Agent | `hermes` | `~/.hermes/skills/anti-slop` | `.hermes/skills/anti-slop` | manual | manual |
+| Mistral Vibe | `vibe` | `~/.vibe/skills/anti-slop` | `.vibe/skills/anti-slop` | manual | manual |
+| Windsurf | `windsurf` | none | `.agents/skills/anti-slop` + `.windsurf/rules/anti-slop.md` | manual | manual |
+| Any .agents reader | `agents` | `~/.agents/skills/anti-slop` | `.agents/skills/anti-slop` | manual | `AGENTS.md` |
 
 </details>
 

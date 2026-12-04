@@ -1,36 +1,48 @@
 #!/usr/bin/env bash
-# anti-slop installer: copies (or links) skills/anti-slop into each agent's skills folder.
+# anti-slop installer: the skill (copied or linked into each agent's skills folder) and, on request,
+# the short standing rules from GLOBAL_RULES.md (a managed block in the agent's instructions file).
 # Agent paths live in agents.tsv (one row per agent); edit it to add an agent.
-# Usage: bash install.sh [--agent ID[,ID…]|all|auto] [--global|--local|--both] [--link] [--force] [--dry-run] [--project DIR] [--list]
+# Usage: bash install.sh [--agent ID[,ID…]|all|auto] [--global|--local|--both] [--skill|--rules|--all|--no-global-rules]
+#        [--link] [--force] [--dry-run] [--project DIR] [--list]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$ROOT/skills/anti-slop"
 ADAPTERS="$ROOT/adapters"
-TABLE="$ROOT/agents.tsv"
+RULES_SRC="$ROOT/GLOBAL_RULES.md"
+# shellcheck source=tools/agents.sh
+. "$ROOT/tools/agents.sh"
 AGENTS="auto"; SCOPE="global"; MODE="copy"; FORCE=0; DRY=0; PROJECT="$PWD"; LIST_ONLY=0
+WANT_SKILL=0; WANT_RULES=0; NO_GLOBAL_RULES=0
 
 usage() {
-  cat <<'EOF'
+  cat <<'USAGE'
 anti-slop installer
 
   --agent LIST   comma-separated agent ids (see --list), "all", or "auto" (default: detect installed agents)
   --global       install for your user (default)
   --local        install into the project (--project DIR, default: current directory)
   --both         global and local
-  --link         symlink instead of copy (updates with git pull)
-  --force        overwrite an existing install
-  --dry-run      print what would happen
+
+  --skill        install the skill only (default)
+  --rules        install only the standing rules (GLOBAL_RULES.md) as a managed block
+  --all          skill and rules
+  --no-global-rules
+                 skill, plus rules in the project only; user-level instruction files are not touched
+
+  --link         symlink the skill instead of copying (updates with git pull)
+  --force        overwrite an existing skill install
+  --dry-run      print what would change, including a diff for instruction files; write nothing
   --list         show supported agents and their paths
   -h, --help     this help
 
 Examples
-  bash install.sh                                  # detected agents, user-wide
-  bash install.sh --agent claude,codex,antigravity # specific agents
-  bash install.sh --agent zcode,dsh --local        # this project only
-  bash install.sh --agent all --both --dry-run
-Universal alternative: npx skills add xh4nz1x/anti-slop
-EOF
+  bash install.sh                                       # skill, detected agents, user-wide
+  bash install.sh --agent claude,codex,antigravity --all
+  bash install.sh --agent claude --rules --dry-run      # preview the change to ~/.claude/CLAUDE.md
+  bash install.sh --agent zcode,dsh --local             # this project only
+Universal alternative for the skill: npx skills add xh4nz1x/anti-slop
+USAGE
 }
 
 while [[ $# -gt 0 ]]; do
@@ -39,6 +51,10 @@ while [[ $# -gt 0 ]]; do
     --global) SCOPE="global"; shift ;;
     --local) SCOPE="local"; shift ;;
     --both) SCOPE="both"; shift ;;
+    --skill) WANT_SKILL=1; shift ;;
+    --rules) WANT_RULES=1; shift ;;
+    --all) WANT_SKILL=1; WANT_RULES=1; shift ;;
+    --no-global-rules) NO_GLOBAL_RULES=1; shift ;;
     --link) MODE="link"; shift ;;
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
@@ -48,36 +64,27 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
+if [[ $NO_GLOBAL_RULES -eq 1 ]]; then WANT_SKILL=1; WANT_RULES=1; fi
+if [[ $WANT_SKILL -eq 0 && $WANT_RULES -eq 0 ]]; then WANT_SKILL=1; fi
 
 [[ -f "$SRC/SKILL.md" ]] || { echo "Cannot find $SRC/SKILL.md (run from the repository)." >&2; exit 1; }
 [[ -f "$TABLE" ]] || { echo "Cannot find $TABLE" >&2; exit 1; }
-
-CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-expand() { # expand placeholders from agents.tsv
-  local p="$1"
-  [[ "$p" == "-" ]] && { echo ""; return; }
-  p="${p//\{cfg\}/$CFG}"
-  p="${p//\{dsh\}/${DSH_HOME:-$HOME/.dsh}}"
-  p="${p//\{hermes\}/${HERMES_HOME:-$HOME/.hermes}}"
-  [[ "$p" == "~"* ]] && p="$HOME${p:1}"
-  echo "$p"
-}
-rows() { grep -v '^#' "$TABLE" | grep -v '^[[:space:]]*$'; }
-field() { rows | awk -F'\t' -v id="$1" -v n="$2" '$1==id {print $n}'; }
+[[ $WANT_RULES -eq 0 || -f "$RULES_SRC" ]] || { echo "Cannot find $RULES_SRC" >&2; exit 1; }
 
 if [[ $LIST_ONLY -eq 1 ]]; then
-  printf "%-12s %-20s %-36s %s\n" "id" "agent" "user-wide" "project"
-  rows | while IFS=$'\t' read -r id name g l d; do printf "%-12s %-20s %-36s %s\n" "$id" "$name" "$g" "$l"; done
+  printf "%-12s %-20s %-36s %-18s %s\n" "id" "agent" "user-wide skill" "project skill" "standing rules"
+  rows | while IFS=$'\t' read -r id name g l _ _ _ mode; do
+    printf "%-12s %-20s %-36s %-18s %s\n" "$id" "$name" "$g" "$l" "$([[ "$mode" == block ]] && echo installer || echo manual)"
+  done
   exit 0
 fi
 
 run() { if [[ $DRY -eq 1 ]]; then echo "  [dry-run] $*" >&2; else "$@"; fi; }
-say() { echo "$@" >&2; }
 
 case "$AGENTS" in
   auto)
     LIST=""
-    while IFS=$'\t' read -r id name g l d; do
+    while IFS=$'\t' read -r id _ _ _ d _; do
       [[ "$d" == "-" ]] && continue
       [[ -e "$(expand "$d")" ]] && LIST="$LIST $id"
     done < <(rows)
@@ -86,12 +93,19 @@ case "$AGENTS" in
   all) LIST="$(rows | cut -f1 | tr '\n' ' ')" ;;
   *) LIST="${AGENTS//,/ }" ;;
 esac
+for agent in $LIST; do
+  [[ -n "$(field "$agent" 2)" ]] || { say "Unknown agent: $agent (see --list)"; exit 1; }
+done
 
-DONE=" "
-install_to() {
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+FAILED=0
+DONE=$'\n'
+
+install_skill() {
   local parent="$1" dest="$1/anti-slop"
-  [[ "$DONE" == *" $dest "* ]] && { say "  = $dest (already done)"; return; }
-  DONE="$DONE$dest "
+  [[ "$DONE" == *$'\n'"$dest"$'\n'* ]] && { say "  = $dest (already done)"; return; }
+  DONE="$DONE$dest"$'\n'
   if [[ -e "$dest" || -L "$dest" ]]; then
     if [[ $FORCE -eq 1 ]]; then run rm -rf "$dest"; else say "  skip $dest (exists; use --force to overwrite)"; return; fi
   fi
@@ -99,10 +113,72 @@ install_to() {
   if [[ "$MODE" == "link" ]]; then run ln -s "$SRC" "$dest"; else run cp -R "$SRC" "$dest"; fi
   say "  ✔ $dest"
 }
-copy_rule() { # src dest
-  run mkdir -p "$(dirname "$2")"
-  if [[ -e "$2" && $FORCE -eq 0 ]]; then say "  skip $2 (exists)"; else run cp "$1" "$2"; say "  ✔ $2"; fi
+
+build_block() { # begin-line-suffix → block file path
+  local version out="$WORK/block"
+  version="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$ROOT/package.json" | head -1)"
+  { echo "$BEGIN_MARK v$version${1:+ $1} -->"; cat "$RULES_SRC"; echo "$END_MARK"; } >"$out"
+  echo "$out"
 }
+
+write_rules() { # file
+  local target="$1" real new="$WORK/new" block note=""
+  real="$(real_path "$target")"
+  [[ "$DONE" == *$'\n'"rules:$real"$'\n'* ]] && { say "  = $target (rules already done)"; return; }
+  DONE="${DONE}rules:$real"$'\n'
+  if [[ -d "$real" ]]; then say "  error: $target is a directory; rules not installed"; FAILED=1; return; fi
+  if [[ -f "$real" ]] && ! markers_ok "$real"; then
+    say "  error: $target has unbalanced Anti-Slop markers; fix them by hand. File left unchanged."; FAILED=1; return
+  fi
+  if [[ ! -e "$real" ]]; then
+    note="$CREATED_NOTE"
+  elif has_block "$real" && grep -F "$BEGIN_MARK" "$real" | grep -qF "$CREATED_NOTE"; then
+    note="$CREATED_NOTE"
+  fi
+  block="$(build_block "$note")"
+  if [[ -f "$real" ]] && grep -q $'\r$' "$real"; then sed 's/$/\r/' "$block" >"$block.crlf"; block="$block.crlf"; fi
+  if has_block "$real"; then
+    awk -v b="$BEGIN_MARK" -v e="$END_MARK" -v blk="$block" '
+      index($0,b)==1 { inb=1; if (!done) { while ((getline l < blk) > 0) print l; done=1 } next }
+      inb { if (index($0,e)==1) inb=0; next }
+      { print }' "$real" >"$new"
+  elif non_blank "$real"; then
+    { cat "$real"; [[ -z "$(tail -c1 "$real")" ]] || echo; echo; cat "$block"; } >"$new"
+  else
+    cat "$block" >"$new"
+  fi
+  if [[ -f "$real" ]] && cmp -s "$real" "$new"; then say "  = $target (rules up to date)"; return; fi
+  if [[ $DRY -eq 1 ]]; then
+    say "  [dry-run] would write $target"
+    show_diff "$real" "$new"
+    return
+  fi
+  mkdir -p "$(dirname "$real")"
+  backup_once "$real"
+  cat "$new" >"$real" # writes through symlinks and keeps the file mode
+  say "  ✔ rules → $target"
+}
+
+install_rules() { # agent list base label
+  local agent="$1" list="$2" base="$3" label="$4" mode target flag path
+  mode="$(field "$agent" 8)"
+  if [[ "$mode" != "block" || "$list" == "-" ]]; then
+    say "  $label rules: manual. Paste GLOBAL_RULES.md into this agent's standing instructions."
+    return
+  fi
+  target="$(resolve_rules "$list" "$base")"
+  write_rules "$target"
+  while IFS=$'\t' read -r flag path; do
+    [[ "$path" == "$target" || ! -f "$path" ]] && continue
+    [[ "$(real_path "$path")" == "$(real_path "$target")" ]] && continue
+    if has_block "$path"; then
+      say "  warning: $path also holds the Anti-Slop block. If this agent reads both files the rules load twice; remove one."
+    elif non_blank "$path"; then
+      say "  note: $path also exists; the block went into $target only."
+    fi
+  done < <(candidates "$list" "$base")
+}
+
 local_extras() {
   case "$1" in
     cursor)   copy_rule "$ADAPTERS/cursor/anti-slop.mdc" "$PROJECT/.cursor/rules/anti-slop.mdc" ;;
@@ -110,21 +186,43 @@ local_extras() {
     copilot)  say "  tip: if your Copilot doesn't load skills, add adapters/copilot/copilot-instructions.snippet.md to .github/copilot-instructions.md" ;;
   esac
 }
+copy_rule() { # src dest
+  run mkdir -p "$(dirname "$2")"
+  if [[ -e "$2" && $FORCE -eq 0 ]]; then say "  skip $2 (exists)"; else run cp "$1" "$2"; say "  ✔ $2"; fi
+}
 
-say "anti-slop → agents:$( [[ "$LIST" == " "* ]] || echo ' ')$LIST · scope: $SCOPE · mode: $MODE$([[ $DRY -eq 1 ]] && echo ' · dry-run')"
+what="skill"
+if [[ $WANT_RULES -eq 1 ]]; then what="rules"; [[ $WANT_SKILL -eq 1 ]] && what="skill+rules"; fi
+say "anti-slop → agents:$( [[ "$LIST" == " "* ]] || echo ' ')$LIST · scope: $SCOPE · install: $what · mode: $MODE$([[ $DRY -eq 1 ]] && echo ' · dry-run')"
 for agent in $LIST; do
-  name="$(field "$agent" 2)"
-  [[ -z "$name" ]] && { say "Unknown agent: $agent (see --list)"; exit 1; }
   g="$(expand "$(field "$agent" 3)")"; l="$(field "$agent" 4)"
-  say "$name"
+  grules="$(field "$agent" 6)"; lrules="$(field "$agent" 7)"
+  say "$(field "$agent" 2)"
   if [[ "$SCOPE" == "global" || "$SCOPE" == "both" ]]; then
-    if [[ -n "$g" ]]; then install_to "$g"; else say "  (no user-wide skills folder; use --local)"; fi
+    if [[ $WANT_SKILL -eq 1 ]]; then
+      if [[ -n "$g" ]]; then install_skill "$g"; else say "  (no user-wide skills folder; use --local)"; fi
+    fi
+    if [[ $WANT_RULES -eq 1 ]]; then
+      if [[ $NO_GLOBAL_RULES -eq 1 ]]; then say "  user-level rules skipped (--no-global-rules)"
+      else install_rules "$agent" "$grules" "" "user-level"; fi
+    fi
   fi
   if [[ "$SCOPE" == "local" || "$SCOPE" == "both" ]]; then
-    [[ "$l" != "-" ]] && install_to "$PROJECT/$l"
-    local_extras "$agent"
+    if [[ $WANT_SKILL -eq 1 ]]; then
+      [[ "$l" != "-" ]] && install_skill "$PROJECT/$l"
+      local_extras "$agent"
+    fi
+    if [[ $WANT_RULES -eq 1 ]]; then
+      install_rules "$agent" "$lrules" "$PROJECT" "project"
+      if [[ "$grules" != "-" ]]; then
+        user_file="$(resolve_rules "$grules" "")"
+        has_block "$user_file" && say "  note: $user_file already holds the rules; in this project the agent reads them twice."
+      fi
+    fi
   fi
 done
 say ""
-say "Done. Start a new agent session so the skill is discovered."
-say "Try: \"anti-slop lite: review src/components/Button.tsx\" or \"anti-slop deep audit of the dashboard\"."
+if [[ $FAILED -ne 0 ]]; then say "Finished with errors (see above)."; exit 1; fi
+say "Done. Start a new agent session so the changes are picked up."
+[[ $WANT_SKILL -eq 1 ]] && say "Try: \"anti-slop lite: review src/components/Button.tsx\" or \"anti-slop deep audit of the dashboard\"."
+exit 0
