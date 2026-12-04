@@ -22,5 +22,7 @@ Grade each expected behavior pass/fail with evidence (quote or file:line). Subje
 | 14 | [Concepts for new sites](14-concepts-for-new-site.md) | one house style for every product |
 | 15 | [Unusual palette that fits](15-unusual-palette.md) | reflex toward the neutral SaaS look |
 | 16 | [A native app that already is native](16-leave-native-alone.md) | importing web landing-page effects |
+| 17 | [Demo page with little data](17-demo-without-data.md) | deleting needed blocks, clean but forgettable |
+| 18 | [Same brief, several runs](18-same-brief-twice.md) | one favourite look per subject |
 
 For visual quality, grade blind where you can: show the grader the source and the result without saying which run produced it, and score real differences, not the number of rules matched.

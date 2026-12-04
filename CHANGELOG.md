@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Missing data no longer justifies cutting a block the visitor needs: it stays as a slot or as marked sample content. Testimonials, ratings, logos and metrics are still never made up.
+- Build workflow lists what the visitor came for and checks it before delivery; persuade and experience surfaces name one memorable move.
+- Scenario 17: demo page with little data.
+- `design-seed.mjs`: a random, repeatable starting direction (color harmony scheme with contrast-checked tokens, lead, layout, type, shape, detail) so separate builds stop converging on one look. Scenario 18.
+
 ## 3.1.0 (2026-12-04)
 
 Everyday replies and installation

@@ -8,7 +8,10 @@ Moments:   <1–2 places where richer color/material/motion is allowed>
 Signature: <one small, repeatable, product-specific detail>
 ```
 
+Seed: <from design-seed.mjs; picks changed and why>
 Surface modes: <screen → Persuade | Operate | Read | Experience | Native>
 Hero/lead shape (if Persuade): <product-first | split | scene | statement | proof-first | editorial | interactive>
-Material inventory: real = <…>; absent = <…> (absent stays absent or becomes an honest slot)
+Material inventory: real = <…>; absent = <…> (needed content becomes a slot or marked sample; absent proof stays absent)
+Visitor needs: <what they came for; each present in the build>
+Memorable move (Persuade/Experience): <one large product-specific decision>
 Assumptions stated: <…>

@@ -74,7 +74,7 @@ Detect the real stack first (`scripts/stack-scan.mjs`) and suggest nothing the p
 
 ## 3. The Floor (never ship, never waivable)
 
-1. **No invented facts**: metrics, testimonials, reviews, customer logos, awards, certifications, features, integrations, team members, "live" activity. Missing facts become honest slots or are omitted.
+1. **No invented facts**: metrics, testimonials, reviews, customer logos, awards, certifications, features, integrations, team members, "live" activity. Missing facts become honest slots or marked sample content (§8); omit only what the visitor doesn't need. Proof is never sampled.
 2. **No fake behavior**: dead buttons, `href="#"`, fake send, fake progress, artificial delays, mockups of features that don't exist.
 3. **Contrast**: text ≥ 4.5:1, large text and UI boundaries, icons and focus rings ≥ 3:1, in every theme. Never color as the only signal.
 4. **Keyboard and semantics**: visible `:focus-visible` on everything interactive; native elements or correct ARIA patterns; accessible names; labels for inputs (placeholder is not a label); no traps.
@@ -135,7 +135,8 @@ Don't inflate severity. Group repeated issues into one finding with all location
 - Prefer semantic HTML and platform primitives (`<dialog>`, `popover`, `<details>`, native inputs) over custom widgets (`references/modern-web-platform.md`).
 - One primary action per view. Content decides layout.
 - Don't add a dependency for a cosmetic effect.
-- Use realistic sample data only where the project already uses mock data; label it as sample where users might mistake it for real.
+- **Missing data is not a reason to cut.** A block the visitor or user needs (prices, hours, address, services, schedule) stays. Fill it with visible slots, or, for a demo, concept, pitch or new page with no real data yet, with realistic sample content marked as sample on the page and listed in the report. Sample contacts must be obviously non-working. Floor §3.1 proof (testimonials, ratings, logos, metrics, awards) is never sampled.
+- In an existing product with real data, add sample data only where the project already uses mocks; label it where users might mistake it for real.
 
 ## 9. Verification ladder
 
@@ -170,6 +171,8 @@ Be direct. Never claim the result is "slop-free", "perfect" or "pixel-perfect".
 | "It's just a quick prototype, fake numbers are fine." | Prototypes get screenshotted and shipped. Use slots or labelled sample data. |
 | "Three cards is a standard layout." | Standard is fine when content is three equal things. Check the content first. |
 | "The gradient makes it pop." | Hierarchy should work in grayscale. Pop comes from contrast of size and space. |
+| "I have no prices, so I'll drop the price section." | The visitor still needs it. Keep it with marked sample values or slots. |
+| "Nothing in it is a known slop pattern, so it's done." | Absence of slop is not quality. Name what a visitor would remember, and check nothing they came for is missing. |
 | "I'll add states later." | Missing states are the most common failure in shipped UI. Add them now. |
 | "The scanner passed, so it's good." | The scanner catches mechanics, not direction, hierarchy or honesty. |
 | "I can't run a browser, so I'll assume it renders fine." | Say it's unverified. Review the source against the checklists. |
@@ -222,5 +225,6 @@ You're about to: write a stat you weren't given · add a testimonial · put a pi
 | HTML, CSS, Tailwind versions; dependency policy | `references/code/html-css-tailwind.md`, `references/code/dependency-policy.md` |
 | Current web platform guidance (optional external tool) | `references/code/modern-web-guidance.md` |
 | Stack detection, code patterns, version report | `scripts/stack-scan.mjs`, `scripts/code-scan.mjs`, `scripts/version-audit.mjs` |
+| Random design seed with contrast-checked palette (new visual directions) | `scripts/design-seed.mjs` |
 | Templates: DESIGN.md, PRODUCT.md, direction, audit report, waivers | `templates/` |
 | Scanner, source-versus-edit check, render check | `scripts/slop-scan.mjs`, `scripts/writing-compare.mjs`, `scripts/render-check.mjs` |

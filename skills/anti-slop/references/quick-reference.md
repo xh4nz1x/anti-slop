@@ -11,7 +11,7 @@
 3. Identify the surface mode: **Persuade** (marketing) · **Operate** (app/dashboard/admin) · **Read** (docs/articles) · **Experience** (portfolio/media) · **Native** (iOS/Android).
 
 ## 2. The Floor: never ship these
-- Invented metrics, testimonials, logos, reviews, awards, features, compliance badges, "live" activity. Missing fact → visible slot or omit.
+- Invented metrics, testimonials, logos, reviews, awards, features, compliance badges, "live" activity. Missing fact → visible slot or marked sample (never for proof); don't cut a block the visitor needs.
 - Fake send / dead button / `href="#"` / fake progress / artificial delays.
 - Text contrast < 4.5:1 (large text, icons, borders of inputs, focus rings < 3:1). Color as the only signal.
 - No visible `:focus-visible`; `outline: none` without replacement; clickable `<div>`; icon button without accessible name; placeholder as label.

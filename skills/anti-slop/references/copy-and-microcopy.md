@@ -103,11 +103,12 @@ Structure: **what happened → why (if known and useful) → what to do**. Keep 
 - Units always; consistent precision; no false precision ("98.73% satisfied").
 
 ## 13. Honesty slots
-When a fact is missing: show a clear placeholder the owner will replace, or omit the element.
+When a fact is missing: show a clear placeholder the owner will replace, or marked sample content (SKILL.md §8). Omit the element only if the reader doesn't need it.
 - "Customer quote — to be added" (in drafts), "Venue to be announced", "Pricing on request" (if true).
 - Forms without a backend: "This form isn't connected yet; nothing will be sent."
+- Demos and drafts: sample prices, services and hours are fine with a visible mark ("Пример цен, замените на свои", "Sample prices"). Mark them on the page, not only in the report.
 - Mark assumptions in the report, not as facts on the page.
-- Never: invented testimonials, logos, user counts, ratings, awards, uptime, certifications, team members, addresses.
+- Never: invented testimonials, logos, user counts, ratings, awards, uptime, certifications, team members. No plausible-looking addresses or phone numbers: sample contacts must be obviously non-working.
 
 ## 14. Voice & terminology
 - Write a mini glossary: one term per concept (project vs workspace), one verb per action (delete vs remove vs archive, different meanings).

@@ -18,7 +18,7 @@
 | Can I trust it? | named customers with results, security page link, team, changelog, docs |
 | What does it cost? | pricing with limits, what's included, trial terms |
 | What do I do now? | one clear next step + low-commitment alternative |
-Cut sections you can't fill honestly. 5–9 sections, hero and footer included, is a healthy range.
+Cut sections that answer no visitor question. A section that answers one stays even without data: use slots or marked sample content (SKILL.md §8). Proof sections without real proof are replaced, not sampled. 5–9 sections, hero and footer included, is a healthy range.
 
 ## 2. Hero
 **Shapes** (choose by material):
@@ -99,7 +99,8 @@ Rules:
 - [ ] Swap test passes (headline + page wouldn't fit a competitor).
 - [ ] Hero: headline, one sentence, primary action visible at 1280×800; real visual.
 - [ ] Every claim, logo, quote, metric real and attributable.
-- [ ] Price/limits/terms visible (or honestly explained).
+- [ ] Price/limits/terms visible: real, a visible slot, marked sample, or honestly explained. Not silently dropped.
+- [ ] One memorable move taken from the product (`direction-and-modes.md` §2).
 - [ ] CTAs name outcomes; one primary per view.
 - [ ] 5–9 sections, each answering a visitor question; no template filler.
 - [ ] Legal basics present; metadata and OG image page-specific.

@@ -14,7 +14,7 @@ Answer from the code, content and brief first. Ask the user only when a missing 
 - What task does the user come here to complete? What must they understand first?
 - Who is the user, how often do they use it, for how long, on what device, in what setting?
 - What is the cost of a mistake here?
-- What real material exists: screenshots, data, photos, quotes, logos, numbers, docs? What is absent? (Absent stays absent, never invent it.)
+- What real material exists: screenshots, data, photos, quotes, logos, numbers, docs? What is absent? (Never present invented content as fact. Absent proof stays absent; other needed content becomes a slot or marked sample, SKILL.md §8.)
 - What is the one action this screen should lead to?
 - What does the product already say through its name, domain, data, brand, competitors' defaults (to avoid)?
 
@@ -27,6 +27,8 @@ Moments:   1–2 places where richer color/material/motion is allowed (e.g. the 
 Signature: one small, repeatable, product-specific detail (keycaps for shortcuts, a route line, a stamp, a ticket edge, a status vocabulary).
 ```
 Rules: chrome stays quiet; richness concentrates in the moments. The signature is small and consistent, not a second decoration layer. Do not replace removed decoration with new decoration (glass → grain → neon → bento is still decoration).
+
+**Memorable move** (Persuade and Experience): clean is the minimum, not the goal. Commit to one large, visible decision taken from the product itself: a composition built around its real object, an oversized type or color treatment from its world, or a working demo of what the visitor wants to do. A small detail such as one tag or badge is a signature, not this. It must help the visitor and survive on a phone. Operate surfaces don't need it, but should not fall back to unstyled gray tables either (§5).
 
 **Template test** at the end: swap the product name for a competitor's. If the screen still fits, push the direction harder (world, signature, copy).
 
@@ -64,7 +66,16 @@ Pick per surface, not per product. A docs index is *Read* even for a fashion bra
 Operate mode warning: "a gray screen with one accent" is not restraint by itself, it's the category default without the category's polish. Density, alignment, states, keyboard and data honesty are where an app earns quality.
 
 ## 6. Variety: avoid convergence
-Agents converge on the same page. Counter it deliberately:
+Agents converge on the same page: the same brief gets the same palette, hero and signature. Counter it deliberately.
+
+**Roll a seed** for a new site, product or visual direction: `node <skill-dir>/scripts/design-seed.mjs` (`--surface operate` for tools, `--brand #rrggbb` to keep a brand hue, `--count 3` for a concept round). It returns a random seed, a color harmony scheme with contrast-checked tokens, and picks for lead, layout, type, shape and detail.
+- Your first idea is the default this replaces. Build with the rolled picks; translate each into the product's world.
+- Change a pick only when it conflicts with the brand, the facts, the Floor or the reader's task; say which and why. Reroll at most twice, never until it looks like your first idea.
+- Rare experimental schemes are intended. Render them and judge; adjust lightness or chroma, keep contrast.
+- Report the seed, so the direction can be repeated.
+- Skip it when a design system or chosen direction exists (§7), or for a targeted change. If scripts can't run, pick a hue family and hero shape you would not have chosen first, and say so.
+
+Also:
 - Choose the hero shape from content: **product-first** (real UI dominant), **split** (text + visual ≥ half width), **statement** (type-led, short), **scene** (one full-bleed image with calm area for the headline), **editorial** (article-like), **proof-first** (a real result/number with source), **interactive** (a working mini demo).
 - Choose section forms from content: table, timeline, annotated screenshot, before/after, single big example, FAQ, quote with context, steps, comparison, map, changelog, not "3 cards" by default.
 - If you've built pages in this project before, don't repeat the last layout shape. If the user wants a consistent family, vary within the system instead.
