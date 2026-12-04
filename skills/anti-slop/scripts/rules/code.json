@@ -1,0 +1,520 @@
+{
+ "$comment": "Line and call patterns for scripts/code-scan.mjs. Each rule needs a bad and a clean case under evals/code/. 'when' limits a rule to the versions the nearest manifest declares; 'raw' matches comments too, 'strings' keeps string contents; 'call' inspects the arguments of a call. These are pattern checks, not a parser.",
+ "rules": [
+  {
+   "id": "JS-01",
+   "tier": "R",
+   "exts": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx"
+   ],
+   "title": "`var` declaration",
+   "evidence": "`var` keyword",
+   "fix": "Use `const`, or `let` when reassigned.",
+   "exceptions": "`declare global` blocks and .d.ts files; scripts that must run in engines without `let`.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "(?:^|[;{(])[ \\t]*(?:export[ \\t]+)?var[ \\t]+[A-Za-z_$\\{\\[]",
+   "flags": "m",
+   "unlessFile": "declare\\s+global",
+   "skipFile": "\\.d\\.[cm]?ts$"
+  },
+  {
+   "id": "JS-02",
+   "tier": "R",
+   "exts": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx"
+   ],
+   "title": "`eval` or `new Function`",
+   "evidence": "call that compiles a string",
+   "fix": "Parse data with `JSON.parse`; map names to functions instead of compiling code.",
+   "exceptions": "Build tools and sandboxes whose job is to evaluate code.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "(?<![.\\w$])eval\\s*\\(|\\bnew\\s+Function\\s*\\("
+  },
+  {
+   "id": "JS-03",
+   "tier": "R",
+   "exts": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx"
+   ],
+   "title": "`XMLHttpRequest`",
+   "evidence": "XMLHttpRequest constructed",
+   "fix": "Use `fetch` with `AbortController`.",
+   "exceptions": "Upload progress events, or a supported target without `fetch`.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bnew\\s+XMLHttpRequest\\s*\\("
+  },
+  {
+   "id": "JS-04",
+   "tier": "R",
+   "exts": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx"
+   ],
+   "title": "Deprecated `String.prototype.substr`",
+   "evidence": "`.substr(` call",
+   "fix": "Use `slice` or `substring`; check negative arguments.",
+   "exceptions": "A user-defined `substr` method on a non-string.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\.substr\\s*\\(",
+   "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/substr"
+  },
+  {
+   "id": "JS-05",
+   "tier": "T",
+   "exts": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx"
+   ],
+   "title": "Deep copy through JSON",
+   "evidence": "`JSON.parse(JSON.stringify(`",
+   "fix": "`structuredClone` where the runtime has it.",
+   "exceptions": "When dropping functions and `undefined` or calling `toJSON` is intended.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bJSON\\.parse\\s*\\(\\s*JSON\\.stringify\\s*\\("
+  },
+  {
+   "id": "JS-06",
+   "tier": "R",
+   "exts": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx"
+   ],
+   "title": "TLS certificate verification disabled",
+   "evidence": "`rejectUnauthorized: false`",
+   "fix": "Trust the right CA instead of disabling verification.",
+   "exceptions": "A local test against a throwaway certificate.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\brejectUnauthorized\\s*:\\s*false\\b"
+  },
+  {
+   "id": "JS-07",
+   "tier": "R",
+   "exts": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx"
+   ],
+   "title": "Empty `catch` block",
+   "evidence": "catch with no statements and no comment",
+   "fix": "Handle, log or rethrow; if ignoring is right, say why in a comment.",
+   "exceptions": "A commented, deliberate ignore (not reported).",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bcatch\\s*(?:\\([^)]*\\)\\s*)?\\{\\s*\\}",
+   "unlessRaw": "//|/\\*"
+  },
+  {
+   "id": "TS-01",
+   "tier": "R",
+   "exts": [
+    "ts",
+    "tsx"
+   ],
+   "title": "Explicit `any`",
+   "evidence": "`: any`, `as any` or `<any>`",
+   "fix": "Use `unknown` and narrow, a generic, or the real type.",
+   "exceptions": "Rest parameters in generic function constraints (not reported); typing gaps in third-party code, with a waiver.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": ":\\s*any(?![\\w$])|\\bas\\s+any(?![\\w$])|<any>",
+   "unlessLine": "\\.\\.\\.\\w+\\s*:\\s*any\\b"
+  },
+  {
+   "id": "TS-02",
+   "tier": "R",
+   "exts": [
+    "ts",
+    "tsx"
+   ],
+   "title": "Double type assertion",
+   "evidence": "`as unknown as`",
+   "fix": "Validate at the boundary or fix the source type.",
+   "exceptions": "Test doubles.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bas\\s+unknown\\s+as\\b"
+  },
+  {
+   "id": "TS-03",
+   "tier": "R",
+   "exts": [
+    "ts",
+    "tsx"
+   ],
+   "title": "`@ts-ignore`",
+   "evidence": "`@ts-ignore` comment",
+   "fix": "Fix the type, or use `@ts-expect-error` with a reason so it fails when no longer needed.",
+   "exceptions": "Errors that appear under only some of the supported compiler versions.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "@ts-ignore\\b",
+   "raw": true
+  },
+  {
+   "id": "PY-01",
+   "tier": "F",
+   "exts": [
+    "py"
+   ],
+   "title": "`yaml.load` without a Loader",
+   "evidence": "call with no Loader argument",
+   "fix": "Use `yaml.safe_load`, or pass an explicit `Loader`.",
+   "exceptions": "None: PyYAML 6 requires the argument, and earlier defaults could construct arbitrary objects.",
+   "autofix": false,
+   "checked": "2026-12",
+   "call": "\\byaml\\.load\\s*\\(",
+   "argsMustNot": "Loader",
+   "source": "https://github.com/yaml/pyyaml/blob/main/CHANGES"
+  },
+  {
+   "id": "PY-02",
+   "tier": "F",
+   "exts": [
+    "py"
+   ],
+   "title": "Shell command built from interpolated text",
+   "evidence": "`shell=True` or `os.system` with an f-string, `%`, `+` or `.format`",
+   "fix": "Pass an argument list without a shell; if a shell is required, quote every value with `shlex.quote`.",
+   "exceptions": "Every interpolated value already passes through `shlex.quote` (not reported). Otherwise none: Floor rules cannot be waived.",
+   "autofix": false,
+   "checked": "2026-12",
+   "call": "\\b(?:subprocess\\.(?:run|Popen|call|check_call|check_output)|os\\.system|os\\.popen)\\s*\\(",
+   "argsMust": [
+    "\\bf[\"']|[\"']\\s*%|[\"']\\s*\\+|\\+\\s*[\"']|\\.format\\(",
+    "shell\\s*=\\s*True"
+   ],
+   "unlessArgs": "shlex\\.(?:quote|join)"
+  },
+  {
+   "id": "PY-03",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "`shell=True`",
+   "evidence": "subprocess call with a shell",
+   "fix": "Pass an argument list and drop the shell.",
+   "exceptions": "Fixed pipelines that need shell syntax.",
+   "autofix": false,
+   "checked": "2026-12",
+   "call": "\\bsubprocess\\.(?:run|Popen|call|check_call|check_output)\\s*\\(",
+   "argsMust": [
+    "shell\\s*=\\s*True"
+   ],
+   "argsMustNot": "\\bf[\"']|[\"']\\s*%|[\"']\\s*\\+|\\+\\s*[\"']|\\.format\\("
+  },
+  {
+   "id": "PY-04",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "`pickle` load",
+   "evidence": "`pickle.load` or `pickle.loads`",
+   "fix": "Use JSON or another data-only format for input you did not write.",
+   "exceptions": "Data produced and read by the same trusted process.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bpickle\\.loads?\\s*\\("
+  },
+  {
+   "id": "PY-05",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "`eval` or `exec`",
+   "evidence": "call that compiles a string",
+   "fix": "`ast.literal_eval` for literals; a dispatch table for names.",
+   "exceptions": "REPLs, code generators and sandboxes.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "(?<![.\\w])(?:eval|exec)\\s*\\("
+  },
+  {
+   "id": "PY-06",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "Bare `except:`",
+   "evidence": "except clause with no exception type",
+   "fix": "Name the exceptions; `except Exception` at a top-level boundary.",
+   "exceptions": "A block that re-raises after cleanup.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "^[ \\t]*except[ \\t]*:",
+   "flags": "m"
+  },
+  {
+   "id": "PY-07",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "`typing` aliases for built-in generics",
+   "evidence": "`from typing import List/Dict/Set/Tuple`",
+   "fix": "Use `list[...]`, `dict[...]`, `set[...]`, `tuple[...]`.",
+   "exceptions": "Projects that support Python below 3.9 (not reported).",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "^[ \\t]*from[ \\t]+typing[ \\t]+import[ \\t]+(?:\\([^)]*?|[^\\n(]*?)\\b(?:List|Dict|Set|Tuple|FrozenSet)\\b",
+   "flags": "m",
+   "when": {
+    "python": "3.9"
+   },
+   "source": "https://peps.python.org/pep-0585/"
+  },
+  {
+   "id": "PY-08",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "`Optional` or `Union` from `typing`",
+   "evidence": "`from typing import Optional/Union`",
+   "fix": "Write `X | None` and `X | Y`.",
+   "exceptions": "Projects that support Python below 3.10 (not reported); code that inspects annotations with old tools.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "^[ \\t]*from[ \\t]+typing[ \\t]+import[ \\t]+(?:\\([^)]*?|[^\\n(]*?)\\b(?:Optional|Union)\\b",
+   "flags": "m",
+   "when": {
+    "python": "3.10"
+   },
+   "source": "https://peps.python.org/pep-0604/"
+  },
+  {
+   "id": "PY-09",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "Deprecated naive UTC constructors",
+   "evidence": "`utcnow()` or `utcfromtimestamp()`",
+   "fix": "`datetime.now(timezone.utc)` or `datetime.fromtimestamp(ts, timezone.utc)`; check code that compares with naive values.",
+   "exceptions": "None; deprecated since Python 3.12.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bdatetime\\.(?:datetime\\.)?(?:utcnow|utcfromtimestamp)\\s*\\(",
+   "source": "https://docs.python.org/3/library/datetime.html"
+  },
+  {
+   "id": "PY-10",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "Removed standard module",
+   "evidence": "import of `distutils` or `imp`",
+   "fix": "`importlib`, `shutil`, `sysconfig` or `packaging`, depending on use.",
+   "exceptions": "Projects pinned below Python 3.12 that guard the import.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "^[ \\t]*(?:import[ \\t]+(?:distutils|imp)\\b|from[ \\t]+(?:distutils|imp)\\b)",
+   "flags": "m",
+   "source": "https://docs.python.org/3/whatsnew/3.12.html"
+  },
+  {
+   "id": "PY-11",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "Verification switched off",
+   "evidence": "`verify=False`",
+   "fix": "Configure the correct CA bundle or keep verification on.",
+   "exceptions": "A function whose `verify` argument means something harmless.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bverify\\s*=\\s*False\\b"
+  },
+  {
+   "id": "PY-12",
+   "tier": "R",
+   "exts": [
+    "py"
+   ],
+   "title": "Mutable default argument",
+   "evidence": "list, dict or set as a parameter default",
+   "fix": "Default to `None` and create the value inside.",
+   "exceptions": "A deliberate cache shared between calls.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "\\bdef[ \\t]+\\w+[ \\t]*\\([^)]*?=[ \\t]*(?:\\[\\]|\\{\\}|list\\(\\)|dict\\(\\)|set\\(\\))"
+  },
+  {
+   "id": "TW-01",
+   "tier": "F",
+   "exts": [
+    "css",
+    "scss"
+   ],
+   "title": "Tailwind v3 directive in a v4 project",
+   "evidence": "`@tailwind base/components/utilities`",
+   "fix": "Replace the three directives with `@import \"tailwindcss\";` as part of a planned upgrade.",
+   "exceptions": "None: v4 removed the directives.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "@tailwind\\s+(?:base|components|utilities)\\b",
+   "when": {
+    "tailwind": 4
+   },
+   "source": "https://tailwindcss.com/docs/upgrade-guide"
+  },
+  {
+   "id": "TW-02",
+   "tier": "F",
+   "exts": [
+    "css",
+    "scss"
+   ],
+   "title": "Tailwind v4 syntax in a v3 project",
+   "evidence": "`@import \"tailwindcss\"` or `@theme`",
+   "fix": "Use the v3 directives and `tailwind.config`, or upgrade deliberately.",
+   "exceptions": "None: v3 does not read them.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "@import\\s+[\\\"']tailwindcss[\\\"']|@theme\\b",
+   "when": {
+    "tailwind": 3
+   },
+   "strings": true,
+   "source": "https://tailwindcss.com/docs/upgrade-guide"
+  },
+  {
+   "id": "TW-03",
+   "tier": "R",
+   "exts": [
+    "html",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "astro"
+   ],
+   "title": "Utility removed in Tailwind v4",
+   "evidence": "`bg-opacity-*`, `flex-shrink-*`, `flex-grow-*`, `overflow-ellipsis` and similar",
+   "fix": "Opacity modifiers (`bg-black/50`), `shrink-*`, `grow-*`, `text-ellipsis`.",
+   "exceptions": "A project class of the same name.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "(?<![\\w-])(?:(?:bg|text|border|divide|ring|placeholder)-opacity-\\d+|flex-(?:shrink|grow)(?:-\\d+)?(?![\\w:-])|overflow-ellipsis)",
+   "when": {
+    "tailwind": 4
+   },
+   "strings": true,
+   "classOnly": true,
+   "source": "https://tailwindcss.com/docs/upgrade-guide"
+  },
+  {
+   "id": "TW-04",
+   "tier": "R",
+   "exts": [
+    "html",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "astro"
+   ],
+   "title": "Tailwind v4 utility in a v3 project",
+   "evidence": "`bg-linear-to-*`",
+   "fix": "`bg-gradient-to-*` on v3.",
+   "exceptions": "A custom utility of that name.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "(?<![\\w-])bg-linear-to-[trbl]{1,2}\\b",
+   "when": {
+    "tailwind": 3
+   },
+   "strings": true,
+   "classOnly": true,
+   "source": "https://tailwindcss.com/docs/upgrade-guide"
+  },
+  {
+   "id": "HTM-01",
+   "tier": "R",
+   "exts": [
+    "html",
+    "vue",
+    "svelte",
+    "astro"
+   ],
+   "title": "Obsolete HTML element",
+   "evidence": "`<center>`, `<font>`, `<marquee>`, `<blink>` or `<big>`",
+   "fix": "Style with CSS; use semantic elements.",
+   "exceptions": "HTML written for email clients.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "<(?:center|font|marquee|blink|big)(?=[\\s/>])",
+   "flags": "i"
+  },
+  {
+   "id": "CSS-01",
+   "tier": "R",
+   "exts": [
+    "css",
+    "scss"
+   ],
+   "title": "Obsolete vendor prefix",
+   "evidence": "`-moz-border-radius`, `-webkit-box-shadow` and similar",
+   "fix": "Keep the unprefixed property; let the project's autoprefixer add what its targets need.",
+   "exceptions": "Targets that really include browsers from before 2013.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "(?<![\\w-])-(?:webkit|moz)-(?:border-radius|box-shadow|box-sizing)\\s*:|(?<![\\w-])-(?:ms|o)-(?:transform|transition)\\s*:"
+  },
+  {
+   "id": "CSS-02",
+   "tier": "T",
+   "exts": [
+    "css",
+    "scss"
+   ],
+   "title": "Float used for layout",
+   "evidence": "`float: left/right`",
+   "fix": "Flexbox or grid.",
+   "exceptions": "Text wrapping around an image or figure.",
+   "autofix": false,
+   "checked": "2026-12",
+   "pattern": "(?<![\\w-])float\\s*:\\s*(?:left|right)\\b"
+  }
+ ]
+}

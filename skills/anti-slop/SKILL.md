@@ -1,6 +1,6 @@
 ---
 name: anti-slop
-description: Use when building, reviewing, auditing, redesigning or polishing any user interface, or when writing, editing, proofreading or reviewing text in English or Russian, so it looks and reads as made for this product and reader instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, forms, mobile apps (iOS, Android, React Native, Flutter), components, typography, color, dark mode, layout, icons, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens), plus prose (articles, emails, docs, posts, product text) and de-slopping or humanizing writing. Also use when someone says a UI or text "looks like AI", "sounds like AI", "looks generic", "de-slop", or mentions purple gradients, three feature cards, hype copy, fake testimonials, "let's dive in" or "not just X, but Y". Has Lite, Standard and Deep modes.
+description: Use when building, reviewing, auditing, redesigning or polishing any user interface, when writing, editing, proofreading or reviewing text in English or Russian, or when reviewing and modernizing code and dependencies (Python, JS/TS, HTML, CSS, Tailwind), so it looks and reads as made for this product and reader instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, forms, mobile apps (iOS, Android, React Native, Flutter), components, typography, color, dark mode, layout, icons, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens), plus prose (articles, emails, docs, posts, product text) and de-slopping or humanizing writing. Also use when someone says a UI or text "looks like AI", "sounds like AI", "looks generic", "de-slop", or mentions purple gradients, three feature cards, hype copy, fake testimonials, "let's dive in" or "not just X, but Y". Has Lite, Standard and Deep modes.
 license: Source-available (ASSAL-1.0), complete terms in LICENSE
 metadata:
   version: "3.0.0"
@@ -61,6 +61,16 @@ Text is a first-class surface. Detect the language (English, Russian or mixed, p
 - **Interface plus its copy** (headings, buttons, errors, empty states, onboarding, tooltips, notifications): apply the visual workflow and `workflows/copy-review.md`, and the prose rules in `references/writing/`.
 - Writing rules in short: specific over generic, evidence over invented authority, context over a universal tone, keep the author's voice and facts. Never add deliberate typos, invented anecdotes or forced slang. Never promise to beat AI detectors, never claim style proves who wrote a text. Pattern catalog: `references/writing/ai-writing-patterns.md`. Scanner: `slop-scan.mjs --writing`; after editing a file, `--writing --compare <source> <edited>` (protected elements only, not meaning).
 - Lite for text: `writing-core.md` TL;DR, `writing-checklist.md` §1, light edit only.
+
+## 2b. Code tasks
+| Task | Workflow |
+|---|---|
+| Audit quality, find outdated code | `workflows/code/audit.md` |
+| Review a diff or function | `workflows/code/review.md` |
+| Update old constructs, migrate | `workflows/code/modernize.md` |
+| Versions, upgrades, choosing a library | `workflows/code/dependencies.md` |
+
+Detect the real stack first (`scripts/stack-scan.mjs`) and suggest nothing the project's versions cannot run. Name a version as current only after checking it in this task. Load the one language reference that applies; for code-only tasks load no design or writing references.
 
 ## 3. The Floor (never ship, never waivable)
 
@@ -208,5 +218,8 @@ You're about to: write a stat you weren't given · add a testimonial · put a pi
 | Tailwind, shadcn, MUI, Bootstrap, SwiftUI, Compose, Flutter, RN tells | `references/stack-specific-tells.md` |
 | Rubrics, personas, quick tests, verdicts | `references/critique-heuristics.md` |
 | DESIGN.md / PRODUCT.md format and upkeep | `references/design-md.md` |
+| Code quality, JS/TS, Python | `references/code/code-quality.md`, `references/code/javascript-typescript.md`, `references/code/python.md` |
+| HTML, CSS, Tailwind versions; dependency policy | `references/code/html-css-tailwind.md`, `references/code/dependency-policy.md` |
+| Stack detection, code patterns, version report | `scripts/stack-scan.mjs`, `scripts/code-scan.mjs`, `scripts/version-audit.mjs` |
 | Templates: DESIGN.md, PRODUCT.md, direction, audit report, waivers | `templates/` |
 | Scanner, source-versus-edit check, render check | `scripts/slop-scan.mjs`, `scripts/writing-compare.mjs`, `scripts/render-check.mjs` |

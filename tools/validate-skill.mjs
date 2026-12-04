@@ -86,7 +86,7 @@ for (const f of mdFiles) {
   for (const m of t.matchAll(/`([a-z0-9-]+\.md)`/g)) {
     const name = m[1];
     if (['DESIGN.md', 'PRODUCT.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md'].includes(name)) continue;
-    const exists = ['references', 'references/writing', 'workflows', 'workflows/writing', 'templates'].some((d) => fs.existsSync(path.join(SKILL, d, name)));
+    const exists = ['references', 'references/writing', 'references/code', 'workflows', 'workflows/writing', 'workflows/code', 'templates'].some((d) => fs.existsSync(path.join(SKILL, d, name)));
     if (!exists) err(`${path.relative(SKILL, f)}: unknown file ${name}`);
   }
 }

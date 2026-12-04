@@ -1,0 +1,12 @@
+{
+  "$comment": "Cases for scripts/code-scan.mjs. Listed files must produce exactly these rule IDs; every file under an ok/ folder must produce no unwaived finding.",
+  "bad/legacy.js": ["JS-01", "JS-02", "JS-03", "JS-04", "JS-05", "JS-06", "JS-07"],
+  "bad/unsafe.ts": ["TS-01", "TS-02", "TS-03"],
+  "bad/risky.py": ["PY-01", "PY-02", "PY-03", "PY-04", "PY-05", "PY-06", "PY-07", "PY-08", "PY-09", "PY-10", "PY-11", "PY-12"],
+  "bad/page.html": ["HTM-01"],
+  "bad/old.css": ["CSS-01", "CSS-02"],
+  "tailwind-v4/bad/app.css": ["TW-01"],
+  "tailwind-v4/bad/card.html": ["TW-03"],
+  "tailwind-v3/bad/app.css": ["TW-02"],
+  "tailwind-v3/bad/card.html": ["TW-04"]
+}

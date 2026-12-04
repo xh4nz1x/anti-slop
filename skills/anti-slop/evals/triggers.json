@@ -2,6 +2,14 @@
   "$comment": "Trigger evaluation set for the skill description. Run each query 3x with the skill installed alongside others; should_trigger=true queries must load anti-slop, false ones must not. Near-misses share keywords but need something else.",
   "queries": [
     {
+      "q": "modernize the old javascript in src/legacy, but we still have to support the node version in our engines field",
+      "should_trigger": true
+    },
+    {
+      "q": "which of our dependencies are outdated and which major upgrades should we put off?",
+      "should_trigger": true
+    },
+    {
       "q": "our landing page looks like every other AI startup site, purple gradient and three cards. can you redo the hero so it actually shows the product?",
       "should_trigger": true
     },

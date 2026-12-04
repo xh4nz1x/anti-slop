@@ -559,7 +559,7 @@ function main() {
     f.waived = w.reason;
     return true;
   });
-  for (const p of perFile) for (const w of p.waivers) if (!w.used && w.reason.length >= 24) waiverIssues.push({ id: 'WAIVER', tier: 'T', title: `Unused waiver for ${w.id}`, file: p.rel, line: w.line, snippet: p.lines[w.line - 1], fix: 'Remove stale waivers.' });
+  for (const p of perFile) for (const w of p.waivers) if (!w.used && w.reason.length >= 24 && !/^(JS|TS|PY|TW|HTM|CSS)-/.test(w.id)) waiverIssues.push({ id: 'WAIVER', tier: 'T', title: `Unused waiver for ${w.id}`, file: p.rel, line: w.line, snippet: p.lines[w.line - 1], fix: 'Remove stale waivers.' });
   findings.push(...waiverIssues);
 
   findings = findings.filter((f) => TIER_RANK[f.tier] <= TIER_RANK[opts.minTier]);

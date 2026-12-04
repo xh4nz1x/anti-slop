@@ -71,6 +71,20 @@ node ~/.claude/skills/anti-slop/scripts/slop-scan.mjs --writing --compare draft.
 
 For interface text, the visual workflows and `workflows/copy-review.md` apply together with the writing rules. For writing-only tasks the visual references are not loaded.
 
+## Code
+
+For code tasks the skill reads the project's real stack before suggesting anything, then routes to audit, review, modernize or dependencies. Covered first: Python, JavaScript, TypeScript, HTML, CSS and Tailwind.
+
+```bash
+S=~/.claude/skills/anti-slop/scripts
+node $S/stack-scan.mjs .                 # manifests, runtimes, tools, CI versions (offline)
+node $S/code-scan.mjs src                # a short list of outdated or unsafe patterns (offline)
+node $S/version-audit.mjs .              # local versions only
+node $S/version-audit.mjs . --online     # asks npm and PyPI about each dependency name
+```
+
+`code-scan.mjs` matches patterns; it is not a parser or a type checker, so keep running your linter, type checker and tests. Version-bound rules use the nearest manifest, and are reported as not checked when the version is unknown. `--online` is the only network access in these scripts; exclude private package names with `--exclude`.
+
 ## Install
 
 **Any agent, through the open skills CLI**
