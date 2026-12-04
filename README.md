@@ -4,7 +4,7 @@
 
 <sub>Version 3.0.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 24+, no dependencies · 25 agents · English and Russian</sub>
 
-anti-slop is a skill for coding agents. It covers building, auditing and redesigning interfaces, and writing and editing text. The agent gets a procedure, a catalog of about 230 interface patterns and 16 writing pattern families, a static scanner and a browser check. With them it finds the defaults that make work look generated and replaces them with decisions that fit the product. Inter, cards, gradients and dark themes are not banned: every rule names the case where it does not apply.
+anti-slop is a skill for coding agents. It covers building, auditing and redesigning interfaces, writing and editing text, and reviewing and modernizing code. A separate short rules file applies the same discipline to everyday replies. The agent gets a procedure, a catalog of about 230 interface patterns and 16 writing pattern families, a static scanner and a browser check. With them it finds the defaults that make work look generated and replaces them with decisions that fit the product. Inter, cards, gradients and dark themes are not banned: every rule names the case where it does not apply.
 
 It works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and 20 more agents that read `SKILL.md`.
 
@@ -84,6 +84,10 @@ node $S/version-audit.mjs . --online     # asks npm and PyPI about each dependen
 ```
 
 `code-scan.mjs` matches patterns; it is not a parser or a type checker, so keep running your linter, type checker and tests. Version-bound rules use the nearest manifest, and are reported as not checked when the version is unknown. `--online` is the only network access in these scripts; exclude private package names with `--exclude`.
+
+### Optional: current web platform guidance
+
+For web UI, CSS and client-side JavaScript the workflows can consult Modern Web Guidance, a separate Google Chrome tool run through `npx` (Node.js 22 or later, network on first use). It is not a dependency: without it the skill works from official documentation and says so, and no scanner calls it. The tool collects usage telemetry, including the search queries the agent writes; the commands in the skill set `DISABLE_TELEMETRY=1`. Its code is Apache-2.0 and its guides CC-BY 4.0; none of them are copied into this repository.
 
 ## Install
 
@@ -187,8 +191,9 @@ Floor rules can't be waived. Project config lives in `.anti-slop.json` (see `ski
 ## What's inside
 
 - `SKILL.md`: the entry point. It sets the operating mode, routes to a workflow, and defines the Floor (12 never-ship rules), the rule tiers, severity, the verification ladder and the output contracts.
-- 35 references, loaded on demand (26 for design, 9 for writing). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
-- 13 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review, plus four for writing (generate, audit, humanize, proofread).
+- 41 references, loaded on demand (26 for design, 9 for writing, 6 for code). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
+- 17 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review; four for writing (generate, audit, humanize, proofread); four for code (audit, review, modernize, dependencies).
+- `stack-scan.mjs`, `code-scan.mjs` and `version-audit.mjs`: stack detection, pattern checks for code and a dependency report. Offline unless `version-audit.mjs` gets `--online`.
 - Templates: DESIGN.md, PRODUCT.md, design direction, audit report and waivers.
 - `slop-scan.mjs`: a zero-dependency static scanner with about 50 rules. It reads CSS (including nesting and `@media`), Tailwind, JSX/TSX, HTML, Vue, Svelte, Astro, Markdown and i18n JSON, and lints copy in English and Russian. A project config can add its own spacing scale and allow-lists. `--writing` lints prose. It can output brief text, JSON, SARIF or a token inventory, and it supports inline waivers that must give a reason.
 - `render-check.mjs`: an optional browser check that uses Playwright or an installed Chrome. It covers horizontal overflow, tap targets, small text, computed contrast, focus visibility, reduced motion and console errors at 320–1920px in both themes, and saves screenshots. At the widest width it also approximates 200% zoom, applies WCAG 1.4.12 text spacing and emulates forced colors and `prefers-contrast: more`; a check the browser cannot run is reported as not checked (`--no-adapt` skips them). It also reports page-level integrity (heading outline, repeated section shapes, drift in sizes, colors and radii) and runs axe-core when the package is available. Focus visibility counts only a style that changes on focus, not a static shadow. Page limits are defaults you can override with `--integrity-limits`.
@@ -200,6 +205,12 @@ Floor rules can't be waived. Project config lives in `.anti-slop.json` (see `ski
 - Direction before pixels. Every product gets a five-line direction (product, character, world, moments, signature). The test at the end is whether a competitor's name would fit the page.
 - Honesty is part of the Floor. No invented metrics, testimonials or logos, and no claim of "verified" for anything the agent didn't render.
 - A pattern match is a reason to look closer. It is never proof that something was made by AI.
+
+## What needs the network or other tools
+
+| Works offline with Node 24 alone | Optional |
+|---|---|
+| `slop-scan.mjs` (UI, writing, `--compare`), `code-scan.mjs`, `stack-scan.mjs`, `version-audit.mjs` without `--online`, the installer (Bash) | `render-check.mjs` needs Playwright or Chrome, and axe-core for WCAG rules; `version-audit.mjs --online` needs npm and PyPI access; Modern Web Guidance needs `npx` and the network on first use |
 
 ## Develop
 

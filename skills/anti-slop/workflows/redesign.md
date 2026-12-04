@@ -28,6 +28,8 @@ Finish each pass across the whole scope before the next (or apply all passes in 
 8. **Visuals**: remove blobs/orbs/fake mockups; real screenshots/photos; one picture style.
 9. **Motion**: remove loops and reflex reveals; tokens; reduced motion.
 
+Before rewriting layout, animation or client-side behaviour, consult current platform guidance for the features involved (optional, needs network: `references/code/modern-web-guidance.md`).
+
 ## 4. Dials (named adjustments users can request)
 - **Quieter**: saturation to ~70–85%, weights down a step (900→600, 700→500), accent ≤ 5%, motion distances 4–12px, remove one decoration layer.
 - **Bolder**: larger scale contrast (ratio up a step), stronger type voice, one confident color moment, bigger real imagery; still no glows/gradients by reflex.

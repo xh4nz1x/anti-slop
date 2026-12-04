@@ -22,5 +22,7 @@ Use before shipping, after a build or redesign, or when asked to "polish" or "fi
 - [ ] Browser surfaces themed (selection, scrollbars, accent-color) where relevant.
 - [ ] Pre-ship score recorded (Standard/Deep): e.g. `P4 H4 E4 S4 R5 V3`; any axis < 3 → fix first.
 
+For a web feature you are unsure about, check current platform guidance and its fallback (optional, needs network: `references/code/modern-web-guidance.md`).
+
 ## Verdict
 **Approve** or **Block** (with the blocking items). Never claim "slop-free" or "perfect"; state what was not verified.

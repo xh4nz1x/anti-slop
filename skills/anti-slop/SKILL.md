@@ -220,6 +220,7 @@ You're about to: write a stat you weren't given · add a testimonial · put a pi
 | DESIGN.md / PRODUCT.md format and upkeep | `references/design-md.md` |
 | Code quality, JS/TS, Python | `references/code/code-quality.md`, `references/code/javascript-typescript.md`, `references/code/python.md` |
 | HTML, CSS, Tailwind versions; dependency policy | `references/code/html-css-tailwind.md`, `references/code/dependency-policy.md` |
+| Current web platform guidance (optional external tool) | `references/code/modern-web-guidance.md` |
 | Stack detection, code patterns, version report | `scripts/stack-scan.mjs`, `scripts/code-scan.mjs`, `scripts/version-audit.mjs` |
 | Templates: DESIGN.md, PRODUCT.md, direction, audit report, waivers | `templates/` |
 | Scanner, source-versus-edit check, render check | `scripts/slop-scan.mjs`, `scripts/writing-compare.mjs`, `scripts/render-check.mjs` |
