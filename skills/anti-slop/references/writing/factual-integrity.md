@@ -50,6 +50,26 @@ Before returning an edit, compare it to the source:
 - No example, comparison or "for instance" was added that the author did not give.
 - Terms and product names are unchanged.
 
+Matching names and figures is not enough. For each claim that matters, check:
+
+| Check | Question |
+|---|---|
+| Actor | Who does it? Did a passive rewrite drop or invent the actor? |
+| Action | What happens? |
+| Object | To what? |
+| Quantity | Same value and unit? |
+| Scope | Same period, sample and denominator? |
+| Cause | Is cause still cause, and correlation still correlation? |
+| Negation | Is every "not" still there, attached to the same thing? |
+| Conditions | Are the "if", "only" and "except" intact? |
+| Certainty | Same hedges and caveats? |
+| Attribution | Does each quote or opinion belong to the same speaker? |
+| Literals | Links, quotes, commands, paths, code and formatting unchanged? |
+
+"Errors fell by 12%" cannot become "performance improved by 12%". The figure matches and the claim is different.
+
+`slop-scan.mjs --writing --compare <source> <edited>` reports differences in numbers, links, code, paths, quotations, names and in the count of negation, condition and hedge words. It cannot prove that a paraphrase means the same thing; the example above passes it. Say so in the report.
+
 If a sentence is empty and the fact behind it is not in the source, delete the sentence and tell the author what is missing.
 
 ## 6. First-person content

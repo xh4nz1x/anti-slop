@@ -19,6 +19,7 @@ OK when: a teaching voice that really walks the reader through steps ("Let's set
 Detect: closers that add nothing. EN: "In conclusion…", "I hope this helps!", "Feel free to ask…", "If you want, I can also…". RU: «Подводя итог…», «Надеюсь, это поможет!», «Если хочешь, могу ещё…».
 Fix: end on the last useful sentence. Offer a next step only when it is specific ("I can port this to Postgres") and relevant.
 OK when: a formal report or academic paper with a conclusions section that adds a judgment; a support reply where a clear next step is the point.
+Also watch for a final paragraph that announces a recap and repeats the body; the scanner marks it as Taste.
 
 **WRT-03 · R · Contrast and "more than just" formulas**
 Detect: repeated "not X, but Y", "more than just…", "it isn't merely…", "whether you are X or Y"; RU «Это не просто X, это Y», «Дело не в X, а в Y», «Не только X, но и Y», repeated contrast headlines.

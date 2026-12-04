@@ -36,7 +36,7 @@ function loadRules() {
   return RULES;
 }
 
-function langOf(text) {
+export function langOf(text) {
   const letters = text.match(/\p{L}/gu) || [];
   if (!letters.length) return 'en';
   const cyr = letters.filter((c) => /\p{Script=Cyrillic}/u.test(c)).length;
@@ -73,7 +73,7 @@ function blocks(text) {
 const ABBR = /(?<!\p{L})(?:т\.\s?е|т\.\s?д|т\.\s?п|т\.\s?к|т\.\s?н|и\s?др|и\s?пр|см|стр|рис|табл|им|ул|д|кв|г|гг|в|вв|руб|тыс|млн|млрд|e\.g|i\.e|etc|vs|mr|mrs|ms|dr|prof|fig|no|approx|cf|inc|ltd)\.$/iu;
 const INITIAL = /(?<!\p{L})\p{Lu}\.$/u;
 // Returns [{ text, offset }]: offset is the index in `par` where the sentence starts (used for real line numbers).
-function sentencesOf(par) {
+export function sentencesOf(par) {
   const out = [];
   const push = (from, to) => {
     const raw = par.slice(from, to);
@@ -194,6 +194,12 @@ export function analyzeText(text, { file = '(text)', genre = null } = {}) {
     if (a.size < 5 || b.size < 5) continue;
     const inter = [...a].filter((x) => b.has(x)).length;
     if (inter / (a.size + b.size - inter) >= 0.6) add('WRT-14', 'R', 'Adjacent sentences repeat the same idea', sents[i].line, sents[i].s, 'Keep the stronger sentence; delete the other.');
+  }
+
+  // A closing paragraph announced as a recap. Taste only: long reports may need a summary.
+  if (prose.length >= 4) {
+    const last = prose[prose.length - 1];
+    if (/^\s*(?:overall|in short|in summary|to recap|all in all|итак|таким образом|в итоге|короче говоря|резюмируя)[,:\s]/iu.test(last.text)) add('WRT-02', 'T', 'Closing paragraph restates the text', last.start, last.text, 'Keep it only if it adds a decision or next step; otherwise end earlier.');
   }
 
   // ---- punctuation (per language; Russian dash is grammatical, so it is not counted)

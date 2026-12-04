@@ -59,7 +59,7 @@ Text is a first-class surface. Detect the language (English, Russian or mixed, p
 
 - **Writing only**: go straight to the writing workflow and `references/writing/writing-core.md`. Do not load visual-design references.
 - **Interface plus its copy** (headings, buttons, errors, empty states, onboarding, tooltips, notifications): apply the visual workflow and `workflows/copy-review.md`, and the prose rules in `references/writing/`.
-- Writing rules in short: specific over generic, evidence over invented authority, context over a universal tone, keep the author's voice and facts. Never add deliberate typos, invented anecdotes or forced slang. Never promise to beat AI detectors, never claim style proves who wrote a text. Pattern catalog: `references/writing/ai-writing-patterns.md`. Scanner: `slop-scan.mjs --writing`.
+- Writing rules in short: specific over generic, evidence over invented authority, context over a universal tone, keep the author's voice and facts. Never add deliberate typos, invented anecdotes or forced slang. Never promise to beat AI detectors, never claim style proves who wrote a text. Pattern catalog: `references/writing/ai-writing-patterns.md`. Scanner: `slop-scan.mjs --writing`; after editing a file, `--writing --compare <source> <edited>` (protected elements only, not meaning).
 - Lite for text: `writing-core.md` TL;DR, `writing-checklist.md` §1, light edit only.
 
 ## 3. The Floor (never ship, never waivable)
@@ -209,4 +209,4 @@ You're about to: write a stat you weren't given · add a testimonial · put a pi
 | Rubrics, personas, quick tests, verdicts | `references/critique-heuristics.md` |
 | DESIGN.md / PRODUCT.md format and upkeep | `references/design-md.md` |
 | Templates: DESIGN.md, PRODUCT.md, direction, audit report, waivers | `templates/` |
-| Scanner and render check | `scripts/slop-scan.mjs`, `scripts/render-check.mjs` |
+| Scanner, source-versus-edit check, render check | `scripts/slop-scan.mjs`, `scripts/writing-compare.mjs`, `scripts/render-check.mjs` |

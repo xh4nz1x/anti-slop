@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeText, stem } from '../skills/anti-slop/scripts/writing-scan.mjs';
+import { compareTexts } from '../skills/anti-slop/scripts/writing-compare.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL = path.join(ROOT, 'skills', 'anti-slop');
@@ -135,4 +136,51 @@ test('tables: hype inside a cell is reported on the right line, separator rows a
   const hit = data.findings.find((f) => f.id === 'WRT-06');
   assert.ok(hit, 'WRT-06 expected in the table cell');
   assert.equal(hit.line, 5);
+});
+
+const pair = (name, kind) => compareTexts(
+  fs.readFileSync(path.join(CORPUS, 'compare', `${name}.src.md`), 'utf8'),
+  fs.readFileSync(path.join(CORPUS, 'compare', `${name}.${kind}.md`), 'utf8'));
+const has = (r, change, kind, value) => [...r.hard, ...r.soft].some((f) => f.change === change && f.kind === kind && (!value || f.value === value));
+
+test('compare: faithful edits change no protected element', () => {
+  for (const name of ['en-docs', 'ru-report']) assert.deepEqual(pair(name, 'good').hard, [], name);
+});
+
+test('compare: a careless English edit loses code, link, path, quote, number and a negation', () => {
+  const r = pair('en-docs', 'bad');
+  assert.ok(has(r, 'missing', 'code', 'make deploy') && has(r, 'added', 'code', 'make release'));
+  assert.ok(has(r, 'missing', 'link', 'https://example.org/releases'));
+  assert.ok(has(r, 'missing', 'path', 'config/prod.yml'));
+  assert.ok(has(r, 'missing', 'quote', 'release already exists'));
+  assert.ok(has(r, 'missing', 'number', '40MB') && has(r, 'added', 'number', '45MB'));
+  assert.ok(has(r, 'count', 'negation words'));
+  assert.ok(has(r, 'missing', 'name', 'Dana'));
+});
+
+test('compare: Russian numbers, negation, hedge and name', () => {
+  const r = pair('ru-report', 'bad');
+  assert.ok(has(r, 'missing', 'number', '1200') && has(r, 'added', 'number', '1300'));
+  assert.ok(has(r, 'count', 'negation words') && has(r, 'count', 'hedge words'));
+  assert.ok(has(r, 'missing', 'name', 'Волковой'));
+});
+
+test('compare: a changed claim with the same figure is not caught, and the report says meaning is unchecked', () => {
+  const r = pair('ru-meaning', 'bad');
+  assert.deepEqual(r.hard, []);
+  assert.ok(r.notChecked.some((n) => n.startsWith('meaning')));
+  assert.match(r.note, /does not show that the meaning is unchanged/);
+});
+
+test('compare CLI: --strict exits 2 on a protected change, bad arguments exit 1', () => {
+  const f = (n) => path.join(CORPUS, 'compare', n);
+  assert.equal(run(['--compare', '--strict', f('en-docs.src.md'), f('en-docs.bad.md')]).code, 2);
+  assert.equal(run(['--compare', '--strict', f('en-docs.src.md'), f('en-docs.src.md')]).code, 0);
+  assert.equal(spawnSync(process.execPath, [SCAN, '--writing', '--compare', f('en-docs.src.md')]).status, 1);
+});
+
+test('a closing recap paragraph is Taste only', () => {
+  const text = 'The cache lives in memory.\n\nIt expires after an hour.\n\nRestarting clears it.\n\nIn short, the cache is temporary.';
+  const hit = analyzeText(text).findings.find((x) => x.title === 'Closing paragraph restates the text');
+  assert.equal(hit?.tier, 'T');
 });

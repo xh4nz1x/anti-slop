@@ -58,7 +58,10 @@ Text is a first-class surface. The agent detects the language (English, Russian 
 anti-slop: проверь этот текст на штампы и канцелярит, ничего не переписывай
 anti-slop: rewrite this README intro so it says what the tool does; keep my terms
 node ~/.claude/skills/anti-slop/scripts/slop-scan.mjs --writing docs/ --genre technical
+node ~/.claude/skills/anti-slop/scripts/slop-scan.mjs --writing --compare draft.md edited.md
 ```
+
+`--compare` lists the numbers, links, code, paths, quotations and names that differ between a source and its edit, and changes in the count of negation, condition and hedge words. It cannot tell whether a paraphrase still means the same: "12% fewer errors" rewritten as "12% faster" passes it.
 
 - Patterns: 16 families (`WRT-01` to `WRT-16`) in `references/writing/ai-writing-patterns.md`: formulaic openings and closings, contrast formulas, triads, empty statements, promotional language, filler politeness, hedging, mechanical rhythm, excess formatting, repeated transitions, fake humanization, unsupported authority, repetition, punctuation habits and unnatural register. Each has Detect, Fix and OK-when.
 - Two languages, two guides: English and Russian have separate guides. Russian is judged by Russian norms (the grammatical dash, «ёлочки», participles, канцелярит, calques), not by English rules.

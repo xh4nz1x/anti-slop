@@ -295,5 +295,11 @@
   "ru/natural/21-data.md": {
     "genre": "technical",
     "maxReflex": 0
+  },
+  "en/natural/21-terms.md": {
+    "genre": "technical"
+  },
+  "ru/natural/22-terms.md": {
+    "genre": "technical"
   }
 }

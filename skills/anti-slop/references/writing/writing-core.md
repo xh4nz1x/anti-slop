@@ -35,6 +35,13 @@
 | Make this sound natural, rewrite, de-slop | Humanize / rewrite | `workflows/writing/humanize.md` |
 | Fix mistakes only | Proofread | `workflows/writing/proofread.md` |
 
+Not every request is an edit. Tell these apart before acting:
+- **Reply**: an ordinary answer in conversation. Answer first, match the length and the person's register, keep the terms they use. No restating the question, automatic praise, lecture where two sentences do, or closing offer. No staged humanness.
+- **Draft**: new text for someone to send or publish (generate).
+- **Edit**: change their text within the agreed depth (humanize, proofread).
+- **Audit**: report on their text, change nothing.
+- **Spot fix**: change the one sentence or point asked about and leave the rest as it is.
+
 UI copy (buttons, errors, empty states, onboarding) uses `workflows/copy-review.md` and `copy-and-microcopy.md` for the interface rules, plus this module for the prose rules.
 
 ## 4. What counts as a finding

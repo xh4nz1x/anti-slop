@@ -10,6 +10,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { writingMain } from './writing-scan.mjs';
+import { compareMain } from './writing-compare.mjs';
 
 const VERSION = '3.0.0';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,7 @@ const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u;
 
 // ---------- args ----------
 function parseArgs(argv) {
-  const o = { paths: [], format: 'text', minTier: 'T', strict: false, max: Infinity, changed: false, config: null, writing: false, genre: null };
+  const o = { paths: [], format: 'text', minTier: 'T', strict: false, max: Infinity, changed: false, config: null, writing: false, genre: null, compare: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--brief') o.format = 'brief';
@@ -44,6 +45,7 @@ function parseArgs(argv) {
     else if (a === '--inventory') o.format = 'inventory';
     else if (a === '--rules') o.format = 'rules';
     else if (a === '--writing') o.writing = true;
+    else if (a === '--compare') o.compare = true;
     else if (a === '--genre') o.genre = (argv[++i] || '').toLowerCase();
     else if (a === '--changed') o.changed = true;
     else if (a === '--strict') o.strict = true;
@@ -70,6 +72,9 @@ Scan UI source for generic/template patterns, accessibility floor issues and slo
   --writing                            lint prose (.md/.txt, or - for stdin) for generic AI-style writing, EN/RU;
                                        an editorial indicator, not an AI detector
   --genre academic|technical|business|marketing|creative|casual   (with --writing) relax patterns normal in the genre
+  --compare <source> <edited>          (with --writing) report numbers, links, code, paths, quotes, names and
+                                       negation/condition/hedge counts that differ; does not judge meaning.
+                                       --strict exits 2 when a protected element is missing or new
   --changed                            only files changed vs git HEAD (+ untracked); ignorePaths apply
   --min-tier F|R|T                     hide lower tiers (default T = show all)
   --strict                             exit 2 on Reflex findings too
@@ -465,6 +470,7 @@ function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { console.log(HELP); return 0; }
   if (opts.version) { console.log(VERSION); return 0; }
+  if (opts.compare) return compareMain(opts, VERSION);
   if (opts.writing) return writingMain(opts, VERSION);
   const rules = loadRules();
 
