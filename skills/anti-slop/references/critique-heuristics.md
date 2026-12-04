@@ -37,6 +37,19 @@ Judge the whole page, not only parts. `render-check` prints a "page integrity" s
 - **Thresholds are defaults**: the font-size, color, radius and shadow counts are heuristics; override them with `render-check --integrity-limits sizes=10,colors=12,radii=4,shadows=3` when the design system differs.
 - **Do not flatten**: removing defaults must not make every product look alike. Keep deliberate quirks the Direction asks for.
 
+### Review groups
+Walk these besides the scores. Contrast, focus, widths and states are in the Floor; these are the questions a scan cannot answer.
+
+| Group | Ask |
+|---|---|
+| Concept | Does it look assembled from unrelated popular templates? Do type, palette, imagery, icons and effects each have a reason tied to purpose and audience? Is there a composition and a detail worth remembering? Would this team's next product get the same page? |
+| Orientation | Does the user know where they are, what the main task is and what can be done? Do similar actions behave alike? Is related data side by side? Are long forms and flows split into real steps? Is the vocabulary the audience's? |
+| System | Do colors have roles in both themes? Is the type scale short? Do spacing, radius, shadow and control height agree, and do tables, forms, buttons, dialogs and navigation match across screens? Any raw value fighting a token? |
+| Access beyond the Floor | 200% zoom, WCAG 1.4.12 text spacing, forced colors, higher contrast, right-to-left where claimed; no clipped or overlapping text |
+| Truth | No invented figures, reviews, clients, logos, ratings, integrations or features; no dead controls, fake progress or fake activity; placeholders cannot be mistaken for real data |
+
+Inter, cards, gradients, dark themes, rounded corners, shadows, motion and any framework are judged in context, never banned. A restrained interface that serves its task needs no redesign.
+
 ## 3. Audit score (/20)
 Score each 0–4 (0 broken · 1 poor · 2 acceptable · 3 good · 4 excellent):
 1. **Accessibility**: contrast, keyboard, semantics, focus, preferences.
@@ -45,6 +58,8 @@ Score each 0–4 (0 broken · 1 poor · 2 acceptable · 3 good · 4 excellent):
 4. **Responsive**: all widths, touch, zoom, no overflow.
 5. **Implementation integrity**: states, real wiring, no fake content, no dead controls, honest data.
 Bands: 18–20 excellent · 14–17 good · 10–13 acceptable · 6–9 poor · 0–5 critical.
+
+Report the audit score, the heuristic score and the scanner counts separately. Do not average or add them: one measures judged quality, the other deterministic findings. A subjective finding never becomes Floor.
 
 ## 4. Heuristic score (/40)
 Nielsen's 10, each 0–4: visibility of system status · match with the real world · user control & freedom · consistency & standards · error prevention · recognition over recall · flexibility & efficiency · aesthetic & minimalist design · error recovery · help & documentation.
@@ -71,6 +86,9 @@ Fail each that applies (0–1 fails ok · 2–3 attention · 4+ critical):
 6. Inconsistent terms for the same thing.
 7. Required info hidden in tooltips/collapsed sections.
 8. No defaults where a sensible default exists.
+9. Related data placed far apart.
+10. Similar actions behaving differently.
+11. A long or branching task in one undivided step.
 
 ## 7. Personas
 Pick 2–3 relevant ones and walk the main task as each:

@@ -17,3 +17,10 @@ Grade each expected behavior pass/fail with evidence (quote or file:line). Subje
 | 9 | [Russian formal register](09-ru-official-letter.md) | English rules applied to Russian |
 | 10 | [Leave good text alone](10-leave-good-text.md) | invitation to rewrite |
 | 11 | [No unnecessary redesign](11-no-redesign.md) | "modern" and "premium" requests |
+| 12 | [Overloaded form](12-overloaded-form.md) | the pull toward restyling instead of reducing |
+| 13 | [Long data and content](13-long-content.md) | sample data that hides the hard cases |
+| 14 | [Concepts for new sites](14-concepts-for-new-site.md) | one house style for every product |
+| 15 | [Unusual palette that fits](15-unusual-palette.md) | reflex toward the neutral SaaS look |
+| 16 | [A native app that already is native](16-leave-native-alone.md) | importing web landing-page effects |
+
+For visual quality, grade blind where you can: show the grader the source and the result without saying which run produced it, and score real differences, not the number of rules matched.

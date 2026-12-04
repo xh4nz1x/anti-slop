@@ -1,0 +1,4 @@
+.ticket { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); }
+/* anti-slop-ignore TYP-07: the stamp copies the heavy lettering of the printed depot tickets */
+.ticket-stamp { font-weight: 900; }
+.ticket a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

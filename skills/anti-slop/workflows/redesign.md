@@ -12,6 +12,10 @@ Run `workflows/audit.md` (lightweight in Lite). Show the findings and the propos
 | Light | coherent brand with local slop | **polish mode**: fix only findings; keep brand |
 | None | already considered | 2–3 refinements max, only if the user agrees |
 
+**Full change of visual direction**: before building, show 2–3 concepts that differ in composition, character and presentation of content (`workflows/build-new.md` step 4), unless the user already approved one. After the choice, build it and update DESIGN.md to match the code.
+
+**Targeted improvement**: no concept round. Keep the visual system, content, behaviour and everything outside the task.
+
 ## 3. Ordered passes
 Finish each pass across the whole scope before the next (or apply all passes in one rewrite, but apply every one):
 1. **Spacing**: snap to the scale; inside < between; remove arbitrary values.

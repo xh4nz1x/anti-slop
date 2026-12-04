@@ -9,18 +9,19 @@ Brief, existing code/design system, real content and material (screenshots, data
 1. **Read context**: DESIGN.md, PRODUCT.md, tokens/theme, component library, routes, conventions, nearby screens. Note what must be reused.
 2. **Inventory material**: list what's real (content, data, proof, images) and what's absent. Absent stays absent or becomes an honest slot.
 3. **Mode + Direction**: pick the surface mode per screen; write the 5-line Direction (Lite: one line). Persuade/Deep: also pick the hero shape and section forms from content (`direction-and-modes.md` §6).
-4. **Ask once if needed**: only questions whose answers change the result (audience, the one action, available material, tone), batched. Otherwise state assumptions and proceed.
-5. **Plan states**: list the states the UI needs (`states-and-feedback.md` §1).
-6. **Tokens first**: reuse or define tokens (color roles, type scale, spacing, radius, elevation, motion) before components.
-7. **Build the lead first**: the hero / main view / primary component. Render it and review against the Floor and the Direction before building the rest.
-8. **Build the rest**: content-driven sections/components; reuse components; one primary action per view.
-9. **States and edge cases**: implement loading/empty/error/success/disabled; feed worst-case data.
-10. **Motion last**: only what passes the frequency/purpose gate; reduced-motion path.
-11. **Verify**: run the verification ladder for the active mode (SKILL.md). Fix every Floor finding. Re-render.
-12. **Report**: build output contract (SKILL.md).
+4. **Concepts** (a new product or site, a major page, a new visual direction): after the Direction questions, sketch 2–3 concepts that differ in composition, character and way of presenting the content, not three variants of one card grid. For each: a short description or rough frame, why it fits this product and how it helps the user. Let the user choose before building, unless the request already fixes the direction. Skip for a component, a screen inside an established system or a targeted change.
+5. **Ask once if needed**: only questions whose answers change the result (audience, the one action, available material, tone), batched. Otherwise state assumptions and proceed.
+6. **Plan states**: list the states the UI needs (`states-and-feedback.md` §1).
+7. **Tokens first**: reuse or define tokens (color roles, type scale, spacing, radius, elevation, motion) before components.
+8. **Build the lead first**: the hero / main view / primary component. Render it and review against the Floor and the Direction before building the rest.
+9. **Build the rest**: content-driven sections/components; reuse components; one primary action per view.
+10. **States and edge cases**: implement loading/empty/error/success/disabled; feed worst-case data.
+11. **Motion last**: only what passes the frequency/purpose gate; reduced-motion path.
+12. **Verify**: run the verification ladder for the active mode (SKILL.md). Fix every Floor finding. Re-render.
+13. **Report**: build output contract (SKILL.md).
 
 ## Exit criteria
 - Floor: zero findings (scanner + manual).
-- Direction visible in the result (swap test passes).
+- Direction visible in the result (swap test passes). DESIGN.md, where the project keeps one, matches the code of the chosen concept.
 - States implemented for what was built.
 - Verified at the widths the mode requires, or limitations stated.

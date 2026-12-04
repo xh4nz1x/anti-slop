@@ -2,7 +2,7 @@
 // anti-slop render check: verifies the *rendered* UI at several widths.
 // Optional dependency: playwright or playwright-core (+ a Chromium/Chrome). Nothing else.
 // Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920]
-//        [--out dir] [--theme light|dark|both] [--json] [--brief] [--no-focus] [--no-axe] [--no-integrity] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]
+//        [--out dir] [--theme light|dark|both] [--json] [--brief] [--no-focus] [--no-axe] [--no-integrity] [--no-adapt] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]
 // Exit: 0 = no Floor findings, 2 = Floor findings, 3 = Playwright/browser unavailable, 1 = error.
 
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const DEFAULT_WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const HEIGHT_FOR = (w) => (w <= 430 ? 844 : w <= 1024 ? 1024 : w <= 1440 ? 900 : 1080);
 
 function parseArgs(argv) {
-  const o = { target: null, widths: DEFAULT_WIDTHS, out: null, theme: 'light', format: 'text', focus: true, axe: true, integrity: true, limits: { sizes: 10, colors: 12, radii: 4, shadows: 3 } };
+  const o = { target: null, widths: DEFAULT_WIDTHS, out: null, theme: 'light', format: 'text', focus: true, axe: true, integrity: true, adapt: true, limits: { sizes: 10, colors: 12, radii: 4, shadows: 3 } };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--widths') o.widths = argv[++i].split(',').map(Number).filter(Boolean);
@@ -26,6 +26,7 @@ function parseArgs(argv) {
     else if (a === '--no-focus') o.focus = false;
     else if (a === '--no-axe') o.axe = false;
     else if (a === '--no-integrity') o.integrity = false;
+    else if (a === '--no-adapt') o.adapt = false;
     else if (a === '--integrity-limits') for (const kv of (argv[++i] || '').split(',')) { const [k, v] = kv.split('='); if (k in o.limits && Number(v) > 0) o.limits[k] = Number(v); }
     else if (a === '-h' || a === '--help') o.help = true;
     else o.target = a;
@@ -213,10 +214,79 @@ async function focusAudit(page, limit = 25) {
   return [...new Set(missing)];
 }
 
+// Runs inside the page: elements that hide part of their own text.
+function clippedText() {
+  const out = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const s = getComputedStyle(el);
+    if (s.visibility === 'hidden' || s.display === 'none' || el.clientWidth < 2 || el.clientHeight < 2) continue;
+    const cut = (/hidden|clip/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) || (/hidden|clip/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1);
+    if (cut) out.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' "' + el.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) + '"');
+  }
+  return out;
+}
+const overflows = () => { const se = document.scrollingElement || document.documentElement; return se.scrollWidth > se.clientWidth + 1; };
+const TEXT_SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+
+// Zoom, text spacing and user preferences at one wide viewport. Each check reports "checked" or why it was not.
+async function adaptAudit(browser, url, o, theme, width, add, status) {
+  const open = async (viewport, scale = 1) => {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: theme });
+    const page = await context.newPage();
+    await page.goto(url, { waitUntil: 'load', timeout: 45000 });
+    await page.waitForTimeout(400);
+    return { context, page };
+  };
+  const shot = async (page, name) => { if (o.out) await page.screenshot({ path: path.join(o.out, `${name}_${width}_${theme}.png`), fullPage: true }); };
+  const step = async (name, viewport, scale, run) => {
+    let s;
+    try { s = await open(viewport, scale); await run(s.page); status[`${name} ${theme}`] = 'checked'; }
+    catch (e) { status[`${name} ${theme}`] = `not checked: ${String(e.message).split('\n')[0].slice(0, 120)}`; }
+    finally { await s?.context.close(); }
+  };
+  // Half of a viewport narrower than 640px would be under the 320px reflow width and report false overflow.
+  if (width < 640) { status[`adaptations ${theme}`] = 'not checked: needs a width of at least 640px in --widths'; return; }
+  const full = { width, height: HEIGHT_FOR(width) };
+  // 200% zoom is approximated by half the CSS viewport at twice the pixel density.
+  await step('zoom200', { width: Math.round(width / 2), height: Math.round(full.height / 2) }, 2, async (page) => {
+    const where = `200% zoom of ${width}px ${theme}`;
+    if (await page.evaluate(overflows)) add('F', 'LAY-12', 'Horizontal page overflow at 200% zoom', where, '');
+    const cut = await page.evaluate(clippedText);
+    if (cut.length) add('T', 'A11Y-ZOOM', `Clipped text (${cut.length}); confirm it is intended`, where, cut.slice(0, 5).join('; '));
+    await shot(page, 'zoom200');
+  });
+  await step('text-spacing', full, 1, async (page) => {
+    const where = `text spacing (WCAG 1.4.12) ${width}px ${theme}`;
+    const before = new Set(await page.evaluate(clippedText)), wide = await page.evaluate(overflows);
+    await page.addStyleTag({ content: TEXT_SPACING });
+    await page.waitForTimeout(150);
+    const lost = (await page.evaluate(clippedText)).filter((x) => !before.has(x));
+    if (lost.length) add('R', 'A11Y-SPACING', `Text becomes clipped (${lost.length})`, where, lost.slice(0, 5).join('; '));
+    if (!wide && await page.evaluate(overflows)) add('R', 'A11Y-SPACING', 'Page starts to overflow horizontally', where, '');
+    await shot(page, 'text-spacing');
+  });
+  await step('forced-colors', full, 1, async (page) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    if (o.focus) {
+      const missing = await focusAudit(page);
+      if (missing.length) add('R', 'A11Y-FORCED', `No visible focus in forced colors on ${missing.length} element(s)`, `forced colors ${width}px ${theme}`, missing.slice(0, 6).join('; '));
+    }
+    await shot(page, 'forced-colors');
+  });
+  await step('prefers-contrast', full, 1, async (page) => {
+    await page.emulateMedia({ contrast: 'more' });
+    if (!await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches)) throw new Error('this Playwright version cannot emulate prefers-contrast');
+    const r = await page.evaluate(pageAudit);
+    if (r.lowContrast.length) add('R', 'A11Y-01', `Low text contrast when more contrast is requested (${r.lowContrast.length})`, `prefers-contrast ${width}px ${theme}`, r.lowContrast.slice(0, 5).map((c) => `${c.el} ${c.ratio}:1`).join('; '));
+    await shot(page, 'prefers-contrast');
+  });
+}
+
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help || !o.target) {
-    console.log('Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920] [--out dir] [--theme light|dark|both] [--json|--brief] [--no-focus] [--no-axe] [--no-integrity] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]');
+    console.log('Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920] [--out dir] [--theme light|dark|both] [--json|--brief] [--no-focus] [--no-axe] [--no-integrity] [--no-adapt] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]');
     return o.help ? 0 : 1;
   }
   const chromium = await loadPlaywright();
@@ -241,6 +311,7 @@ async function main() {
   const integrity = [];
   const axePath = o.axe ? findAxe() : null;
   let axeRan = false;
+  const adaptations = {};
 
   for (const theme of themes) {
     for (const w of o.widths) {
@@ -303,6 +374,7 @@ async function main() {
       if (w === o.widths[0] && theme === themes[0]) findings.push({ tier: 'info', id: 'FONTS', title: 'Loaded font families', where, detail: r.fonts.join(', ') || '(none loaded / system)' });
       await context.close();
     }
+    if (o.adapt) await adaptAudit(browser, url, o, theme, Math.max(...o.widths), add, adaptations);
   }
   await browser.close();
   if (o.axe && !axePath) findings.push({ tier: 'info', id: 'AXE', title: 'axe-core not found, skipped', where: 'all', detail: 'npm i -D axe-core in the project to enable WCAG rule checks' });
@@ -311,13 +383,15 @@ async function main() {
   const order = { F: 0, R: 1, T: 2, info: 3 };
   findings.sort((a, b) => order[a.tier] - order[b.tier]);
   const counts = { F: findings.filter((f) => f.tier === 'F').length, R: findings.filter((f) => f.tier === 'R').length, T: findings.filter((f) => f.tier === 'T').length };
-  if (o.format === 'json') console.log(JSON.stringify({ url, widths: o.widths, themes, counts, axe: axeRan, integrity, findings, screenshots: o.out || null }, null, 2));
+  if (o.format === 'json') console.log(JSON.stringify({ url, widths: o.widths, themes, counts, axe: axeRan, adaptations: o.adapt ? adaptations : 'skipped', integrity, findings, screenshots: o.out || null }, null, 2));
   else {
     for (const f of findings) {
       if (o.format === 'brief') console.log(`${f.tier} ${f.id} [${f.where}] ${f.title}`);
       else console.log(`[${f.tier}] ${f.id} ${f.title} @ ${f.where}${f.detail ? `\n      ${f.detail}` : ''}`);
     }
     for (const g of integrity) if (o.format !== 'brief') console.log(`[info] PAGE integrity (heuristic; limits are defaults, not norms: change with --integrity-limits) @ ${g.where}: font sizes ${g.fontSizes}, text colors ${g.colors}, radii ${g.radii}, shadows ${g.shadows}, h1 ${g.h1}, first-screen solid buttons ${g.firstScreenButtons}, longest run of same-shaped sections ${g.repeatedSectionRun}`);
+    if (!o.adapt) console.log('not checked: zoom, text spacing, forced colors, prefers-contrast (--no-adapt)');
+    for (const [k, v] of Object.entries(adaptations)) if (v !== 'checked') console.log(`${k}: ${v}`);
     console.log(`-- render-check ${url} · widths ${o.widths.join('/')} · ${themes.join('+')} · Floor ${counts.F} · Reflex ${counts.R} · Taste ${counts.T}${o.out ? ` · screenshots in ${o.out}` : ''}`);
     console.log('Automated checks cover mechanics only. Look at the screenshots: hierarchy, direction and honesty need judgment.');
   }

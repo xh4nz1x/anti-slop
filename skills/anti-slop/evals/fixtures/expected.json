@@ -112,5 +112,23 @@
     "maxFloor": 0,
     "maxReflex": 0,
     "exitCode": 0
+  },
+  "restrained-settings.html": {
+    "mustInclude": [],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
+  },
+  "brand-palette.html": {
+    "mustInclude": [],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
+  },
+  "justified-exception.css": {
+    "mustInclude": [],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
   }
 }

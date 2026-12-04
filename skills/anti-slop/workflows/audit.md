@@ -24,7 +24,7 @@ Fix: lead with an annotated screenshot of bank sync; list the other two as plain
 Verify: section passes the remove test; screenshot at 1440 and 390
 Confidence: confirmed
 ```
-Confidence: confirmed (seen rendered) · likely (from code) · subjective (taste).
+Confidence: confirmed (seen rendered, with the screenshot) · likely (from code) · subjective (taste). Reading CSS does not show what the page looks like.
 Never conclude "this was made by AI". Say "generic/template pattern".
 
 ## Exit criteria

@@ -116,7 +116,7 @@ Chrome stays quiet; richness goes into the moments. Use the existing brand and d
 - **Reflex (R)**: template defaults (gradient text, eyebrows, three icon cards, glows, hype words, stock CTAs…). Fix by default. Waive only with a written, page-specific reason (≥ 24 characters) using `anti-slop-ignore <ID>: <reason>` (`templates/waivers.md`). Three or more waivers of one rule means it's a house style: record it in DESIGN.md.
 - **Taste (T)**: judgment calls. Mention them; don't block on them.
 
-For each finding: exact location (route, component, state, viewport) → user-facing consequence → confidence (confirmed / likely / subjective) → specific fix with values → note when the pattern is justified and should stay.
+For each finding: priority → exact location (route, component, state, viewport) → evidence (screenshot, DOM, file:line or steps) → user-facing consequence → confidence (confirmed / likely / subjective) → specific fix with values → how to re-check → note when the pattern is justified and should stay. A claim about how something looks needs a screenshot; source code alone supports "likely" at most.
 
 ## 7. Severity
 
