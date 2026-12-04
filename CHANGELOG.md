@@ -1,7 +1,27 @@
 # Changelog
 
-## Unreleased
-Fixes from a full-project audit.
+## 3.1.0 (2026-12-04)
+
+Everyday replies and installation
+- `GLOBAL_RULES.md`: short standing rules for ordinary replies, in English with a Russian section.
+- `install.sh --rules`, `--all`, `--no-global-rules`: writes the rules as a managed block in the instructions file of Claude Code, Codex, Antigravity, Gemini CLI and project `AGENTS.md`; backup before the first change, diff on `--dry-run`. `uninstall.sh --rules` removes only that block. Without these flags nothing but the skill is installed. `agents.tsv` has three new columns.
+
+Writing
+- `slop-scan.mjs --writing --compare <source> <edited>`: reports changed numbers, links, code, paths, quotations, names and negation, condition and hedge counts. It does not judge meaning.
+- `humanize` workflow restated as eight duties of one editing pass; claim-by-claim checks in the factual integrity reference.
+- A closing recap paragraph is reported at Taste. Chat evals in English and Russian.
+
+Code (new)
+- Workflows: audit, review, modernize, dependencies. References for code quality, JavaScript and TypeScript, Python, HTML, CSS and Tailwind, dependency policy.
+- `stack-scan.mjs` (offline), `code-scan.mjs` (offline pattern checks with eval cases), `version-audit.mjs` (network only with `--online`).
+- Optional use of the external Modern Web Guidance tool, with its telemetry off in the documented commands.
+
+Design
+- Concept round for new products and full redesigns; review groups for critique; findings need evidence and a re-check step.
+- `render-check.mjs`: approximated 200% zoom, WCAG 1.4.12 text spacing, forced colors, `prefers-contrast: more` (`--no-adapt` skips them).
+- Fixed: a checkbox or radio inside a larger label is no longer reported as a target under 24px.
+
+Fixes from a full-project audit
 - Requirement raised: Node 24 or later (was 18). CI runs on Node 24 and 26.
 - `SKILL.md` frontmatter is valid YAML again: an unquoted `: ` in `description` made strict parsers reject it. The validator now catches this.
 - A11Y-02: a `:focus-visible` rule only counts as the replacement when it is in the same file; a rule in another file no longer hides a removed outline.

@@ -17,6 +17,9 @@
 4. Check false positives on a real codebase with `node tools/fp-report.mjs <dir>` (add `--writing` for prose); prefer a narrower pattern over a noisy one. Floor rules must be near-certain.
 5. `npm run check`.
 
+## Adding a code rule
+Add it to `scripts/rules/code.json` with its evidence, fix and exceptions, a bad case under `evals/code/` listed in `evals/code/expected.json`, and a clean case under an `ok/` folder that must stay quiet. Rules about a version carry a source and the month it was checked. Floor rules must be near-certain.
+
 ## Changing skill behavior
 Write or update a pressure scenario in `evals/scenarios/` first, run it without the change to see the failure, then change the skill and re-run.
 

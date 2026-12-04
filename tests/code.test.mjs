@@ -1,14 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRules, mask, scanCode } from '../skills/anti-slop/scripts/code-scan.mjs';
 import { detectStack, lowerBound, parseJsonc } from '../skills/anti-slop/scripts/stack-scan.mjs';
-import { recommend } from '../skills/anti-slop/scripts/version-audit.mjs';
+import { audit, recommend } from '../skills/anti-slop/scripts/version-audit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPTS = path.join(ROOT, 'skills', 'anti-slop', 'scripts');
@@ -116,31 +115,25 @@ test('version-audit is offline unless asked and says so', () => {
   assert.match(r.note, /Offline/);
 });
 
-test('version-audit --online distinguishes checked, not found and error', async () => {
+test('version-audit online mode distinguishes checked, not found and error', async () => {
   const seen = [];
-  const server = http.createServer((req, res) => {
-    seen.push(req.url);
-    if (req.url === '/a') res.end(JSON.stringify({ 'dist-tags': { latest: '1.5.0' }, versions: { '1.5.0': { license: 'MIT' } }, time: { '1.5.0': '2026-01-02T00:00:00Z' } }));
-    else { res.statusCode = req.url === '/gone' ? 404 : 500; res.end(); }
-  });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const fake = async (url) => {
+    const name = new URL(url).pathname.slice(1);
+    seen.push(name);
+    if (name === 'a') return Response.json({ 'dist-tags': { latest: '1.5.0' }, versions: { '1.5.0': { license: 'MIT' } }, time: { '1.5.0': '2026-01-02T00:00:00Z' } });
+    return new Response('', { status: name === 'gone' ? 404 : 500 });
+  };
   const dir = project({
     'package.json': JSON.stringify({ dependencies: { a: '^1.0.0', gone: '^1.0.0', boom: '^1.0.0', local: 'workspace:*' } }),
     'node_modules/a/package.json': '{"version":"1.0.0"}',
   });
-  const out = await new Promise((done) => {
-    const child = spawn(process.execPath, [path.join(SCRIPTS, 'version-audit.mjs'), dir, '--online', '--json', '--npm-registry', `http://127.0.0.1:${server.address().port}`]);
-    let stdout = '';
-    child.stdout.on('data', (d) => { stdout += d; });
-    child.on('close', (code) => done({ code, data: JSON.parse(stdout) }));
-  });
-  server.close();
-  const row = (n) => out.data.rows.find((r) => r.name === n);
+  const r = await audit(dir, { online: true, only: null, exclude: new Set(), npm: 'https://registry.example', pypi: 'https://pypi.example', timeout: 1000, fetch: fake });
+  const row = (n) => r.rows.find((x) => x.name === n);
   assert.equal(row('a').recommendation, 'update');
   assert.equal(row('a').released, '2026-01-02');
   assert.equal(row('gone').status, 'not found');
   assert.match(row('boom').status, /^error/);
   assert.match(row('local').status, /not checked/);
-  assert.ok(!seen.includes('/local'), 'local dependency names are not sent');
-  assert.equal(out.code, 3);
+  assert.ok(!seen.includes('local'), 'local dependency names are not sent');
+  assert.equal(r.errors.length, 1);
 });

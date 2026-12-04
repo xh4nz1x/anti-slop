@@ -25,7 +25,7 @@ function countLines(root) {
   const skip = new Set(['node_modules', '.git', 'dist', 'build', 'out', '.next', 'coverage', 'vendor', 'target']);
   const walk = (p) => {
     let st; try { st = fs.statSync(p); } catch { return; }
-    if (st.isDirectory()) { if (!skip.has(path.basename(p))) { let names = []; try { names = fs.readdirSync(p); } catch {} for (const e of names) walk(path.join(p, e)); } }
+    if (st.isDirectory()) { if (!skip.has(path.basename(p))) { let names = []; try { names = fs.readdirSync(p); } catch { /* unreadable folders are skipped */ } for (const e of names) walk(path.join(p, e)); } }
     else if (/\.(css|scss|html|jsx|tsx|vue|svelte|astro|js|ts|md|txt|swift|kt|dart)$/i.test(p) && st.size < 1_000_000) n += fs.readFileSync(p, 'utf8').split('\n').length;
   };
   walk(root);

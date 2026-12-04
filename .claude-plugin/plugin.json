@@ -1,7 +1,7 @@
 {
   "name": "anti-slop",
-  "version": "3.0.0",
-  "description": "Anti-slop design skill: build, audit and redesign UI (landing pages, dashboards, mobile, components, typography, copy, motion, accessibility) so it looks designed, not generated. Lite/Standard/Deep modes, static scanner and render check.",
+  "version": "3.1.0",
+  "description": "Quality skill for coding agents: build and audit UI, write and edit English and Russian text, review and modernize code. Lite/Standard/Deep modes, offline scanners and a render check.",
   "author": {
     "name": "xh4nz1x",
     "url": "https://github.com/xh4nz1x"
@@ -19,6 +19,8 @@
     "design-system",
     "mobile",
     "dashboard",
-    "copywriting"
+    "copywriting",
+    "writing",
+    "code-quality"
   ]
 }

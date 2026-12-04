@@ -40,7 +40,7 @@ async function loadPlaywright() {
   const req = createRequire(path.join(process.cwd(), 'noop.js'));
   for (const name of ['playwright', 'playwright-core']) {
     for (const spec of [() => name, () => pathToFileURL(req.resolve(name)).href]) {
-      try { const m = await import(spec()); const c = m.chromium || m.default?.chromium; if (c) return c; } catch {}
+      try { const m = await import(spec()); const c = m.chromium || m.default?.chromium; if (c) return c; } catch { /* not resolvable this way: try the next one */ }
     }
   }
   return null;
@@ -49,7 +49,7 @@ async function loadPlaywright() {
 function findAxe() {
   const here = path.dirname(fileURLToPath(import.meta.url));
   for (const base of [path.join(process.cwd(), 'noop.js'), path.join(here, 'noop.js')]) {
-    try { return createRequire(base).resolve('axe-core/axe.min.js'); } catch {}
+    try { return createRequire(base).resolve('axe-core/axe.min.js'); } catch { /* axe-core is optional */ }
   }
   const globalDirs = [process.env.NODE_PATH, process.env.npm_config_prefix && path.join(process.env.npm_config_prefix, 'lib', 'node_modules')].filter(Boolean).flatMap((d) => d.split(path.delimiter));
   for (const d of globalDirs) { const f = path.join(d, 'axe-core', 'axe.min.js'); if (fs.existsSync(f)) return f; }
@@ -115,7 +115,9 @@ function pageAudit() {
   const interactive = document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=link], [role=tab], [role=menuitem], [tabindex]:not([tabindex="-1"])');
   for (const el of interactive) {
     if (!visible(el)) continue;
-    const r = el.getBoundingClientRect();
+    let r = el.getBoundingClientRect();
+    // A checkbox or radio can be hit through its label, so the larger of the two is the target.
+    if (el.matches('input[type=checkbox], input[type=radio]')) for (const l of el.labels || []) { const b = l.getBoundingClientRect(); if (b.width * b.height > r.width * r.height) r = b; }
     const inline = el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.closest('p, li, td');
     if (inline) continue; // inline links in text are exempt (WCAG 2.5.8 inline exception)
     const m = Math.min(r.width, r.height);
@@ -189,16 +191,17 @@ function pageAudit() {
 }
 
 // Tab through the first focusable elements and check that focus is visibly indicated.
-async function focusAudit(page, limit = 25) {
+async function focusAudit(page, { limit = 25, forced = false } = {}) {
   // A focus indicator counts only if the element's own look CHANGES between focused and not focused.
   // A static box-shadow, border or outline that is there in every state is decoration, not a focus style.
   const missing = [];
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press('Tab');
-    const res = await page.evaluate(() => {
+    const res = await page.evaluate((forced) => {
       const el = document.activeElement;
       if (!el || el === document.body) return null;
-      const snap = () => { const s = getComputedStyle(el); return [s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) || 0, s.outlineColor, s.boxShadow, s.borderTopColor, s.borderTopWidth, s.backgroundColor, s.color, s.textDecorationLine].join('|'); };
+      // Forced colors drop shadows and replace colors, although computed styles may still list them: only shape counts there.
+      const snap = () => { const s = getComputedStyle(el); const outline = s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) || 0; return (forced ? [outline, s.borderTopWidth, s.textDecorationLine] : [outline, s.outlineColor, s.boxShadow, s.borderTopColor, s.borderTopWidth, s.backgroundColor, s.color, s.textDecorationLine]).join('|'); };
       const focused = snap();
       const hadOutline = getComputedStyle(el).outlineStyle !== 'none' && parseFloat(getComputedStyle(el).outlineWidth) > 0;
       el.blur();
@@ -207,7 +210,7 @@ async function focusAudit(page, limit = 25) {
       const name = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' "' + (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30) + '"';
       const plainOutline = plain.split('|')[0] !== '0';
       return { name, visible: focused !== plain || (hadOutline && !plainOutline) };
-    });
+    }, forced);
     if (!res) break;
     if (!res.visible) missing.push(res.name);
   }
@@ -269,7 +272,7 @@ async function adaptAudit(browser, url, o, theme, width, add, status) {
   await step('forced-colors', full, 1, async (page) => {
     await page.emulateMedia({ forcedColors: 'active' });
     if (o.focus) {
-      const missing = await focusAudit(page);
+      const missing = await focusAudit(page, { forced: true });
       if (missing.length) add('R', 'A11Y-FORCED', `No visible focus in forced colors on ${missing.length} element(s)`, `forced colors ${width}px ${theme}`, missing.slice(0, 6).join('; '));
     }
     await shot(page, 'forced-colors');

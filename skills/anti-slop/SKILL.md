@@ -3,7 +3,7 @@ name: anti-slop
 description: Use when building, reviewing, auditing, redesigning or polishing any user interface, when writing, editing, proofreading or reviewing text in English or Russian, or when reviewing and modernizing code and dependencies (Python, JS/TS, HTML, CSS, Tailwind), so it looks and reads as made for this product and reader instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, forms, mobile apps (iOS, Android, React Native, Flutter), components, typography, color, dark mode, layout, icons, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens), plus prose (articles, emails, docs, posts, product text) and de-slopping or humanizing writing. Also use when someone says a UI or text "looks like AI", "sounds like AI", "looks generic", "de-slop", or mentions purple gradients, three feature cards, hype copy, fake testimonials, "let's dive in" or "not just X, but Y". Has Lite, Standard and Deep modes.
 license: Source-available (ASSAL-1.0), complete terms in LICENSE
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   author: "xh4nz1x"
   homepage: "https://github.com/xh4nz1x/anti-slop"
 ---

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { writingMain } from './writing-scan.mjs';
 import { compareMain } from './writing-compare.mjs';
 
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TIER_RANK = { F: 0, R: 1, T: 2 };
 const TIER_NAME = { F: 'Floor', R: 'Reflex', T: 'Taste' };

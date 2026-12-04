@@ -1,8 +1,8 @@
 {
   "name": "anti-slop",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
-  "description": "Anti-slop skill for coding agents: build, audit and redesign UI, and write or edit English and Russian text, so it reads and looks made for its reader, not generated.",
+  "description": "Anti-slop skill for coding agents: build, audit and redesign UI, write or edit English and Russian text, review and modernize code, and keep everyday replies direct.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {

@@ -3,6 +3,7 @@
 // PyPI about each dependency name; nothing else is sent. Zero dependencies, Node >= 24. Read-only.
 // Usage: node version-audit.mjs [dir] [--online] [--only a,b] [--exclude a,b] [--json]
 //        [--npm-registry URL] [--pypi URL] [--timeout ms]
+// Behind an HTTP proxy, Node's fetch needs NODE_USE_ENV_PROXY=1 next to HTTPS_PROXY.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,8 +34,8 @@ export function recommend({ current, latest, fit }) {
   return 'update';
 }
 
-async function getJson(url, timeout) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeout), headers: { accept: 'application/json', 'user-agent': 'dependency-version-audit' } });
+async function getJson(url, o) {
+  const res = await (o.fetch || fetch)(url, { signal: AbortSignal.timeout(o.timeout), headers: { accept: 'application/json', 'user-agent': 'dependency-version-audit' } });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
@@ -43,7 +44,7 @@ async function getJson(url, timeout) {
 async function lookup(ecosystem, name, o) {
   if (ecosystem === 'node') {
     const url = `${o.npm}/${name.replace('/', '%2f')}`;
-    const doc = await getJson(url, o.timeout);
+    const doc = await getJson(url, o);
     if (!doc) return null;
     let latest = doc['dist-tags']?.latest;
     if (!latest || PRERELEASE.test(latest)) latest = Object.keys(doc.versions || {}).filter((v) => !PRERELEASE.test(v)).sort((a, b) => (older(firstVersion(a), firstVersion(b)) ? -1 : 1)).pop();
@@ -51,7 +52,7 @@ async function lookup(ecosystem, name, o) {
     return { latest, released: doc.time?.[latest]?.slice(0, 10) || null, source: url, requires: meta.engines?.node || null, license: meta.license || doc.license || null, support: meta.deprecated ? `deprecated: ${meta.deprecated}` : 'no deprecation notice' };
   }
   const url = `${o.pypi}/pypi/${name}/json`;
-  const doc = await getJson(url, o.timeout);
+  const doc = await getJson(url, o);
   if (!doc) return null;
   const info = doc.info || {};
   const inactive = (info.classifiers || []).some((c) => /Development Status :: 7/.test(c));
@@ -100,7 +101,7 @@ async function main(argv) {
     else if (a === '--npm-registry') o.npm = String(argv[++i]).replace(/\/$/, '');
     else if (a === '--pypi') o.pypi = String(argv[++i]).replace(/\/$/, '');
     else if (a === '--timeout') o.timeout = Number(argv[++i]) || o.timeout;
-    else if (a === '-h' || a === '--help') { console.log('Usage: node version-audit.mjs [dir] [--online] [--only a,b] [--exclude a,b] [--json] [--npm-registry URL] [--pypi URL] [--timeout ms]\n--online sends dependency names to the registries; exclude private package names.'); return 0; }
+    else if (a === '-h' || a === '--help') { console.log('Usage: node version-audit.mjs [dir] [--online] [--only a,b] [--exclude a,b] [--json] [--npm-registry URL] [--pypi URL] [--timeout ms]\n--online sends dependency names to the registries; exclude private package names. Behind a proxy set NODE_USE_ENV_PROXY=1.'); return 0; }
     else if (a.startsWith('--')) { console.error(`Unknown option ${a}`); return 1; }
     else root = a;
   }
