@@ -35,7 +35,8 @@
 - Accent for: primary buttons, links, selected/active states, focus, one moment. Not for: headings, all icons, borders, section backgrounds.
 - Accent coverage ≤ ~5% of the viewport (fail at ~8%) except in a deliberate brand band.
 - Choose accent from the world (see `direction-and-modes.md`). If unsure, a desaturated brand-adjacent color beats a saturated default.
-- Avoid the Tailwind default-palette look: `indigo-500`, `violet-500`, `blue-600` as unchosen accents.
+- Avoid the Tailwind default-palette look: `indigo-500`, `violet-500`, `blue-600` as unchosen accents (`COL-25`, the scanner reports it).
+- For a new visual direction, let the user choose the palette by looking at it (`design-seed.mjs --count 3 --html <file>`).
 
 ## 4. Semantic colors
 - Never only color: pair with icon and text ("Failed", "Paid").

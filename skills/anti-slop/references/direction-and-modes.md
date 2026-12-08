@@ -18,6 +18,13 @@ Answer from the code, content and brief first. Ask the user only when a missing 
 - What is the one action this screen should lead to?
 - What does the product already say through its name, domain, data, brand, competitors' defaults (to avoid)?
 
+### References and the Taste brief
+For a new visual direction, taste has to come from somewhere other than your defaults. Ask for 2–3 examples the user likes (sites, apps, print, a photo of a place) and one they don't want to resemble. Ask once, together with the other questions.
+- Turn each example into properties you can build: headline-to-body size contrast, number of sizes, how much of the screen is color, density, corners and lines, image treatment, how things move. "Looks nice" is not a property.
+- Write them as the **Taste brief** (`templates/design-direction.md`), 5–7 lines. Take properties only, never another site's layout, text, images or marks.
+- Look at a reference before describing it. If you cannot open it, say so and ask for a screenshot.
+- No examples: offer 2–3 directions in plain words (for instance a print poster, a ruled ledger, a tactile shop sign) and let the user pick. If the user wants no questions, choose one and state it.
+
 ## 2. Design Direction (5 lines)
 ```
 Product:   one plain sentence: what it is and for whom.
@@ -29,6 +36,8 @@ Signature: one small, repeatable, product-specific detail (keycaps for shortcuts
 Rules: chrome stays quiet; richness concentrates in the moments. The signature is small and consistent, not a second decoration layer. Do not replace removed decoration with new decoration (glass → grain → neon → bento is still decoration).
 
 **Memorable move** (Persuade and Experience): clean is the minimum, not the goal. Commit to one large, visible decision taken from the product itself: a composition built around its real object, an oversized type or color treatment from its world, or a working demo of what the visitor wants to do. A small detail such as one tag or badge is a signature, not this. It must help the visitor and survive on a phone. Operate surfaces don't need it, but should not fall back to unstyled gray tables either (§5).
+
+How to execute scale, color proportion, grid, rhythm and tension: `references/craft.md`.
 
 **Template test** at the end: swap the product name for a competitor's. If the screen still fits, push the direction harder (world, signature, copy).
 

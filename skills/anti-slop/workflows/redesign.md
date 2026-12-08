@@ -12,14 +12,16 @@ Run `workflows/audit.md` (lightweight in Lite). Show the findings and the propos
 | Light | coherent brand with local slop | **polish mode**: fix only findings; keep brand |
 | None | already considered | 2–3 refinements max, only if the user agrees |
 
-**Full change of visual direction**: before building, show 2–3 concepts that differ in composition, character and presentation of content (`workflows/build-new.md` step 4), unless the user already approved one. After the choice, build it and update DESIGN.md to match the code.
+**Full change of visual direction**: before building, show 2–3 concepts that differ in composition, character and presentation of content, unless the user already approved one. Collect references and offer the palette choice first (`workflows/build-new.md` steps 3 and 5). Run the revision round on the lead screen (`references/craft.md` §7). After the choice, build it and update DESIGN.md to match the code.
 
 **Targeted improvement**: no concept round. Keep the visual system, content, behaviour and everything outside the task.
 
 ## 3. Ordered passes
+Passes remove defects; they do not give the result a look. For a full change of direction, work from the Taste brief and `references/craft.md` as well.
+
 Finish each pass across the whole scope before the next (or apply all passes in one rewrite, but apply every one):
 1. **Spacing**: snap to the scale; inside < between; remove arbitrary values.
-2. **Color**: tinted neutral ramp; 3 text roles; one accent; hairlines; remove hue gradients, glows, tinted rainbow boxes.
+2. **Color**: tinted neutral ramp; 3 text roles; one accent that is not a stock default; hairlines; remove hue gradients, glows, tinted rainbow boxes.
 3. **Icons**: one set, size, stroke; emoji → icons or nothing; drop decorative icons and tiles.
 4. **Copy**: hype words, AI rhetoric, generic CTAs, greetings, exclamations, invented claims out; specific nouns, numbers, outcomes in.
 5. **Type**: chosen faces, 2–3 weights, scale, sentence case, no tracked caps, tabular numbers.

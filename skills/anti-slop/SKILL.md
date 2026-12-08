@@ -3,7 +3,7 @@ name: anti-slop
 description: Use when building, reviewing, auditing, redesigning or polishing any user interface, when writing, editing, proofreading or reviewing text in English or Russian, or when reviewing and modernizing code and dependencies (Python, JS/TS, HTML, CSS, Tailwind), so it looks and reads as made for this product and reader instead of generic or AI-template-like. Covers landing pages, marketing sites, SaaS dashboards, admin panels, forms, mobile apps (iOS, Android, React Native, Flutter), components, typography, color, dark mode, layout, icons, motion, microcopy, accessibility, responsive behavior and design systems (DESIGN.md, tokens), plus prose (articles, emails, docs, posts, product text) and de-slopping or humanizing writing. Also use when someone says a UI or text "looks like AI", "sounds like AI", "looks generic", "de-slop", or mentions purple gradients, three feature cards, hype copy, fake testimonials, "let's dive in" or "not just X, but Y". Has Lite, Standard and Deep modes.
 license: Source-available (ASSAL-1.0), complete terms in LICENSE
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   author: "xh4nz1x"
   homepage: "https://github.com/xh4nz1x/anti-slop"
 ---
@@ -108,6 +108,8 @@ Moments:   1–2 places allowed richer color, material or motion.
 Signature: one small, repeatable, product-specific detail.
 ```
 
+For a new visual direction, get taste from outside your defaults first: the user's references and palette choice (`references/direction-and-modes.md` §1), then `references/craft.md` and one revision round on a screenshot.
+
 Chrome stays quiet; richness goes into the moments. Use the existing brand and design system when they are real and coherent (DESIGN.md > this skill's defaults). Don't invent a new identity to look different. Don't replace removed decoration with new decoration. Finish with the swap test: if a competitor's name fits, push the Direction harder.
 
 ## 6. Rule tiers and waivers
@@ -115,6 +117,8 @@ Chrome stays quiet; richness goes into the moments. Use the existing brand and d
 - **Floor (F)**: §3 and catalog entries marked F. Never shipped, never waived.
 - **Reflex (R)**: template defaults (gradient text, eyebrows, three icon cards, glows, hype words, stock CTAs…). Fix by default. Waive only with a written, page-specific reason (≥ 24 characters) using `anti-slop-ignore <ID>: <reason>` (`templates/waivers.md`). Three or more waivers of one rule means it's a house style: record it in DESIGN.md.
 - **Taste (T)**: judgment calls. Mention them; don't block on them.
+
+An explicit user request beats Reflex and Taste, no waiver comment needed: build what was asked and build it well, keep the Floor, and list it in one line of the report.
 
 For each finding: priority → exact location (route, component, state, viewport) → evidence (screenshot, DOM, file:line or steps) → user-facing consequence → confidence (confirmed / likely / subjective) → specific fix with values → how to re-check → note when the pattern is justified and should stay. A claim about how something looks needs a screenshot; source code alone supports "likely" at most.
 
@@ -132,7 +136,7 @@ Don't inflate severity. Group repeated issues into one finding with all location
 - Tokens before components: color roles, type scale, spacing, radius, elevation, motion (`references/tokens-and-systems.md`). No raw values in components.
 - Reuse the project's components and icon set. Extend deliberately; never fork a second button.
 - Keep changes scoped. Don't change business logic, API contracts, permissions, analytics, data semantics, routes or information architecture during visual work without saying so.
-- Prefer semantic HTML and platform primitives (`<dialog>`, `popover`, `<details>`, native inputs) over custom widgets (`references/modern-web-platform.md`).
+- Prefer semantic HTML and platform primitives (`<dialog>`, `popover`, `<details>`, native inputs) over custom widgets (`references/modern-web-platform.md`). When the user asks for a custom control, build it with full parity: keyboard, role, name, state, focus.
 - One primary action per view. Content decides layout.
 - Don't add a dependency for a cosmetic effect.
 - **Missing data is not a reason to cut.** A block the visitor or user needs (prices, hours, address, services, schedule) stays. Fill it with visible slots, or, for a demo, concept, pitch or new page with no real data yet, with realistic sample content marked as sample on the page and listed in the report. Sample contacts must be obviously non-working. Floor §3.1 proof (testimonials, ratings, logos, metrics, awards) is never sampled.
@@ -193,6 +197,7 @@ You're about to: write a stat you weren't given · add a testimonial · put a pi
 | Lite-mode cheat sheet (Floor, top tells, all key numbers) | `references/quick-reference.md` |
 | Pattern catalog with IDs, tiers, fixes, exceptions | `references/slop-catalog.md` |
 | Direction, character, world, surface modes, variety | `references/direction-and-modes.md` |
+| Type scale, color proportion, grid, rhythm, revision round (Standard/Deep) | `references/craft.md` |
 | Spacing, radius, elevation, z-index, density, token file | `references/tokens-and-systems.md` |
 | Color roles, OKLCH ramps, accent, gradients, data colors | `references/color.md` |
 | Fonts, scales, tracking, measure, numerals, loading, scripts | `references/typography.md` |

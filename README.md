@@ -2,7 +2,7 @@
 
 <img src="assets/readme/en/hero.svg" width="100%" alt="A galley proof: the title anti-slop and a one-line description. Below, a two-line marketing headline is struck through in red, with CPY-01 (hype verb) and CPY-14 (AI sticker) in the margin. The plain replacement is written underneath in red: See which customers are likely to churn this month, and why.">
 
-<sub>Version 3.1.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 24+, no dependencies · 25 agents · English and Russian</sub>
+<sub>Version 3.2.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 24+, no dependencies · 25 agents · English and Russian</sub>
 
 anti-slop is a skill for coding agents. It covers building, auditing and redesigning interfaces, writing and editing text, and reviewing and modernizing code. A separate short rules file applies the same discipline to everyday replies. The agent gets a procedure, a catalog of about 230 interface patterns and 16 writing pattern families, a static scanner and a browser check. With them it finds the defaults that make work look generated and replaces them with decisions that fit the product. Inter, cards, gradients and dark themes are not banned: every rule names the case where it does not apply.
 
@@ -191,9 +191,9 @@ Floor rules can't be waived. Project config lives in `.anti-slop.json` (see `ski
 ## What's inside
 
 - `SKILL.md`: the entry point. It sets the operating mode, routes to a workflow, and defines the Floor (12 never-ship rules), the rule tiers, severity, the verification ladder and the output contracts.
-- 41 references, loaded on demand (26 for design, 9 for writing, 6 for code). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
+- 42 references, loaded on demand (27 for design, 9 for writing, 6 for code). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
 - 17 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review; four for writing (generate, audit, humanize, proofread); four for code (audit, review, modernize, dependencies).
-- `design-seed.mjs`: a random, repeatable starting direction with a contrast-checked palette, used for new visual directions. Offline.
+- `design-seed.mjs`: a random, repeatable starting direction with a contrast-checked palette, used for new visual directions; `--html` puts the options on one page to choose from. Offline.
 - `stack-scan.mjs`, `code-scan.mjs` and `version-audit.mjs`: stack detection, pattern checks for code and a dependency report. Offline unless `version-audit.mjs` gets `--online`.
 - Templates: DESIGN.md, PRODUCT.md, design direction, audit report and waivers.
 - `slop-scan.mjs`: a zero-dependency static scanner with about 50 rules. It reads CSS (including nesting and `@media`), Tailwind, JSX/TSX, HTML, Vue, Svelte, Astro, Markdown and i18n JSON, and lints copy in English and Russian. A project config can add its own spacing scale and allow-lists. `--writing` lints prose. It can output brief text, JSON, SARIF or a token inventory, and it supports inline waivers that must give a reason.

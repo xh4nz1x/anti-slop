@@ -27,6 +27,7 @@
 | Tell | Fix |
 |---|---|
 | Indigo→violet gradient, gradient text, glows | One flat accent for actions; solid ink headings |
+| Stock indigo/violet/blue-600 accent nobody chose | Accent from the product, the brand or the user's choice |
 | Blobs, orbs, dot grids, grain, glass cards | Remove; solid surfaces; show the product |
 | Eyebrow label above every heading | Delete; scale + spacing introduce sections |
 | 3 equal cards with icon in tinted square | Show the most important thing fully; list/table/screenshot |

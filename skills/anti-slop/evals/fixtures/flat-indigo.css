@@ -1,0 +1,8 @@
+:root {
+  --color-accent: oklch(0.51 0.23 277);
+}
+
+.button {
+  background: #4f46e5;
+  color: #ffffff;
+}

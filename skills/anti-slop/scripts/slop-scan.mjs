@@ -11,8 +11,9 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { writingMain } from './writing-scan.mjs';
 import { compareMain } from './writing-compare.mjs';
+import { oklchOf, stockAccent } from './design-seed.mjs';
 
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TIER_RANK = { F: 0, R: 1, T: 2 };
 const TIER_NAME = { F: 'Floor', R: 'Reflex', T: 'Taste' };
@@ -120,6 +121,7 @@ function loadRules() {
 }
 
 const PROGRAMMATIC = [
+  { id: 'COL-25', tier: 'R', title: 'Stock blue-violet accent', fix: 'Choose the accent from the product (design-seed.mjs --count 3 --html), or waive with the brand source.' },
   { id: 'TYP-06', tier: 'R', title: 'Uppercase + letter-spacing label (CSS block)', fix: 'Sentence case, weight 500, no tracking below 16px.' },
   { id: 'LAY-12', tier: 'R', title: 'overflow-x: hidden on html/body (masks overflow bugs)', fix: 'Fix the overflowing element (min-width: 0, minmax(0,1fr)); use overflow-x: clip only as a guard.' },
   { id: 'MOT-02', tier: 'F', title: 'Keyframes animate layout properties', fix: 'Animate transform/opacity.' },
@@ -325,6 +327,33 @@ function styleSource(content, kind) {
 }
 const SPACING_OK = new Set([0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96, 112, 120, 128, 144, 160, 192, 224, 256]);
 
+// ---------- stock accent (COL-25) ----------
+// Tailwind indigo, violet and purple 500-700, and blue 600, written as literal values.
+const STOCK_HEX = /#(6366f1|4f46e5|4338ca|8b5cf6|7c3aed|6d28d9|a855f7|9333ea|7e22ce|2563eb)(?![0-9a-f])/i;
+const STOCK_CLASS = /(?<![\w-])(?:(?:bg|text|border|ring)-(?:indigo|violet|purple)-(?:500|600|700)|bg-blue-600)(?![\w-])/;
+// An accent, primary or brand token: CSS custom property, Sass variable or object key.
+const ACCENT_TOKEN = /(?:^|[\s{;,(])(?:(?:--|\$)(?:color-)?(?:accent|primary|brand)(?:-(?:color|[567]00))?|["']?(?:accent|primary|brand)(?:Color)?["']?)\s*:\s*["']?(#[0-9a-f]{6}\b|(?:oklch|hsla?|rgba?)\([^)]*\)|\d{1,3}(?:\.\d+)?\s+\d{1,3}(?:\.\d+)?%\s+\d{1,3}(?:\.\d+)?%)/i;
+
+function hslHex(h, s, l) {
+  const f = (n) => { const k = (n + h / 30) % 12; return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return `#${[f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+function toOklch(value) {
+  if (value.startsWith('#')) return oklchOf(value);
+  const n = (value.match(/-?[\d.]+%?/g) || []).map((x) => (x.endsWith('%') ? parseFloat(x) / 100 : parseFloat(x)));
+  if (n.length < 3 || n.some(Number.isNaN)) return null;
+  if (/^oklch/i.test(value)) return n.slice(0, 3);
+  if (/^rgb/i.test(value)) return oklchOf(`#${n.slice(0, 3).map((v) => Math.min(255, Math.round(v <= 1 && /%/.test(value) ? v * 255 : v)).toString(16).padStart(2, '0')).join('')}`);
+  return oklchOf(hslHex(n[0], n[1], n[2]));
+}
+function stockAccentIn(line) {
+  const hit = STOCK_CLASS.exec(line) || STOCK_HEX.exec(line);
+  if (hit) return true;
+  const token = ACCENT_TOKEN.exec(line);
+  const lch = token && toOklch(token[1]);
+  return !!lch && stockAccent(...lch);
+}
+
 // ---------- scanning ----------
 function scanFile(file, rules, ctx) {
   const content = fs.readFileSync(file, 'utf8');
@@ -363,6 +392,13 @@ function scanFile(file, rules, ctx) {
         add(r.id, r.tier, r.title, i + 1, line, r.fix);
       }
     });
+  }
+
+  // stock accent: one finding per file, so a themed component list does not repeat it on every line
+  if (codeKinds.has(kind) || (kind === 'data' && /token|theme/i.test(rel))) {
+    const hits = [];
+    lines.forEach((line, i) => { if (line.length <= 2000 && !/gradient\(|\bfrom-\w+-\d/.test(line) && stockAccentIn(line)) hits.push(i); });
+    if (hits.length) add('COL-25', 'R', `Stock blue-violet accent${hits.length > 1 ? ` (${hits.length} lines)` : ''}`, hits[0] + 1, lines[hits[0]], 'Choose the accent from the product (design-seed.mjs --count 3 --html), or waive with the brand source.');
   }
 
   // motion usage for project-level reduced-motion check

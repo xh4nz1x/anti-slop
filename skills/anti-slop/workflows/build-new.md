@@ -8,23 +8,26 @@ Brief, existing code/design system, real content and material (screenshots, data
 ## Steps
 1. **Read context**: DESIGN.md, PRODUCT.md, tokens/theme, component library, routes, conventions, nearby screens. Note what must be reused.
 2. **Inventory material**: list what's real (content, data, proof, images) and what's absent. List what the visitor or user came for (landing: offer, price, trust, how to act, where and when). Each stays in the build even without data: a visible slot, or marked sample content (SKILL.md §8). Absent proof stays absent.
-3. **Mode + Direction**: pick the surface mode per screen; with no existing design system or chosen direction, roll a design seed first (`direction-and-modes.md` §6); write the 5-line Direction (Lite: one line). Persuade/Experience: also name one **memorable move** (`direction-and-modes.md` §2). Persuade/Deep: also pick the hero shape and section forms from content (`direction-and-modes.md` §6).
-4. **Concepts** (a new product or site, a major page, a new visual direction): after the Direction questions, sketch 2–3 concepts that differ in composition, character and way of presenting the content, not three variants of one card grid. For each: a short description or rough frame, why it fits this product and how it helps the user. Let the user choose before building, unless the request already fixes the direction. Skip for a component, a screen inside an established system or a targeted change.
-5. **Ask once if needed**: only questions whose answers change the result (audience, the one action, available material, tone), batched. Otherwise state assumptions and proceed.
-6. **Platform guidance**: for web UI, CSS layout or animation and client-side JavaScript, consult current guidance for the features you are about to use (optional, needs network: `references/code/modern-web-guidance.md`).
-7. **Plan states**: list the states the UI needs (`states-and-feedback.md` §1).
-8. **Tokens first**: reuse or define tokens (color roles, type scale, spacing, radius, elevation, motion) before components.
-9. **Build the lead first**: the hero / main view / primary component. Render it and review against the Floor and the Direction before building the rest.
-10. **Build the rest**: content-driven sections/components; reuse components; one primary action per view.
-11. **States and edge cases**: implement loading/empty/error/success/disabled; feed worst-case data.
-12. **Motion last**: only what passes the frequency/purpose gate; reduced-motion path.
-13. **Verify**: run the verification ladder for the active mode (SKILL.md). Fix every Floor finding. Re-render.
-14. **Report**: build output contract (SKILL.md).
+3. **References** (a new visual direction without a design system): ask for examples and write the Taste brief (`direction-and-modes.md` §1). Batch it with the questions of step 6.
+4. **Mode + Direction**: pick the surface mode per screen; with no existing design system or chosen direction, roll a design seed first (`direction-and-modes.md` §6); write the 5-line Direction (Lite: one line). Persuade/Experience: also name one **memorable move** (`direction-and-modes.md` §2). Persuade/Deep: also pick the hero shape and section forms from content (`direction-and-modes.md` §6).
+5. **Concepts** (a new product or site, a major page, a new visual direction): after the Direction questions, sketch 2–3 concepts that differ in composition, character and way of presenting the content, not three variants of one card grid. For each: a short description or rough frame, why it fits this product and how it helps the user. Let the user choose before building, unless the request already fixes the direction. Skip for a component, a screen inside an established system or a targeted change.
+   **Palette choice**: show the concept palettes before building: `node <skill-dir>/scripts/design-seed.mjs --count 3 --html <temporary file>` (add `--brand` to keep a brand hue), or palettes you derived from the references, shown the same way. The user picks. Skip when the brand or DESIGN.md fixes the colors or the user asked for no questions.
+6. **Ask once if needed**: only questions whose answers change the result (audience, the one action, available material, tone), batched. Otherwise state assumptions and proceed.
+7. **Platform guidance**: for web UI, CSS layout or animation and client-side JavaScript, consult current guidance for the features you are about to use (optional, needs network: `references/code/modern-web-guidance.md`).
+8. **Plan states**: list the states the UI needs (`states-and-feedback.md` §1).
+9. **Tokens first**: reuse or define tokens (color roles, type scale, spacing, radius, elevation, motion) before components.
+10. **Build the lead first**: the hero / main view / primary component. Render it, check the Floor, then run the revision round (`craft.md` §7) before building the rest.
+11. **Build the rest**: content-driven sections/components; reuse components; one primary action per view.
+12. **States and edge cases**: implement loading/empty/error/success/disabled; feed worst-case data.
+13. **Motion last**: only what passes the frequency/purpose gate; reduced-motion path.
+14. **Verify**: run the verification ladder for the active mode (SKILL.md). Fix every Floor finding. Re-render.
+15. **Report**: build output contract (SKILL.md). For a new visual direction add one line on taste: what came from the references or the user's choice, and what the revision round changed.
 
 ## Exit criteria
 - Floor: zero findings (scanner + manual).
 - Nothing from the step 2 list is missing.
 - Persuade/Experience: the memorable move is visible on the first screen at desktop and phone widths.
+- Revision round done on the lead screen (Standard, Deep), or reported as not possible.
 - Direction visible in the result (swap test passes). DESIGN.md, where the project keeps one, matches the code of the chosen concept.
 - States implemented for what was built.
 - Verified at the widths the mode requires, or limitations stated.

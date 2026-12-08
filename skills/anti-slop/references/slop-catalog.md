@@ -103,6 +103,9 @@ Detect: `box-shadow: 4px 4px 0 #000` on a soft, rounded product. Fix: pick one w
 **COL-24 · R · Gradient in a single data series**
 Detect: bars with gradient fills, rainbow bars for one metric. Fix: one solid series color; highlight one bar if needed. OK when: sequential encoding of value.
 
+**COL-25 · R · Stock blue-violet accent**
+Detect: a flat accent in the framework default range (`bg-indigo-600`, `#4f46e5`, `#7c3aed`, `#2563eb`, a primary token in saturated mid blue-violet) that nobody chose. Fix: take the accent from the product's world or the user's references; offer palettes to choose from (`design-seed.mjs --count 3 --html`). OK when: it is the documented brand color, or the user picked it; waive with that source.
+
 ---
 
 ## TYP: Typography
@@ -449,7 +452,7 @@ Fix: ease-out for enter/exit, ease-in-out for on-screen movement.
 Detect: > 300ms on hover/menus/tooltips; 600ms+ modals. Fix: press 100–160, tooltip 125–200, dropdown 150–250, modal/drawer 200–400 (≤ 500).
 
 **MOT-09 · R · Scale-up hover on cards and everything**
-Detect: `hover:scale-105` everywhere, tilt, magnetic buttons, cursor followers, glow-on-hover. Fix: one subtle hover signal per element (color step, 1–2px lift, border darken).
+Detect: `hover:scale-105` everywhere, tilt, magnetic buttons, cursor followers, glow-on-hover. Fix: one subtle hover signal per element (color step, 1–2px lift, border darken, or a link arrow shifting a few pixels).
 
 **MOT-10 · R · Animating keyboard/frequent actions**
 Detect: command palette, shortcuts, list navigation animate open/close. Fix: no animation for 100+/day actions.
@@ -569,7 +572,7 @@ Fix: ask only what's needed now; defer the rest.
 Fix: mark the minority (usually "optional").
 
 **FRM-08 · R · Custom controls replacing native without parity**
-Detect: fake selects/checkboxes without keyboard and screen-reader support. Fix: native first; APG patterns if custom.
+Detect: fake selects/checkboxes without keyboard and screen-reader support. Fix: native first; APG patterns if custom. OK when: the user or the design system asks for a custom control and it has full parity: keyboard, role, name, state, visible focus.
 
 **FRM-09 · R · Disabled submit with no explanation**
 Fix: enabled button that explains what's missing on press, or inline guidance.
@@ -855,4 +858,4 @@ Strongest evidence of an unedited, generic result, report these as a combined fi
 
 A widely shared 30-item "AI slop" list. Treat as hypotheses, each mapped to the entry that says when it's a real problem:
 
-sharp gradients (COL-01/05) · Lucide icons (IMG-02/04: the set is fine, indiscriminate use isn't) · pure white background (COL-14) · rainbow colors (COL-11) · shadows on everything (COL-09) · three cards in a row (CMP-01) · emojis (CPY-07, IMG-01) · liquid glass (COL-07) · long em dashes (CPY-06) · Inter/Geist/Grotesk (TYP-01) · side stripe beside text (CMP-07) · fake reviews (TRU-01) · bento grid (LAY-03) · decorative terminal (CMP-11) · "it's not X, it's Y" (CPY-03) · checkmark lists (CMP-01/IMG-04 — fine for real feature comparisons) · three pricing tiers (fine for three real plans; CPY-20) · no live demo (LAY-01/IMG-07) · rounded corners everywhere (CMP-06, SYS-02) · purple on black (COL-03) · no skeleton loaders (UX-04 — only when loading is slow and structure known) · blurred blobs (COL-06) · dot-grid background (COL-17) · sparkle icons (IMG-03) · animated arrows (MOT-04/MOT-09) · no concrete offer (CPY-02/08) · no privacy policy (TRU-06) · hover on everything (MOT-09) · neon (COL-15) · boring pastel palette (COL-13).
+sharp gradients (COL-01/05) · Lucide icons (IMG-02/04: the set is fine, indiscriminate use isn't) · pure white background (COL-14) · rainbow colors (COL-11) · shadows on everything (COL-09) · three cards in a row (CMP-01) · emojis (CPY-07, IMG-01) · liquid glass (COL-07) · long em dashes (CPY-06) · Inter/Geist/Grotesk (TYP-01) · side stripe beside text (CMP-07) · fake reviews (TRU-01) · bento grid (LAY-03) · decorative terminal (CMP-11) · "it's not X, it's Y" (CPY-03) · checkmark lists (CMP-01/IMG-04 — fine for real feature comparisons) · three pricing tiers (fine for three real plans; CPY-20) · no live demo (LAY-01/IMG-07) · rounded corners everywhere (CMP-06, SYS-02) · purple on black (COL-03) · no skeleton loaders (UX-04 — only when loading is slow and structure known) · blurred blobs (COL-06) · dot-grid background (COL-17) · sparkle icons (IMG-03) · animated arrows (only a looping bounce is MOT-04; one shift on hover or focus is fine) · no concrete offer (CPY-02/08) · no privacy policy (TRU-06) · hover on everything (MOT-09) · neon (COL-15) · boring pastel palette (COL-13).

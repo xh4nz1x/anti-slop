@@ -1,6 +1,6 @@
 {
   "name": "anti-slop",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Quality skill for coding agents: build and audit UI, write and edit English and Russian text, review and modernize code. Lite/Standard/Deep modes, offline scanners and a render check.",
   "author": {
     "name": "xh4nz1x",

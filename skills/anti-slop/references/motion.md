@@ -53,6 +53,14 @@ Exit ≈ 60–75% of enter. Larger distance → slightly longer; small elements 
 - Gate hover under `@media (hover: hover) and (pointer: fine)`.
 - One hover signal per element: background step, border darken, 1–2px lift with soft shadow for linked cards, photo zoom 1.02–1.03 inside its frame (600ms in / 400ms out). No tilt, glow, shine sweep, magnetic pull, cursor followers.
 - Press: `scale(0.97)` (range 0.95–0.98) or 1px down, 100–160ms ease-out.
+- Link or button arrow: fine as that element's hover signal. Shift it 2–4px, never loop it:
+```css
+.arrow { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrow { transition: transform 180ms var(--ease-out); }
+  a:is(:hover, :focus-visible) .arrow { transform: translateX(3px); }
+}
+```
 - Focus ring appears instantly: never transitioned.
 
 ## 6. Overlays

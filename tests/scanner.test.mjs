@@ -206,3 +206,24 @@ test('--changed applies ignorePaths to changed files', () => {
   const data = JSON.parse(r.out);
   assert.ok(!data.findings.some((f) => f.file.startsWith('gen/')), 'gen/out.css must be ignored');
 });
+
+test('COL-25: stock blue-violet accent in classes, hex and tokens; calm blues, navy and gradients are not reported', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-'));
+  const cases = {
+    'class.html': '<button class="bg-indigo-600 hover:bg-indigo-700">Save</button>',
+    'hex.css': '.a { color: #7C3AED; }',
+    'oklch.css': ':root { --color-accent: oklch(51% 0.23 277); }',
+    'shadcn.css': ':root { --primary: 243 75% 59%; }',
+    'config.js': "export default { theme: { colors: { primary: '#5b4ff0' } } };",
+    'tokens.json': '{ "accent": "#4f46e5" }',
+  };
+  const clean = {
+    'navy.css': ':root { --color-accent: #1e3a8a; --color-brand: #0f766e; }',
+    'pale.css': ':root { --color-primary: oklch(0.92 0.05 280); }',
+    'text.html': '<p class="text-blue-600 bg-indigo-50">Hello</p>',
+    'brand.css': '/* anti-slop-ignore COL-25: violet is the documented brand color in the brand book */\n:root { --color-brand: #7c3aed; }',
+  };
+  for (const [name, body] of Object.entries({ ...cases, ...clean })) fs.writeFileSync(path.join(dir, name), body);
+  const hits = scanJson(dir, dir).data.findings.filter((f) => f.id === 'COL-25' && !f.waived).map((f) => f.file).sort();
+  assert.deepEqual(hits, Object.keys(cases).sort());
+});

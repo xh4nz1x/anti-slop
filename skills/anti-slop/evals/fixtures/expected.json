@@ -130,5 +130,17 @@
     "maxFloor": 0,
     "maxReflex": 0,
     "exitCode": 0
+  },
+  "flat-indigo.css": {
+    "mustInclude": [
+      "COL-25"
+    ],
+    "exitCode": 0
+  },
+  "calm-blue.css": {
+    "mustInclude": [],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
   }
 }

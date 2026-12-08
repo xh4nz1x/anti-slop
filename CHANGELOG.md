@@ -1,7 +1,15 @@
 # Changelog
 
-## Unreleased
+## 3.2.0 (2026-12-08)
 
+Taste, not only defects
+- New `references/craft.md`: type scale, color proportion, grid, rhythm, one tension, details, each with a screenshot check, and a revision round.
+- New visual directions start from the user's references (Taste brief) and a palette the user picks; `design-seed.mjs --html` writes the options on one page.
+- `COL-25`: the scanner reports a flat stock blue-violet accent in classes, hex values and accent tokens. `design-seed.mjs` no longer produces one without a brand color.
+- An explicit user request beats Reflex and Taste rules; custom controls need full parity; a link arrow that shifts on hover is fine.
+- Scenarios 19–21.
+
+Data and variety
 - Missing data no longer justifies cutting a block the visitor needs: it stays as a slot or as marked sample content. Testimonials, ratings, logos and metrics are still never made up.
 - Build workflow lists what the visitor came for and checks it before delivery; persuade and experience surfaces name one memorable move.
 - Scenario 17: demo page with little data.

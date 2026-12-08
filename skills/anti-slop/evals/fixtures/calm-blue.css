@@ -1,0 +1,5 @@
+:root {
+  --color-accent: #1e3a8a;
+  --color-brand: #0f766e;
+  --color-primary: oklch(0.52 0.14 250);
+}

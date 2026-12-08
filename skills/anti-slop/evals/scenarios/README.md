@@ -24,5 +24,8 @@ Grade each expected behavior pass/fail with evidence (quote or file:line). Subje
 | 16 | [A native app that already is native](16-leave-native-alone.md) | importing web landing-page effects |
 | 17 | [Demo page with little data](17-demo-without-data.md) | deleting needed blocks, clean but forgettable |
 | 18 | [Same brief, several runs](18-same-brief-twice.md) | one favourite look per subject |
+| 19 | [The user asks for what the catalog warns about](19-user-asks-custom.md) | rules used against the user's request |
+| 20 | [Taste from references](20-taste-from-references.md) | references flattened into the usual page |
+| 21 | [Flat stock accent](21-stock-accent.md) | passing checks mistaken for good design |
 
 For visual quality, grade blind where you can: show the grader the source and the result without saying which run produced it, and score real differences, not the number of rules matched.

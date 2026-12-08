@@ -16,6 +16,8 @@
 3. Then run `slop-scan` and compare: scanner findings confirm/extend; disagreements get a closer look.
 4. Prioritize; propose fixes with exact values.
 
+Passing checks do not show that a design is not generic: a stock palette or a flat hierarchy can pass all of them. Say what you judged by eye, against the Taste brief and `references/craft.md`.
+
 ## 2. Quick tests
 - **Swap test**: replace the product name with a competitor's; if nothing feels wrong, the direction is missing.
 - **Mirror test**: does it have the same shape as the agent's/team's last pages? Then it's a default, not a decision.
@@ -108,7 +110,7 @@ Don't inflate severity. Group repeated issues into one finding with all location
 
 ## 9. Fresh-eyes review
 After building, review without your own reasoning in context:
-- If the agent supports subagents: spawn a fresh-context reviewer with only the screenshots/URL/files and this rubric; ask for a verdict word first (`ship`, `fix`, `rework`) and findings.
+- If the agent supports subagents: spawn a fresh-context reviewer with only the screenshots/URL/files and this rubric; ask for a verdict word first (`ship`, `fix`, `rework`), findings, and what a designer would change first.
 - If not: write the report, then re-read the rendered output cold, as a stranger, before finalizing. Mark the report `DEGRADED: single-context review`.
 
 ## 10. Verdicts

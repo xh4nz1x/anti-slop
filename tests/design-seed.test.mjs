@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { concepts, contrast, hueOf, purplish, roll } from '../skills/anti-slop/scripts/design-seed.mjs';
+import { concepts, contrast, hueOf, oklchOf, purplish, roll, stockAccent } from '../skills/anti-slop/scripts/design-seed.mjs';
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'anti-slop', 'scripts', 'design-seed.mjs');
 const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
@@ -71,4 +73,19 @@ test('design seed: violet and pink are occasional, and a purple brand is still h
   const share = all.filter((d) => purplish(d.hues.first) || purplish(d.hues.second)).length / all.length;
   assert.ok(share > 0 && share < 0.12, `${share}`);
   for (const d of many('persuade', { brand: '#7c3aed' })) assert.equal(d.hues.first, Math.round(hueOf('#7c3aed')));
+});
+
+test('design seed: without a brand no roll hands out the stock accent the scanner reports', () => {
+  for (const d of [...many('persuade'), ...many('operate')]) {
+    assert.ok(!stockAccent(...oklchOf(d.colors.accent)), `${d.seed} ${d.surface} ${d.colors.accent}`);
+  }
+});
+
+test('design seed CLI: --html writes a sheet with every option and contrast figures, with the seed escaped', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-')), 'sheet.html');
+  assert.equal(run('--seed', '<b>', '--count', '3', '--html', file).status, 0);
+  const html = fs.readFileSync(file, 'utf8');
+  for (const label of ['Option A', 'Option B', 'Option C', 'Button label', 'Text on block']) assert.ok(html.includes(label), label);
+  assert.match(html, /<dd>\d+\.\d:1<\/dd>/);
+  assert.ok(html.includes('&lt;b&gt;') && !html.includes('<b>'));
 });

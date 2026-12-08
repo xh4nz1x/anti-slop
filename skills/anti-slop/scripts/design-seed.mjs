@@ -2,7 +2,7 @@
 // Rolls a starting design direction from a random seed, so that separate builds do not converge on one look.
 // Colors follow a harmony scheme in OKLCH and text roles are adjusted until they pass contrast.
 // Offline, zero dependencies, Node >= 24.
-// Usage: node design-seed.mjs [--seed text] [--surface persuade|operate] [--brand #rrggbb] [--count n] [--json]
+// Usage: node design-seed.mjs [--seed text] [--surface persuade|operate] [--brand #rrggbb] [--count n] [--json] [--html file]
 import fs from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -43,15 +43,21 @@ export function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-export function hueOf(h) {
+export function oklchOf(h) {
   const [r, g, b] = channels(h);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360;
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
 }
+export const hueOf = (h) => oklchOf(h)[2];
+
+// A saturated mid-tone blue-violet: the range of the stock framework accents that ship when nobody chose a color.
+// Navy, pale tints and calmer blues fall outside it. slop-scan uses the same test.
+export const stockAccent = (L, C, H) => L >= 0.45 && L <= 0.75 && C >= 0.17 && H >= 258 && H <= 305;
 
 // Moves lightness away from the backgrounds until every ratio holds; falls back to black or white.
 function readable(L, C, H, against, ratio) {
@@ -147,7 +153,10 @@ export function roll(seed, { surface = 'persuade', brand } = {}) {
     link = dark ? readable(0.85, 0.13, lead, grounds, 4.5) : text;
     edge = dark ? accent : text;
   } else {
-    accent = readable(dark ? 0.76 : 0.57, dark ? r.between(0.13, 0.16) : r.between(0.17, 0.21), lead, grounds, 4.5);
+    let chroma = dark ? r.between(0.13, 0.16) : r.between(0.17, 0.21);
+    // Without a brand, a blue-violet accent is calmed so the seed never hands out the stock one.
+    if (!brand && lead >= 250 && lead <= 310) chroma = Math.min(chroma, 0.15);
+    accent = readable(dark ? 0.76 : 0.57, chroma, lead, grounds, 4.5);
     link = accent;
     edge = accent;
   }
@@ -187,13 +196,72 @@ const format = (d) => [
   ...Object.entries(d.direction).map(([k, v]) => `${k}: ${v}`),
 ].join('\n');
 
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ratio = (a, b) => `${(Math.floor(contrast(a, b) * 10) / 10).toFixed(1)}:1`;
+
+// One page with every concept side by side, so a person can choose a palette by looking at it.
+export function sheet(rolls) {
+  const card = (d, i) => {
+    const c = d.colors;
+    const vars = Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(';');
+    const checks = [['Text', c.text, c.bg], ['Muted text', c.muted, c.bg], ['Link', c.link, c.bg], ['Button label', c['on-accent'], c.accent], ['Text on block', c['on-block'], c.block]];
+    return `<section style="${vars}" aria-labelledby="c${i}">
+<h2 id="c${i}">Option ${String.fromCharCode(65 + i)}</h2>
+<p class="muted">${escapeHtml(d.scheme)}, ${escapeHtml(d.base)} base, seed ${escapeHtml(d.seed)}</p>
+<div class="surface"><p>Body text on a surface. Prices, dates and long names have to stay readable: 1 234,50 · 09:00–18:30.</p>
+<p class="muted">Muted text for captions and hints.</p>
+<p><a href="#c${i}">A link in running text</a></p>
+<span class="button">Primary action</span> <span class="field">Input value</span></div>
+<div class="block"><p>A large color area.</p><span class="dot" aria-hidden="true"></span></div>
+<ul class="swatches">${['bg', 'surface', 'text', 'accent', 'block', 'support'].map((k) => `<li><span style="background:${c[k]}"></span>${k} ${c[k]}</li>`).join('')}</ul>
+<dl>${checks.map(([name, a, b]) => `<dt>${name}</dt><dd>${ratio(a, b)}</dd>`).join('')}</dl>
+<p class="muted">${Object.entries(d.direction).map(([k, v]) => `${k}: ${escapeHtml(v)}`).join('<br>')}</p>
+</section>`;
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette options</title>
+<style>
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+section { background: var(--bg); color: var(--text); padding: 24px; min-width: 0; overflow-wrap: anywhere; }
+h1 { font-size: 20px; margin: 0; padding: 16px 24px; }
+h2 { font-size: 40px; line-height: 1.1; margin: 0; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.surface { background: var(--surface); border: 1px solid var(--line); padding: 16px; }
+.button, .field { display: inline-block; padding: 10px 16px; margin: 4px 0; }
+.button { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent-border); }
+.field { background: var(--bg); border: 1px solid var(--control-border); }
+.block { background: var(--block); color: var(--on-block); padding: 24px 16px; margin-block: 16px; }
+.dot { display: block; width: 48px; height: 8px; background: var(--support); }
+.swatches { list-style: none; padding: 0; font-size: 14px; }
+.swatches span { display: inline-block; width: 24px; height: 16px; margin-right: 8px; border: 1px solid var(--control-border); vertical-align: middle; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-variant-numeric: tabular-nums; }
+dd { margin: 0; }
+</style>
+</head>
+<body>
+<h1>Choose a palette</h1>
+<main>
+${rolls.map(card).join('\n')}
+</main>
+</body>
+</html>
+`;
+}
+
 function main(argv) {
   const o = { surface: 'persuade', count: 1 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') o.json = true;
-    else if (['--seed', '--surface', '--brand', '--count'].includes(a) && argv[i + 1] !== undefined) o[a.slice(2)] = argv[++i];
-    else if (a === '--help' || a === '-h') { console.log('Usage: node design-seed.mjs [--seed text] [--surface persuade|operate] [--brand #rrggbb] [--count 1-6] [--json]'); return 0; }
+    else if (['--seed', '--surface', '--brand', '--count', '--html'].includes(a) && argv[i + 1] !== undefined) o[a.slice(2)] = argv[++i];
+    else if (a === '--help' || a === '-h') { console.log('Usage: node design-seed.mjs [--seed text] [--surface persuade|operate] [--brand #rrggbb] [--count 1-6] [--json] [--html file]'); return 0; }
     else { console.error(`unknown or incomplete argument: ${a}`); return 1; }
   }
   const count = Number(o.count);
@@ -201,6 +269,7 @@ function main(argv) {
   const first = o.seed ?? randomBytes(4).toString('hex');
   try {
     const rolls = concepts(first, count, o);
+    if (o.html) fs.writeFileSync(o.html, sheet(rolls));
     console.log(o.json ? JSON.stringify(count === 1 ? rolls[0] : rolls, null, 2) : `${rolls.map(format).join('\n\n')}\n\nProportion: mostly --bg, one or two large --block areas, --accent only on actions. Buttons: --accent fill, --on-accent text, add a 1px --accent-border when it differs from --accent. Accent-colored text uses --link. --support is decoration, never text. On --block use --on-block. Status colors and hover states are yours to derive and check.`);
   } catch (e) { console.error(e.message); return 1; }
   return 0;
