@@ -172,7 +172,7 @@ test('A11Y-02: a :focus-visible rule in another file does not cover a removed ou
   assert.deepEqual(hits.map((f) => f.file), ['modal.css']);
 });
 
-test('an unreadable file gives exit code 3 and is listed in scanErrors', { skip: isRoot }, () => {
+test('an unreadable file gives exit code 3 and is listed in scanErrors', { skip: isRoot || process.platform === 'win32' }, () => {
   const dir = tmp({ 'a.css': '.a { color: red; }', 'b.css': '.b { color: blue; }' });
   fs.chmodSync(path.join(dir, 'b.css'), 0o000);
   try {
