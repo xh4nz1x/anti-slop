@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "creative-memory/feedback.schema.json",
+  "title": "Creative memory feedback record",
+  "description": "One piece of design feedback, stored as a line of .creative-memory/feedback.jsonl in the project.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "ts", "project", "scope", "type", "quote", "interpretation", "confidence", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^fb-[0-9]{8}-[a-z0-9]{6}$" },
+    "ts": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T" },
+    "project": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "scope": { "enum": ["component", "page", "project", "niche", "global", "tool"] },
+    "type": { "enum": ["positive", "negative", "correction", "preference", "design-decision", "tool-problem", "workflow-problem", "recurring-pattern"] },
+    "target": { "type": "string", "maxLength": 300, "description": "Element, selector or block the feedback is about." },
+    "page": { "type": "string", "maxLength": 300 },
+    "niche": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 },
+    "tool": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 },
+    "quote": { "type": "string", "minLength": 1, "maxLength": 2000, "description": "The user's own wording." },
+    "interpretation": { "type": "string", "minLength": 1, "maxLength": 2000, "description": "What the user means, in concrete design terms." },
+    "cause": { "type": "string", "maxLength": 2000 },
+    "desired": { "type": "string", "maxLength": 2000 },
+    "fix": { "type": "string", "maxLength": 2000, "description": "What was actually changed." },
+    "verification": { "type": "string", "maxLength": 2000, "description": "How the fix was checked and with what result." },
+    "confidence": { "enum": ["low", "medium", "high"] },
+    "status": { "enum": ["open", "applied", "verified", "rejected", "superseded"] },
+    "related": { "type": "array", "items": { "type": "string", "maxLength": 80 }, "maxItems": 50 },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 }, "maxItems": 20 },
+    "rule": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$", "description": "Catalog rule ID the feedback relates to." },
+    "evidence": { "type": "array", "items": { "type": "string", "maxLength": 500 }, "maxItems": 20, "description": "Screenshot paths, selectors, URLs of the local preview." },
+    "explicit": { "type": "boolean", "description": "The user asked for this in all future projects." }
+  }
+}

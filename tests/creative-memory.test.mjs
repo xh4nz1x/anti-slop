@@ -1,0 +1,214 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import {
+  globalDir, projectRoot, record, update, note, context, list, forget, candidates, propose, approve,
+  exportMemory, importMemory, doctor, findSecrets, validateSchema, loadSchema, initProject,
+} from '../skills/anti-slop/scripts/creative-memory.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CLI = path.join(ROOT, 'skills/anti-slop/scripts/creative-memory.mjs');
+const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+
+function setup() {
+  const home = tmp('cm-home-');
+  const env = { CREATIVE_MEMORY_HOME: path.join(home, 'mem') };
+  const proj = (name) => { const d = path.join(tmp('cm-proj-'), name); fs.mkdirSync(path.join(d, '.git'), { recursive: true }); return d; };
+  return { home, env, proj };
+}
+
+const base = { scope: 'component', type: 'negative', target: 'hero h1', quote: 'Заголовок слишком тонкий на фото', interpretation: 'Thin display weight loses contrast over the photo' };
+
+test('creative-memory: one store for every agent; CREATIVE_MEMORY_HOME overrides HOME', () => {
+  const home = tmp('cm-agents-');
+  const claude = { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, '.claude') };
+  const codex = { HOME: home, CODEX_HOME: path.join(home, '.codex') };
+  assert.equal(globalDir(claude), globalDir(codex));
+  assert.equal(globalDir(claude), path.join(home, '.creative-memory'));
+  assert.equal(globalDir({ HOME: home, CREATIVE_MEMORY_HOME: '/x/y' }), path.resolve('/x/y'));
+});
+
+test('creative-memory: project scope stays in its project; niche notes reach other projects as observations', () => {
+  const { env, proj } = setup();
+  const a = proj('barber-a'), b = proj('barber-b');
+  record({ ...base, tags: ['thin-hero-type'] }, { root: a, env });
+  record({ scope: 'niche', niche: 'barber', type: 'preference', quote: 'для барберов фото мастеров важнее интерьера', interpretation: 'Barber sites lead with the barbers, not the room' }, { root: a, env });
+  const cb = context({ root: b, env, niche: 'barber' });
+  assert.equal(cb.feedback.length, 0, 'project A feedback must not leak into project B');
+  assert.equal(cb.nicheObservations.length, 1);
+  assert.equal(cb.nicheObservations[0].project, 'barber-a');
+  assert.equal(context({ root: a, env }).feedback.length, 2);
+  assert.equal(cb.preferences.length, 0, 'niche notes are not global preferences');
+});
+
+test('creative-memory: positive feedback must name the element, not the whole site', () => {
+  const { env, proj } = setup();
+  const p = proj('site');
+  const good = { scope: 'component', type: 'positive', quote: 'Отлично получилось с фотографиями', interpretation: 'Tight crops on hands at work' };
+  assert.throws(() => record(good, { root: p, env }), /must name the element/);
+  assert.throws(() => record({ ...good, target: 'весь сайт' }, { root: p, env }), /must name the element/);
+  const r = record({ ...good, target: '.gallery img (crop)' }, { root: p, env });
+  assert.equal(r.record.type, 'positive');
+});
+
+test('creative-memory: global scope only with an explicit request; one case is not global', () => {
+  const { env, proj } = setup();
+  const p = proj('one');
+  const g = { scope: 'global', type: 'preference', quote: 'не люблю градиенты', interpretation: 'Avoid decorative gradients' };
+  assert.throws(() => record(g, { root: p, env }), /needs --explicit/);
+  record({ ...base }, { root: p, env });
+  assert.equal(context({ root: p, env }).preferences.length, 0);
+  record({ ...g, quote: 'во всех будущих проектах не используй градиенты', explicit: true }, { root: p, env });
+  const prefs = context({ root: p, env }).preferences;
+  assert.equal(prefs.length, 1);
+  assert.equal(prefs[0].text, 'Avoid decorative gradients');
+});
+
+test('creative-memory: schema validation rejects unknown types and fields', () => {
+  const { env, proj } = setup();
+  const p = proj('v');
+  assert.throws(() => record({ ...base, type: 'dislike' }, { root: p, env }), /type: must be one of/);
+  assert.throws(() => record({ ...base, mood: 'bad' }, { root: p, env }), /mood: unknown field/);
+  assert.throws(() => record({ ...base, interpretation: '' }, { root: p, env }), /interpretation: required/);
+  assert.throws(() => record({ ...base, rule: 'lay3' }, { root: p, env }), /rule: does not match/);
+  assert.deepEqual(validateSchema({ id: 'fb-20261217-abc123', ts: '2026-12-17T10:00:00Z', project: 'p', scope: 'page', type: 'negative', interpretation: 'x' }, loadSchema('observation')), []);
+});
+
+test('creative-memory: secrets and personal data are refused or masked; prices and retina names pass', () => {
+  const { env, proj } = setup();
+  const p = proj('s');
+  for (const bad of ['почта клиента ivan@example.ru', 'звонить +7 (912) 345-67-89', 'token: ghp_abcdefghijklmnopqrstuvwxyz1234', 'api_key=sk-live-abcdefghijklmnop1234', 'карта 4111 1111 1111 1111']) {
+    assert.throws(() => record({ ...base, quote: bad }, { root: p, env }), /refused/, bad);
+  }
+  const m = record({ ...base, quote: 'пишите на ivan@example.ru' }, { root: p, env, mask: true });
+  assert.match(m.record.quote, /\[redacted e-mail\]/);
+  assert.ok(!fs.readFileSync(path.join(p, '.creative-memory/feedback.jsonl'), 'utf8').includes('ivan@'));
+  assert.deepEqual(findSecrets('Набойки 1 200 ₽, с 10:00 до 20:00, файл hero@2x.png, артикул 2026-12-17'), []);
+});
+
+test('creative-memory: init keeps the project store out of Git', () => {
+  const { proj } = setup();
+  const p = proj('git');
+  fs.writeFileSync(path.join(p, '.gitignore'), 'node_modules/');
+  initProject(p);
+  initProject(p);
+  const gi = fs.readFileSync(path.join(p, '.gitignore'), 'utf8');
+  assert.equal(gi.match(/\.creative-memory\//g).length, 1, 'added once, after a missing trailing newline');
+  assert.match(gi, /node_modules\/\n\.creative-memory\//);
+  assert.equal(fs.readFileSync(path.join(p, '.creative-memory/.gitignore'), 'utf8').trim().split('\n').pop(), '*');
+});
+
+test('creative-memory: repeats across projects become a candidate, a single case does not', () => {
+  const { env, proj } = setup();
+  const [a, b] = [proj('a'), proj('b')];
+  record({ ...base, tags: ['thin-hero-type'], rule: 'TYP-04' }, { root: a, env });
+  assert.equal(candidates({ env }).length, 0, 'one observation is not a candidate');
+  assert.throws(() => propose('tag:thin-hero-type', { env }), /not a candidate/);
+  record({ ...base, tags: ['thin-hero-type'] }, { root: b, env });
+  const c = candidates({ env });
+  assert.deepEqual(c.map((x) => x.key), ['tag:thin-hero-type']);
+  assert.deepEqual(c[0].projects.sort(), ['a', 'b']);
+  assert.match(fs.readFileSync(path.join(env.CREATIVE_MEMORY_HOME, 'candidates.md'), 'utf8'), /tag:thin-hero-type \(new\)/);
+  // three repeats inside one project also count
+  for (let i = 0; i < 2; i++) record({ ...base, tags: ['cramped-footer'] }, { root: a, env });
+  assert.equal(candidates({ env }).length, 1);
+  record({ ...base, tags: ['cramped-footer'] }, { root: a, env });
+  assert.equal(candidates({ env }).length, 2);
+});
+
+test('creative-memory: propose → approve needs --confirm and a written rule; skill files stay untouched', () => {
+  const { env, proj } = setup();
+  for (const n of ['a', 'b']) record({ ...base, tags: ['thin-hero-type'] }, { root: proj(n), env });
+  const skillBefore = fs.readFileSync(path.join(ROOT, 'skills/anti-slop/SKILL.md'), 'utf8');
+  const empty = propose('tag:thin-hero-type', { env });
+  const text = fs.readFileSync(empty.file, 'utf8');
+  for (const h of ['## Problem', '## Evidence', '## Proposed rule', '## Rules it changes', '## Side effects', '## Eval scenario (draft)']) assert.ok(text.includes(h), h);
+  assert.throws(() => approve(empty.id, { env }), /explicit yes/);
+  assert.throws(() => approve(empty.id, { env, confirm: true }), /write the proposed rule first/);
+  const p = propose('tag:thin-hero-type', { env, rule: 'Display type over a photo: weight 500+ or a calm area behind it.', affects: ['TYP-04'] });
+  const r = approve(p.id, { env, confirm: true });
+  assert.match(r.rule, /weight 500\+/);
+  assert.throws(() => approve(p.id, { env, confirm: true }), /already approved/);
+  const ctx = context({ root: proj('c'), env });
+  assert.equal(ctx.approvedRules.length, 1);
+  assert.match(ctx.approvedRules[0].text, /weight 500\+/);
+  assert.equal(candidates({ env })[0].status, 'approved');
+  assert.equal(fs.readFileSync(path.join(ROOT, 'skills/anti-slop/SKILL.md'), 'utf8'), skillBefore);
+});
+
+test('creative-memory: update, note, forget', () => {
+  const { env, proj } = setup();
+  const p = proj('u');
+  const { record: r } = record({ ...base, tags: ['x'] }, { root: p, env });
+  update(r.id, { status: 'verified', fix: 'font-weight 500', verification: 'render-check 390/1440, contrast 7.1:1' }, { root: p });
+  assert.equal(list({ root: p, env, status: 'verified' }).length, 1);
+  assert.throws(() => update(r.id, { status: 'done' }, { root: p }), /status: must be one of/);
+  note('decisions', 'Антиква в заголовках, гротеск в тексте', { root: p });
+  assert.match(context({ root: p, env }).decisions, /Антиква/);
+  assert.throws(() => note('decisions', 'телефон +7 912 345 67 89', { root: p }), /refused/);
+  forget(r.id, { root: p, env });
+  assert.equal(list({ root: p, env }).length, 0);
+  assert.equal(list({ root: p, env, global: true }).length, 0, 'removed from global observations too');
+  assert.throws(() => forget(r.id, { root: p, env }), /no record/);
+});
+
+test('creative-memory: CLI persists between processes and refuses approve without --confirm', () => {
+  const { env, proj } = setup();
+  const p = proj('cli');
+  const run = (...args) => spawnSync(process.execPath, [CLI, ...args, '--project', p], { encoding: 'utf8', env: { ...process.env, ...env } });
+  const rec = run('record', '--scope', 'page', '--page', '/', '--type', 'correction', '--quote', 'кнопка теряется', '--interpretation', 'Primary button has too little contrast with the field', '--tags', 'weak-cta', '--json');
+  assert.equal(rec.status, 0, rec.stderr);
+  const id = JSON.parse(rec.stdout).record.id;
+  const ctx = run('context');
+  assert.equal(ctx.status, 0);
+  assert.match(ctx.stdout, /Primary button has too little contrast/);
+  assert.match(ctx.stdout, new RegExp(id));
+  const viaData = run('record', '--data', JSON.stringify({ ...base, tags: ['weak-cta'] }));
+  assert.equal(viaData.status, 0, viaData.stderr);
+  assert.equal(run('record', '--scope', 'global', '--type', 'preference', '--quote', 'q', '--interpretation', 'i').status, 1);
+  assert.equal(run('approve', 'pr-tag-weak-cta').status, 1);
+  assert.equal(run('frobnicate').status, 2);
+  assert.equal(run('doctor').status, 0);
+});
+
+test('creative-memory: export and import round trip skips invalid and sensitive rows', () => {
+  const { env, proj } = setup();
+  const p = proj('exp');
+  record({ ...base, tags: ['t'] }, { root: p, env });
+  record({ scope: 'global', type: 'preference', explicit: true, quote: 'всегда', interpretation: 'Always show prices' }, { root: p, env });
+  const bundle = exportMemory({ root: p, env });
+  bundle.global.observations.push({ id: 'fb-20261217-zzzzzz', ts: '2026-12-17T00:00:00Z', project: 'x', scope: 'page', type: 'negative', interpretation: 'mail me at a@b.com' });
+  const other = setup();
+  const q = other.proj('imp');
+  const r = importMemory(bundle, { root: q, env: other.env });
+  assert.equal(r.observations, 2);
+  assert.equal(r.preferences, 1);
+  assert.equal(r.feedback, 2);
+  assert.deepEqual(r.skipped, ['fb-20261217-zzzzzz']);
+  assert.equal(importMemory(bundle, { root: q, env: other.env }).observations, 0, 'import is idempotent');
+});
+
+test('creative-memory: doctor finds broken lines and planted secrets', () => {
+  const { env, proj } = setup();
+  const p = proj('doc');
+  record({ ...base }, { root: p, env });
+  assert.equal(doctor({ root: p, env }).ok, true);
+  fs.appendFileSync(path.join(p, '.creative-memory/feedback.jsonl'), '{broken\n');
+  const bad = JSON.stringify({ ...base, id: 'fb-20261217-aaaaaa', ts: '2026-12-17T00:00:00Z', project: 'doc', confidence: 'high', status: 'open', quote: 'ivan@example.ru' });
+  fs.appendFileSync(path.join(p, '.creative-memory/feedback.jsonl'), bad + '\n');
+  const d = doctor({ root: p, env });
+  assert.equal(d.ok, false);
+  assert.ok(d.problems.some((x) => /not valid JSON/.test(x)));
+  assert.ok(d.problems.some((x) => /secret or personal data/.test(x)));
+});
+
+test('creative-memory: project root is found from a subfolder', () => {
+  const { proj } = setup();
+  const p = proj('nested');
+  fs.mkdirSync(path.join(p, 'src/pages'), { recursive: true });
+  assert.equal(projectRoot(null, path.join(p, 'src/pages')), p);
+});

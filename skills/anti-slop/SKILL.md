@@ -44,6 +44,7 @@ Token discipline: every reference starts with a TL;DR block and a contents list.
 | Headlines, UI text, errors, empty states | `workflows/copy-review.md` |
 | iOS, Android, cross-platform, mobile web | `workflows/mobile-review.md` |
 | Dashboards, admin panels, data-heavy tools | `workflows/dashboard-review.md` |
+| User reacts to a design, project ends, "what have you learned" | `workflows/feedback.md` (local creative memory: record without asking; global rules only with the user's yes) |
 
 Lite mode skips workflows: use `references/quick-reference.md` §1–§6 as the procedure.
 

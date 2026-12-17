@@ -4,3 +4,4 @@ node_modules/
 anti-slop-shots/
 .anti-slop-cache/
 dist/
+.creative-memory/

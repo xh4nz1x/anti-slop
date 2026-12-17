@@ -59,4 +59,4 @@ After changes, take the same screenshots at the same widths and compare. Report 
 ## 7. Limits
 - This review cannot prove a design is beautiful; it can show whether decisions are deliberate, consistent and suited to the business.
 - Do not average the scores into one number for the user.
-- When the user disagrees with a judgment, record their view as feedback instead of arguing taste.
+- When the user disagrees with a judgment, record their view as feedback instead of arguing taste (`workflows/feedback.md`).

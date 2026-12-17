@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "creative-memory/observation.schema.json",
+  "title": "Creative memory cross-project observation",
+  "description": "A short copy of a feedback record in the global observations.jsonl, used only to find patterns across projects. It never acts as a rule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "ts", "project", "scope", "type", "interpretation"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^fb-[0-9]{8}-[a-z0-9]{6}$" },
+    "ts": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T" },
+    "project": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "scope": { "enum": ["component", "page", "project", "niche", "global", "tool"] },
+    "type": { "enum": ["positive", "negative", "correction", "preference", "design-decision", "tool-problem", "workflow-problem", "recurring-pattern"] },
+    "interpretation": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "desired": { "type": "string", "maxLength": 2000 },
+    "niche": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 },
+    "tool": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 }, "maxItems": 20 },
+    "rule": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$" },
+    "explicit": { "type": "boolean" }
+  }
+}
