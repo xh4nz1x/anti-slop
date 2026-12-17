@@ -1,0 +1,70 @@
+# Audit before the creative-system work (3.2.0 → 3.3.0)
+
+Date: 2026-12-17. Base: `main` at `fabd9a2`. Work branch: `feat/creative-system`.
+
+This file records the state of the repo before the creative-system changes and what happens to each part. The companion repo is site-builder; anti-slop does not depend on it.
+
+## 1. Current state
+
+| Area | State |
+|---|---|
+| Runtime | Node ≥ 24, no dependencies, no lockfile |
+| `npm run check` | validator + 162 `node:test` tests; 159 pass and 3 browser tests skip without Playwright; 162/162 pass with `ANTI_SLOP_PLAYWRIGHT_DIR` pointing at a Playwright install |
+| CI | `.github/workflows/ci.yml`, Node 24 and 26 on Linux: validator, tests, installer dry run. No Windows job |
+| Skill | `SKILL.md` 235 lines; 27 design references, 9 writing, 6 code; 9 design workflows, 4 writing, 4 code; 5 templates |
+| Catalog | `slop-catalog.md`, 248 IDs with Detect / Fix / OK when |
+| Scripts | `slop-scan`, `render-check` (Playwright optional), `design-seed`, `writing-scan`, `writing-compare`, `stack-scan`, `code-scan`, `version-audit` |
+| Evals | 21 behavior scenarios graded by hand; 61-text writing corpus (automated); 9 chat prompts (by hand); `triggers.json` with 28 queries (not used by any test) |
+| Installer | `install.sh` + `tools/agents.sh` + `agents.tsv` (25 agents, 5 with rules blocks). Idempotent rules block with markers, one-time `.bak`, `--dry-run`, refuses unbalanced markers |
+| Adapters | static snippets for Cursor, Windsurf, Copilot, generic AGENTS.md |
+
+## 2. Budgets that constrain the work
+
+- Lite set (`SKILL.md` + `quick-reference.md`) is about 7,670 of 8,000 estimated tokens. New routes in `SKILL.md` must replace text, not add it; most new material goes into references loaded on demand.
+- References need a TL;DR in the first 4 lines and `## Contents` past 120 lines.
+- `GLOBAL_RULES.md` ≤ 350 words.
+
+## 3. Gaps against the spec
+
+| Spec need | Today | Gap |
+|---|---|---|
+| Creative direction as a process with concrete outputs | `direction-and-modes.md` (5-line Direction, Taste brief, design seed), `craft.md`, concept round in `workflows/build-new.md` | No full direction package (moodboard, composition plan, asset, motion, UI, responsive direction); no visual identity method |
+| Composition library | `layout-and-composition.md` §6 lists a few patterns | No library with structure, strengths, limits, mobile adaptation |
+| Visual storytelling | not covered | new reference |
+| 3D and spatial design | only restrictive mentions (IMG-05, `motion.md` §12, `performance.md`, `landing-and-marketing.md` §12) | no guidance on when 3D is justified, which tool, fallbacks |
+| Images, generation, SVG | `imagery-and-icons.md` | needs an asset-direction method and a generation spec format |
+| Creative visual review | `critique-heuristics.md` (scores, personas) | no review that ties each judgment to evidence on 10 criteria |
+| Concepts that truly differ | instruction only | no mechanism checks that concepts differ beyond color |
+| Feedback memory | none (waivers → DESIGN.md is the only persisted signal) | memory store, CLI, schemas, recurrence detection, approval gate |
+| Agent commands and workflows | none | one source of command prompts, generated per agent |
+| Block version check | any existing block is replaced | refuse silent downgrade |
+| Windows | bash installer only | Node parts must be tested on Windows |
+
+## 4. Decisions per part
+
+| Part | Decision |
+|---|---|
+| Floor, catalog, scanners, writing and code modules | keep |
+| `direction-and-modes.md` | extend: route to the new direction references, require concepts to differ on named axes |
+| `layout-and-composition.md` | keep; the new composition library links from §6 instead of repeating it |
+| `imagery-and-icons.md`, `motion.md` | extend: asset direction and generation spec; scroll scenes and scene changes with conditions |
+| Absolute bans on 3D, WebGL, tilt, parallax | replace with reasoned rules: why, when unsuitable, alternatives, when acceptable |
+| `critique-heuristics.md` | keep; creative review is a new reference it links to |
+| `templates/design-direction.md` | extend into the full direction package; no second template |
+| New references | `art-direction.md`, `composition-library.md`, `visual-storytelling.md`, `3d-and-spatial.md`, `creative-review.md` |
+| New scripts | `concept-compare.mjs` (do concepts differ), `creative-memory.mjs` (memory CLI) |
+| New folders | `skills/anti-slop/commands/` (one source for agent commands), `skills/anti-slop/schemas/` |
+| Installer | extend: `--commands`, `--hooks` (project-level, opt-in), version check, Antigravity rules and workflows |
+| Removed | nothing |
+
+## 5. Shared source of truth with site-builder
+
+- anti-slop holds design rules, the creative direction process, creative review, concept comparison and the memory store.
+- site-builder holds site-specific work: niches, modes, previews, moodboards, its own research library, site QA. It links to anti-slop and keeps a short fallback for when anti-slop is not installed.
+- The dependency runs one way. Nothing in anti-slop reads site-builder files.
+
+## 6. Risks
+
+- Lite budget is nearly full (§2).
+- Behavior evals for Codex, Antigravity, Gemini CLI, Cursor, Windsurf and OpenCode cannot run on this machine: none of those CLIs is installed. File-layout tests and documented manual checks will cover them until they are.
+- `render-check` and the new browser scripts need Playwright; tests skip without it and must say so.
