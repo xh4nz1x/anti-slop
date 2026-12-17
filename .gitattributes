@@ -1,0 +1,5 @@
+# LF everywhere, also on Windows checkouts: the validator, install.sh and SKILL.md frontmatter expect it.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
