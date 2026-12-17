@@ -79,7 +79,7 @@ Rules:
 
 ## 10. Motion
 - One authored entrance (hero settle 400–800ms, ≤ 8–12px rise) or none; content visible without JS.
-- No fade-in on every section, no parallax text, no scroll-jacking, no marquee logos, no auto-rotating testimonials, no cursor followers.
+- No fade-in on every section, no parallax text, no marquee logos, no auto-rotating testimonials, no cursor followers. An authored scroll scene is a Direction moment with conditions (`motion.md` §12), not a default.
 - Product demos: user-controlled (play/pause), captions, reduced-motion still frame.
 
 ## 11. SEO & sharing
@@ -90,7 +90,7 @@ Rules:
 ## 12. Business-type notes
 - **Software/SaaS**: product-first hero, docs and changelog links, real integrations, pricing transparency. Dark/tech effects only if the product's world is technical, and still restrained.
 - **Service (agency, clinic, law, trades)**: who you are, what you do, proof (work samples, credentials that exist), process, prices or ranges, contact options, location/hours.
-- **Place (café, shop, venue, hotel)**: photography of the real place, hours, address, menu/prices, booking; no WebGL, no dark tech heroes, no shaders.
+- **Place (café, shop, venue, hotel)**: photography of the real place, hours, address, menu/prices, booking; no decorative shaders or dark tech heroes. 3D only to move through the real space (a venue tour, a site plan), with a photo fallback.
 - **Physical product**: big real product photography, specs table, price, shipping/returns, reviews (real).
 - **Personal/portfolio**: the work leads from the first viewport; minimal chrome.
 - **Event**: date, place, price, schedule, speakers (real), registration; "to be announced" slots for unknowns.

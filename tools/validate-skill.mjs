@@ -101,6 +101,19 @@ if (path.resolve(SKILL) === path.join(ROOT, 'skills', 'anti-slop')) {
   if (pkg.license !== 'SEE LICENSE IN LICENSE') err(`package.json license is "${pkg.license}", expected "SEE LICENSE IN LICENSE"`);
 }
 
+// 4b2. Visual catalog rules explain themselves: every Reflex or Taste entry in the visual categories says when the
+// pattern is legitimate ("OK when") or why it never is ("No exception"), so a ban never replaces a design decision.
+const catalog = path.join(SKILL, 'references', 'slop-catalog.md');
+if (fs.existsSync(catalog)) {
+  const VISUAL = new Set(['COL', 'TYP', 'CMP', 'LAY', 'IMG', 'MOT', 'PAGE']);
+  for (const block of read(catalog).split(/\n(?=\*\*[A-Z0-9]+-\d+ · )/).slice(1)) {
+    const m = block.match(/^\*\*([A-Z0-9]+)-(\d+) · ([FRT]) · /);
+    if (!m || !VISUAL.has(m[1]) || m[3] === 'F') continue;
+    const body = block.split('\n\n')[0];
+    if (!/OK when|No exception/.test(body)) err(`references/slop-catalog.md: ${m[1]}-${m[2]} needs "OK when: …" or "No exception: …"`);
+  }
+}
+
 // 4c. stack-specific-tells must carry review dates; warn when older than 12 months
 const stacks = path.join(SKILL, 'references', 'stack-specific-tells.md');
 if (fs.existsSync(stacks)) {

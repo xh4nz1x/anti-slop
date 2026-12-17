@@ -108,7 +108,7 @@ Moments:   1–2 places allowed richer color, material or motion.
 Signature: one small, repeatable, product-specific detail.
 ```
 
-For a new visual direction, get taste from outside your defaults first: the user's references and palette choice (`references/direction-and-modes.md` §1), then `references/craft.md` and one revision round on a screenshot.
+For a new visual direction, get taste from outside your defaults first: the user's references and palette choice (`references/direction-and-modes.md` §1), then `references/craft.md` and one revision round on a screenshot. New site or product: build the direction package and, for options, 2–3 concepts that differ beyond palette (`references/art-direction.md`, check with `scripts/concept-compare.mjs`).
 
 Chrome stays quiet; richness goes into the moments. Use the existing brand and design system when they are real and coherent (DESIGN.md > this skill's defaults). Don't invent a new identity to look different. Don't replace removed decoration with new decoration. Finish with the swap test: if a competitor's name fits, push the Direction harder.
 
@@ -198,6 +198,10 @@ You're about to: write a stat you weren't given · add a testimonial · put a pi
 | Pattern catalog with IDs, tiers, fixes, exceptions | `references/slop-catalog.md` |
 | Direction, character, world, surface modes, variety | `references/direction-and-modes.md` |
 | Type scale, color proportion, grid, rhythm, revision round (Standard/Deep) | `references/craft.md` |
+| Direction package, visual identity, concept rounds | `references/art-direction.md` |
+| Composition forms; page as a sequence of screens | `references/composition-library.md`, `references/visual-storytelling.md` |
+| When 3D is justified, tools, fallbacks | `references/3d-and-spatial.md` |
+| Creative visual review with evidence (10 criteria) | `references/creative-review.md` |
 | Spacing, radius, elevation, z-index, density, token file | `references/tokens-and-systems.md` |
 | Color roles, OKLCH ramps, accent, gradients, data colors | `references/color.md` |
 | Fonts, scales, tracking, measure, numerals, loading, scripts | `references/typography.md` |

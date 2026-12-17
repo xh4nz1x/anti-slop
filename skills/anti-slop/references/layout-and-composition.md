@@ -59,6 +59,7 @@ Choose by content:
 - **List with detail**: features as plain rows with one sentence each.
 - **Master–detail**: apps with collections.
 - **Bento**: only for dashboards with real widgets or genuinely varied media; with clear hierarchy.
+More forms with structure, strengths, limits and phone behavior: `composition-library.md`.
 Centered stacks: for short single-focus moments (empty states, short hero without visual, closing CTA). Long headlines and paragraphs align left.
 
 ## 7. Alignment

@@ -49,7 +49,7 @@
 - Animate compositor-friendly properties only (see `motion.md`).
 - `backdrop-filter` and large `filter: blur()` are expensive, especially on mobile and Safari; limit count and size; never animate them on large areas.
 - Box-shadows on hundreds of list items cost paint; use borders in dense lists.
-- WebGL/shader backgrounds: one context max per view, pause when off-screen or tab hidden, disable under reduced motion and on low-power devices; never on content-first sites (cafés, docs, shops).
+- WebGL/shader scenes: one context max per view, pause when off-screen or tab hidden, disable under reduced motion and on low-power devices, fall back to a poster image when the context fails. Decorative shader backgrounds don't belong on content-first sites (cafés, docs, shops); a 3D scene that shows the product or place can (`3d-and-spatial.md`).
 - `content-visibility: auto` on long pages.
 
 ## 7. Perceived performance

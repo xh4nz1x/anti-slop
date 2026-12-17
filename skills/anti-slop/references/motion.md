@@ -116,9 +116,23 @@ Exit ≈ 60–75% of enter. Larger distance → slightly longer; small elements 
 - Scroll-driven animations (`animation-timeline: view()/scroll()`) for progress indicators or one authored moment; feature-detect; never for essential content visibility.
 - Linear() easing for spring-like curves in CSS when needed.
 
-## 12. Banned by default
-Looping pulse/ping/breathing glows; shimmer on static content; floating/bobbing elements; marquee logo walls; auto-advancing carousels/tabs; parallax text; scroll-jacking/smooth-scroll hijack libraries; card tilt/3D hover; magnetic buttons; cursor trails; typing-effect headlines; counters animating invented numbers; text scramble/glitch; hue cycling; confetti on routine actions; `transition: all`; animating layout properties; `scale(0)` entrances.
-Exceptions require a Direction "moment" and a written waiver.
+## 12. Off by default, and when they are right
+These are off by default because they are the usual way motion becomes noise. Each can be right when the Direction names it as a moment and the conditions hold.
+
+| Pattern | Why it is off by default | When it is right | How to do it well |
+|---|---|---|---|
+| Looping pulse, glow, shimmer, floating | motion without change pulls attention from content, drains battery | live data or recording state; an ambient scene the user can pause | one element, slow, stops under reduced motion, pause control past 5 s |
+| Marquee, auto-advancing carousel | moves content away while it's being read | a decorative strip that carries no information | pausable, pauses on hover and focus, static under reduced motion |
+| Parallax | strains reading; nausea for some users | depth between image layers on a showcase screen | move images, never text; ≤ 10–20% speed difference; off under reduced motion |
+| Pinned scroll scenes, smooth-scroll libraries | take control of scroll speed, break find-in-page and keyboard | storytelling and showcase pages with an authored sequence (`visual-storytelling.md`) | native scroll drives the scene; skip link; ≤ 1–2 pinned sequences per page; static stacked version under reduced motion and on low-power devices |
+| Card tilt, 3D hover, magnetic buttons, cursor trails | gimmicks that repeat everywhere | one object the visitor inspects (a product, a physical card) | only on that object, pointer-fine devices, subtle angles (≤ 6°) |
+| Typing headlines, text scramble | delay reading | none on content; a short brand moment on an Experience page | final text present in the DOM from the start |
+| Counters | usually animate invented numbers | a real, sourced number counted once | short, once, static under reduced motion |
+| Hue cycling, confetti | noise | a real celebration (first order, finished onboarding) | once, short |
+| `transition: all`, layout properties, `scale(0)` | performance and jank | never | transform/opacity, start at 0.9–0.95 |
+
+### Scroll-linked scenes
+For a scene change driven by scroll: prefer CSS `animation-timeline: view()` or a small library over hijacking the wheel; keep text static and readable at every point; make each state of the scene meaningful as a still; test with keyboard (Page Down, Space) and find-in-page; measure frame time on a phone.
 
 ## 13. Review format
 Report motion fixes as a table:

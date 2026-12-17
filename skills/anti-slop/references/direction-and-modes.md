@@ -37,7 +37,7 @@ Rules: chrome stays quiet; richness concentrates in the moments. The signature i
 
 **Memorable move** (Persuade and Experience): clean is the minimum, not the goal. Commit to one large, visible decision taken from the product itself: a composition built around its real object, an oversized type or color treatment from its world, or a working demo of what the visitor wants to do. A small detail such as one tag or badge is a signature, not this. It must help the visitor and survive on a phone. Operate surfaces don't need it, but should not fall back to unstyled gray tables either (§5).
 
-How to execute scale, color proportion, grid, rhythm and tension: `references/craft.md`.
+How to execute scale, color proportion, grid, rhythm and tension: `references/craft.md`. The full direction package (moodboard, composition plan, asset, motion, UI and responsive direction), the visual identity method and concept rounds: `references/art-direction.md`. Page as a sequence of screens: `references/visual-storytelling.md`.
 
 **Template test** at the end: swap the product name for a competitor's. If the screen still fits, push the direction harder (world, signature, copy).
 
@@ -86,7 +86,8 @@ Agents converge on the same page: the same brief gets the same palette, hero and
 
 Also:
 - Choose the hero shape from content: **product-first** (real UI dominant), **split** (text + visual ≥ half width), **statement** (type-led, short), **scene** (one full-bleed image with calm area for the headline), **editorial** (article-like), **proof-first** (a real result/number with source), **interactive** (a working mini demo).
-- Choose section forms from content: table, timeline, annotated screenshot, before/after, single big example, FAQ, quote with context, steps, comparison, map, changelog, not "3 cards" by default.
+- Choose section forms from content: table, timeline, annotated screenshot, before/after, single big example, FAQ, quote with context, steps, comparison, map, changelog, not "3 cards" by default (`composition-library.md`).
+- Concepts in a concept round differ in composition, type character, material, graphic language, density, hero, content presentation and metaphor, not in palette alone (`art-direction.md` §6); check with `scripts/concept-compare.mjs`.
 - If you've built pages in this project before, don't repeat the last layout shape. If the user wants a consistent family, vary within the system instead.
 
 ## 7. Respecting existing systems

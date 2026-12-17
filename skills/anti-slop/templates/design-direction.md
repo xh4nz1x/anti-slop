@@ -26,3 +26,18 @@ Material inventory: real = <…>; absent = <…> (needed content becomes a slot 
 Visitor needs: <what they came for; each present in the build>
 Memorable move (Persuade/Experience): <one large product-specific decision>
 Assumptions stated: <…>
+
+Direction package (new site or product, major redesign; `references/art-direction.md` §4). Values, not moods:
+```
+Brief:        goal, audience, scenarios, content real/missing, constraints, how success is checked
+Idea:         <business fact> → <visual mechanism> → <where it shows>
+Moodboard:    6–12 references, each: property to take / what not to take
+Color:        roles and amounts (field, ink, accent, semantic) in OKLCH; contrast pairs; how sections change
+Type:         display + text families and why; scale steps; weights; numerals; Cyrillic check
+Composition:  storyboard, one line per screen: beat · question · form · density · transition · phone
+Assets:       per picture role: source, style, crop rules, placement, count (imagery-and-icons.md §10)
+Motion:       moments, triggers, durations, easing; reduced-motion version
+UI:           buttons, inputs, cards, nav, focus and states in this language; radius, borders, elevation
+Responsive:   per screen at 390 px: order, crop, what collapses or disappears
+Concepts:     if a round was run: how they differed (8 axes), concept-compare result, which was chosen and why
+```

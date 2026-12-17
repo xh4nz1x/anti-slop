@@ -8,7 +8,7 @@
 > - License and credit every asset; real customer logos only with permission.
 
 ## Contents
-1. Icons · 2. Picture strategy · 3. Screenshots & product visuals · 4. Photography · 5. Illustration · 6. Generated images · 7. Logos & marks · 8. Alt text · 9. Checklist
+1. Icons · 2. Picture strategy · 3. Screenshots & product visuals · 4. Photography · 5. Illustration · 6. Generated images · 7. Logos & marks · 8. Alt text · 9. Checklist · 10. Asset direction · 11. Photo work · 12. Generation spec · 13. Authored SVG · 14. Provenance
 
 ## 1. Icons
 - One set (Lucide, Phosphor, Heroicons, Material Symbols, SF Symbols…). Keep the project's existing set; don't switch for taste.
@@ -77,3 +77,49 @@ Process: image generation costs money, show prompt, model and size, and ask befo
 - [ ] Generated images: no text, matched palette/edges, not used as factual depiction.
 - [ ] All assets licensed/credited; logos only with permission.
 - [ ] Alt text meaningful or empty for decoration.
+
+## 10. Asset direction
+Write it before collecting or making any image. One block per picture role:
+```
+Role:        hero object | place | people | process | catalog item | texture | diagram
+Source:      client material | new shoot | licensed stock | generated | rendered | drawn
+Style:       light, palette, depth of field, angle, background, grading (one for the whole site)
+Crop rules:  desktop ratio, phone ratio, where the subject sits, safe area for text
+Placement:   which screen, size on screen at 1440 and 390, what overlaps it
+Count:       how many are needed; what happens if fewer exist
+```
+Priority of sources: the client's own material, a commissioned shoot, licensed stock that fits the style, generation for non-factual scenes, a drawn diagram. Absent material becomes a sized slot or marked sample (SKILL.md §8), never a random picture.
+
+## 11. Photo work
+- **Selection:** pick for subject and light first, resolution second. Reject images whose grading can't be matched.
+- **Crop:** art-direct per breakpoint with `<picture>`; set `object-position` on the subject; check the crop at 390 and 1440.
+- **Composition:** leave a calm area where text sits; horizon and subject on thirds or deliberately centred; consistent camera height across a set.
+- **Grading:** one temperature and contrast for the set; adjust outliers or drop them.
+- **Optimisation:** AVIF/WebP with JPEG fallback, `srcset` up to 2× the displayed width, `width`/`height` set, `fetchpriority="high"` for the LCP image, `loading="lazy"` below the fold.
+
+## 12. Generation spec
+Generate only when a real photo is impossible or the scene is not a factual claim, and only after writing the spec. Ask before spending money.
+```
+Purpose:     what the image must do on this screen
+Subject:     the object or scene in one plain sentence
+Setting:     place, time of day, season
+Light:       direction, softness, temperature
+Palette:     hex/OKLCH from the page tokens; background colour to blend into
+Style:       one: product photo, macro, architectural photo, matte render, painted, line engraving
+Composition: subject position, empty area for text (side and size), camera angle and lens feel
+Ratio/size:  per breakpoint, about 2× display size
+Exclude:     text, letters, logos, UI, watermarks, extra hands and faces, brand marks of others
+Use:         decorative or illustrative; never as the client's real product, staff, customers or premises
+```
+Generate 2–4 candidates, check them at display size on the actual page, fix the prompt rather than rerolling. Label generated images in the asset list.
+
+## 13. Authored SVG
+Allowed and encouraged when it carries meaning: diagrams, maps, technical drawings, pictograms for product concepts, patterns derived from the identity, line illustrations in one consistent style.
+- Not as filler for empty space, and not people or devices drawn from primitives (IMG-15).
+- One stroke weight and palette from tokens; `viewBox` set; text as real text where possible; `aria-hidden` for decoration, a title and description for meaningful figures.
+- Check at full size and at 390 px.
+
+## 14. Provenance
+- Keep an asset list: file, source, licence or permission, author, generated or not.
+- Images found on reference sites are for analysis only; never ship them, their logos or their illustrations in a client project.
+- Download assets from the original licensed source; don't hotlink.
