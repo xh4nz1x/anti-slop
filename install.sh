@@ -73,7 +73,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 if [[ $NO_GLOBAL_RULES -eq 1 ]]; then WANT_SKILL=1; WANT_RULES=1; fi
-if [[ $WANT_SKILL -eq 0 && $WANT_RULES -eq 0 && $WANT_COMMANDS -eq 0 && $WANT_HOOKS -eq 0 ]]; then WANT_SKILL=1; fi
+if [[ $WANT_SKILL -eq 0 && $WANT_RULES -eq 0 ]]; then WANT_SKILL=1; fi   # --commands and --hooks add to the skill
 if [[ $WANT_COMMANDS -eq 1 || $WANT_HOOKS -eq 1 ]] && ! command -v node >/dev/null 2>&1; then
   echo "--commands and --hooks need Node.js 24+ (not found); the skill and rules do not." >&2; exit 1
 fi

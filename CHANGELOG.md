@@ -13,7 +13,7 @@ Creative memory
 - `workflows/feedback.md` and six agent-neutral commands in `commands/`.
 
 Agents and install
-- `install.sh --commands` renders the commands for Claude Code, Gemini CLI, OpenCode, Cursor, Windsurf and Antigravity; `--hooks` adds a SessionStart hook to the project's Claude Code settings. Reinstalling is idempotent, older copies are updated and newer ones are not downgraded; `uninstall.sh` removes only what was added.
+- `install.sh --commands` renders the commands for Claude Code, Gemini CLI, OpenCode, Cursor, Windsurf and Antigravity; `--hooks` adds a SessionStart hook to the project's Claude Code settings; both add to the skill install rather than replace it. Reinstalling is idempotent, older copies are updated and newer ones are not downgraded; `uninstall.sh` removes only what was added.
 - `docs/compatibility.md`: what each agent gets and what has been checked (file tests only; no agent was run live).
 - CI installs Chromium for browser tests and runs the Node parts on Windows. `playwright` and `axe-core` are dev dependencies; the skill still has no runtime dependencies.
 

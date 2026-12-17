@@ -128,14 +128,14 @@ test('adapters: versions compare numerically; Windows home works without HOME', 
   assert.equal(expandHome('{cfg}/opencode/commands', { HOME: '/h' }), path.join('/h', '.config') + '/opencode/commands');
 });
 
-test('install.sh --commands --hooks twice: identical files; uninstall leaves only the user settings', NO_BASH, () => {
+test('install.sh --commands --hooks (skill implied) twice: identical files; uninstall leaves only the user settings', NO_BASH, () => {
   const t = tmp('ad-inst-');
   const home = path.join(t, 'home'), proj = path.join(t, 'proj');
   fs.mkdirSync(path.join(proj, '.claude'), { recursive: true }); fs.mkdirSync(home);
   const userSettings = { permissions: { allow: ['Bash(ls)'] } };
   fs.writeFileSync(path.join(proj, '.claude/settings.json'), JSON.stringify(userSettings));
   const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: '' };
-  const run = () => spawnSync('bash', [path.join(ROOT, 'install.sh'), '--agent', 'claude,gemini,antigravity,windsurf,opencode,cursor', '--local', '--commands', '--hooks', '--skill', '--project', proj], { env, encoding: 'utf8' });
+  const run = () => spawnSync('bash', [path.join(ROOT, 'install.sh'), '--agent', 'claude,gemini,antigravity,windsurf,opencode,cursor', '--local', '--commands', '--hooks', '--project', proj], { env, encoding: 'utf8' });
   const snap = () => spawnSync('bash', ['-c', `cd "${t}" && find . -type f | sort | xargs sha256sum`], { encoding: 'utf8' }).stdout;
   assert.equal(run().status, 0);
   const a = snap();
