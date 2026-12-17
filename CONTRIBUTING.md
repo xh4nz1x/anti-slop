@@ -9,6 +9,7 @@
 - Rules are not taste bans. Each catalog entry needs *Detect*, *Fix* and *OK when* (the legitimate exception).
 - Write rules in your own words; don't paste text from other projects.
 - Contributions are accepted under the project license; see "Contributions and licensing" below.
+- The skill has no runtime dependencies. `npm ci` installs the dev dependencies (`playwright`, `axe-core`) for the browser tests; run `npx playwright install chromium` once. Without a browser those tests are skipped, not failed.
 
 ## Adding a scanner rule
 1. Add the catalog entry to `references/slop-catalog.md` (new ID in the right category, tier, detect/fix/exception).

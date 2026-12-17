@@ -8,7 +8,7 @@ This file records the state of the repo before the creative-system changes and w
 
 | Area | State |
 |---|---|
-| Runtime | Node ≥ 24, no dependencies, no lockfile |
+| Runtime | Node ≥ 24, no runtime dependencies; `playwright` and `axe-core` are dev dependencies for browser tests (added during this work) |
 | `npm run check` | validator + 162 `node:test` tests; 159 pass and 3 browser tests skip without Playwright; 162/162 pass with `ANTI_SLOP_PLAYWRIGHT_DIR` pointing at a Playwright install |
 | CI | `.github/workflows/ci.yml`, Node 24 and 26 on Linux: validator, tests, installer dry run. No Windows job |
 | Skill | `SKILL.md` 235 lines; 27 design references, 9 writing, 6 code; 9 design workflows, 4 writing, 4 code; 5 templates |

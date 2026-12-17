@@ -18,5 +18,9 @@
     "scan": "node skills/anti-slop/scripts/slop-scan.mjs",
     "check": "npm run validate && npm test",
     "zip": "node tools/pack.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.0"
   }
 }
