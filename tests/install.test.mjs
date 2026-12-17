@@ -28,7 +28,7 @@ test('install.sh installs for every agent in agents.tsv and uninstall.sh removes
   assert.equal(left, '');
 });
 
-test('install.sh rejects unknown agents', () => {
+test('install.sh rejects unknown agents', { skip: process.platform === 'win32' }, () => {
   const r = spawnSync('bash', [path.join(ROOT, 'install.sh'), '--agent', 'nope', '--dry-run'], { encoding: 'utf8' });
   assert.notEqual(r.status, 0);
 });

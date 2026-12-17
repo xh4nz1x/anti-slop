@@ -71,5 +71,18 @@ if [[ $DO_SKILL -eq 1 && "$SCOPE" != "global" ]]; then
     if [[ -f "$f" ]] && grep -q 'anti-slop' "$f"; then rm_path "$f"; fi
   done
 fi
+# Commands and the Claude Code hook made by install.sh --commands / --hooks (files carry an anti-slop marker).
+if [[ $DO_SKILL -eq 1 ]]; then
+  if command -v node >/dev/null 2>&1; then
+    nflags=(); [[ $DRY -eq 1 ]] && nflags+=(--dry-run)
+    while IFS=$'\t' read -r agent _; do
+      [[ "$SCOPE" != "local" ]] && { node "$ROOT/tools/adapters.mjs" remove-commands --agent "$agent" --scope global "${nflags[@]}" || FAILED=1; }
+      [[ "$SCOPE" != "global" ]] && { node "$ROOT/tools/adapters.mjs" remove-commands --agent "$agent" --scope local --project "$PROJECT" "${nflags[@]}" || FAILED=1; }
+    done < <(node "$ROOT/tools/adapters.mjs" targets)
+    [[ "$SCOPE" != "global" ]] && { node "$ROOT/tools/adapters.mjs" remove-hooks --project "$PROJECT" "${nflags[@]}" || FAILED=1; }
+  else
+    say "  note: Node.js not found; commands and hooks from --commands/--hooks (if any) were not removed."
+  fi
+fi
 if [[ $FAILED -ne 0 ]]; then echo "Finished with errors." >&2; exit 1; fi
 echo "Done."

@@ -3,7 +3,7 @@
 # the short standing rules from GLOBAL_RULES.md (a managed block in the agent's instructions file).
 # Agent paths live in agents.tsv (one row per agent); edit it to add an agent.
 # Usage: bash install.sh [--agent ID[,ID…]|all|auto] [--global|--local|--both] [--skill|--rules|--all|--no-global-rules]
-#        [--link] [--force] [--dry-run] [--project DIR] [--list]
+#        [--commands] [--hooks] [--link] [--force] [--dry-run] [--project DIR] [--list]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,7 +13,7 @@ RULES_SRC="$ROOT/GLOBAL_RULES.md"
 # shellcheck source=tools/agents.sh
 . "$ROOT/tools/agents.sh"
 AGENTS="auto"; SCOPE="global"; MODE="copy"; FORCE=0; DRY=0; PROJECT="$PWD"; LIST_ONLY=0
-WANT_SKILL=0; WANT_RULES=0; NO_GLOBAL_RULES=0
+WANT_SKILL=0; WANT_RULES=0; NO_GLOBAL_RULES=0; WANT_COMMANDS=0; WANT_HOOKS=0
 
 usage() {
   cat <<'USAGE'
@@ -29,6 +29,11 @@ anti-slop installer
   --all          skill and rules
   --no-global-rules
                  skill, plus rules in the project only; user-level instruction files are not touched
+  --commands     also install the creative-memory commands in each agent's own format
+                 (Claude Code, Gemini CLI, OpenCode, Cursor, Windsurf, Antigravity; see docs/compatibility.md)
+  --hooks        Claude Code, project only: a SessionStart hook in .claude/settings.json that prints
+                 the creative memory at the start of a session (merged, backed up, no duplicates).
+                 User-level settings are never changed here: run node tools/adapters.mjs hooks --global
 
   --link         symlink the skill instead of copying (updates with git pull)
   --force        overwrite an existing skill install
@@ -41,6 +46,7 @@ Examples
   bash install.sh --agent claude,codex,antigravity --all
   bash install.sh --agent claude --rules --dry-run      # preview the change to ~/.claude/CLAUDE.md
   bash install.sh --agent zcode,dsh --local             # this project only
+  bash install.sh --agent claude,gemini --local --commands --hooks
 Universal alternative for the skill: npx skills add xh4nz1x/anti-slop
 USAGE
 }
@@ -55,6 +61,8 @@ while [[ $# -gt 0 ]]; do
     --rules) WANT_RULES=1; shift ;;
     --all) WANT_SKILL=1; WANT_RULES=1; shift ;;
     --no-global-rules) NO_GLOBAL_RULES=1; shift ;;
+    --commands) WANT_COMMANDS=1; shift ;;
+    --hooks) WANT_HOOKS=1; shift ;;
     --link) MODE="link"; shift ;;
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
@@ -65,7 +73,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 if [[ $NO_GLOBAL_RULES -eq 1 ]]; then WANT_SKILL=1; WANT_RULES=1; fi
-if [[ $WANT_SKILL -eq 0 && $WANT_RULES -eq 0 ]]; then WANT_SKILL=1; fi
+if [[ $WANT_SKILL -eq 0 && $WANT_RULES -eq 0 && $WANT_COMMANDS -eq 0 && $WANT_HOOKS -eq 0 ]]; then WANT_SKILL=1; fi
+if [[ $WANT_COMMANDS -eq 1 || $WANT_HOOKS -eq 1 ]] && ! command -v node >/dev/null 2>&1; then
+  echo "--commands and --hooks need Node.js 24+ (not found); the skill and rules do not." >&2; exit 1
+fi
+OUR_VERSION="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$ROOT/package.json" | head -1)"
 
 [[ -f "$SRC/SKILL.md" ]] || { echo "Cannot find $SRC/SKILL.md (run from the repository)." >&2; exit 1; }
 [[ -f "$TABLE" ]] || { echo "Cannot find $TABLE" >&2; exit 1; }
@@ -107,7 +119,16 @@ install_skill() {
   [[ "$DONE" == *$'\n'"$dest"$'\n'* ]] && { say "  = $dest (already done)"; return; }
   DONE="$DONE$dest"$'\n'
   if [[ -e "$dest" || -L "$dest" ]]; then
-    if [[ $FORCE -eq 1 ]]; then run rm -rf "$dest"; else say "  skip $dest (exists; use --force to overwrite)"; return; fi
+    if [[ $FORCE -eq 1 ]]; then run rm -rf "$dest"
+    elif [[ -L "$dest" ]]; then say "  = $dest (symlink; follows its source)"; return
+    else
+      local have; have="$(skill_version "$dest/SKILL.md")"
+      if [[ -z "$have" ]]; then say "  skip $dest (exists, not a recognizable anti-slop copy; use --force to overwrite)"; return; fi
+      if [[ "$have" == "$OUR_VERSION" ]]; then say "  = $dest (v$have, up to date)"; return; fi
+      if ver_gt "$have" "$OUR_VERSION"; then say "  skip $dest (v$have is newer than v$OUR_VERSION; not downgrading, --force to replace)"; return; fi
+      say "  update $dest: v$have → v$OUR_VERSION"
+      run rm -rf "$dest"
+    fi
   fi
   run mkdir -p "$parent"
   if [[ "$MODE" == "link" ]]; then run ln -s "$SRC" "$dest"; else run cp -R "$SRC" "$dest"; fi
@@ -137,6 +158,12 @@ write_rules() { # file
   fi
   block="$(build_block "$note")"
   if [[ -f "$real" ]] && grep -q $'\r$' "$real"; then sed 's/$/\r/' "$block" >"$block.crlf"; block="$block.crlf"; fi
+  if has_block "$real" && [[ $FORCE -eq 0 ]]; then
+    local have; have="$(block_version "$real")"
+    if [[ -n "$have" ]] && ver_gt "$have" "$OUR_VERSION"; then
+      say "  skip $target (rules block v$have is newer than v$OUR_VERSION; not downgrading, --force to replace)"; return
+    fi
+  fi
   if has_block "$real"; then
     awk -v b="$BEGIN_MARK" -v e="$END_MARK" -v blk="$block" '
       index($0,b)==1 { inb=1; if (!done) { while ((getline l < blk) > 0) print l; done=1 } next }
@@ -191,8 +218,23 @@ copy_rule() { # src dest
   if [[ -e "$2" && $FORCE -eq 0 ]]; then say "  skip $2 (exists)"; else run cp "$1" "$2"; say "  ✔ $2"; fi
 }
 
-what="skill"
-if [[ $WANT_RULES -eq 1 ]]; then what="rules"; [[ $WANT_SKILL -eq 1 ]] && what="skill+rules"; fi
+install_commands() { # agent scope skill-dir
+  local flags=()
+  [[ $DRY -eq 1 ]] && flags+=(--dry-run)
+  [[ $FORCE -eq 1 ]] && flags+=(--force)
+  node "$ROOT/tools/adapters.mjs" commands --agent "$1" --scope "$2" --project "$PROJECT" --skill-dir "$3" "${flags[@]}" || FAILED=1
+}
+install_hooks() {
+  local flags=()
+  [[ $DRY -eq 1 ]] && flags+=(--dry-run)
+  node "$ROOT/tools/adapters.mjs" hooks --project "$PROJECT" --skill-dir "$1" "${flags[@]}" || FAILED=1
+}
+
+what=""
+[[ $WANT_SKILL -eq 1 ]] && what="skill"
+[[ $WANT_RULES -eq 1 ]] && what="${what:+$what+}rules"
+[[ $WANT_COMMANDS -eq 1 ]] && what="${what:+$what+}commands"
+[[ $WANT_HOOKS -eq 1 ]] && what="${what:+$what+}hooks"
 say "anti-slop → agents:$( [[ "$LIST" == " "* ]] || echo ' ')$LIST · scope: $SCOPE · install: $what · mode: $MODE$([[ $DRY -eq 1 ]] && echo ' · dry-run')"
 for agent in $LIST; do
   g="$(expand "$(field "$agent" 3)")"; l="$(field "$agent" 4)"
@@ -206,6 +248,8 @@ for agent in $LIST; do
       if [[ $NO_GLOBAL_RULES -eq 1 ]]; then say "  user-level rules skipped (--no-global-rules)"
       else install_rules "$agent" "$grules" "" "user-level"; fi
     fi
+    [[ $WANT_COMMANDS -eq 1 ]] && install_commands "$agent" global "${g:-$PROJECT/$l}/anti-slop"
+    [[ $WANT_HOOKS -eq 1 && "$agent" == "claude" ]] && say "  hooks: project-level only (use --local); for ~/.claude/settings.json run: node tools/adapters.mjs hooks --global"
   fi
   if [[ "$SCOPE" == "local" || "$SCOPE" == "both" ]]; then
     if [[ $WANT_SKILL -eq 1 ]]; then
@@ -217,6 +261,14 @@ for agent in $LIST; do
       if [[ "$grules" != "-" ]]; then
         user_file="$(resolve_rules "$grules" "")"
         has_block "$user_file" && say "  note: $user_file already holds the rules; in this project the agent reads them twice."
+      fi
+    fi
+    [[ $WANT_COMMANDS -eq 1 && "$l" != "-" ]] && install_commands "$agent" local "$l/anti-slop"
+    if [[ $WANT_HOOKS -eq 1 && "$agent" == "claude" ]]; then
+      if [[ -f "$PROJECT/$l/anti-slop/SKILL.md" || $WANT_SKILL -eq 1 ]]; then install_hooks "\$CLAUDE_PROJECT_DIR/$l/anti-slop"
+      else
+        [[ -f "$(expand "$(field claude 3)")/anti-slop/SKILL.md" ]] || say "  note: anti-slop is not installed for Claude Code yet; the hook will print nothing until it is (add --skill)."
+        install_hooks "$(expand "$(field claude 3)")/anti-slop"
       fi
     fi
   fi

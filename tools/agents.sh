@@ -6,6 +6,9 @@ END_MARK='<!-- END ANTI-SLOP GLOBAL RULES -->'
 CREATED_NOTE='(file created by installer)'
 
 say() { echo "$@" >&2; }
+ver_gt() { [[ "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" == "$1" ]]; } # a > b
+skill_version() { [[ -f "$1" ]] && grep -q '^name: anti-slop$' "$1" && sed -n 's/^ *version: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\}.*/\1/p' "$1" | head -1; return 0; }
+block_version() { grep -F "$BEGIN_MARK" "$1" | head -1 | sed -n 's/.* v\([0-9][0-9.]*\).*/\1/p'; }
 
 expand() { # expand placeholders from agents.tsv
   local p="$1"

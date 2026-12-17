@@ -16,3 +16,15 @@ jobs:
       - run: node tools/validate-skill.mjs
       - run: node --test tests/*.test.mjs
       - run: bash install.sh --agent all --both --dry-run --project "$RUNNER_TEMP"
+  windows:
+    # Node scripts (scanner, memory, adapters, validator) on Windows. The bash installer is not supported there;
+    # its tests skip themselves on win32.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node tools/validate-skill.mjs
+      - run: node --test tests/*.test.mjs
