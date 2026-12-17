@@ -2,7 +2,7 @@
 
 <img src="assets/readme/en/hero.svg" width="100%" alt="A galley proof: the title anti-slop and a one-line description. Below, a two-line marketing headline is struck through in red, with CPY-01 (hype verb) and CPY-14 (AI sticker) in the margin. The plain replacement is written underneath in red: See which customers are likely to churn this month, and why.">
 
-<sub>Version 3.2.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 24+, no runtime dependencies · 25 agents · English and Russian</sub>
+<sub>Version 3.3.0 · <a href="LICENSE">ASSAL v1.0</a>, source-available · Node 24+, no runtime dependencies · 25 agents · English and Russian</sub>
 
 anti-slop is a skill for coding agents. It covers building, auditing and redesigning interfaces, writing and editing text, and reviewing and modernizing code. A separate short rules file applies the same discipline to everyday replies. The agent gets a procedure, a catalog of about 230 interface patterns and 16 writing pattern families, a static scanner and a browser check. With them it finds the defaults that make work look generated and replaces them with decisions that fit the product. Inter, cards, gradients and dark themes are not banned: every rule names the case where it does not apply.
 
@@ -89,6 +89,26 @@ node $S/version-audit.mjs . --online     # asks npm and PyPI about each dependen
 
 For web UI, CSS and client-side JavaScript the workflows can consult Modern Web Guidance, a separate Google Chrome tool run through `npx` (Node.js 22 or later, network on first use). It is not a dependency: without it the skill works from official documentation and says so, and no scanner calls it. The tool collects usage telemetry, including the search queries the agent writes; the commands in the skill set `DISABLE_TELEMETRY=1`. Its code is Apache-2.0 and its guides CC-BY 4.0; none of them are copied into this repository.
 
+## Creative direction and memory
+
+For a new site or a redesign the skill works as an art director, not only a checker. `references/art-direction.md` turns a brief into a ten-part direction package (idea, moodboard, color, type, composition plan, assets, motion, UI, responsive behavior), with values instead of moods. `composition-library.md` describes 16 page compositions with where each fits and how it adapts to a phone; `visual-storytelling.md` covers the order of screens and density; `3d-and-spatial.md` says when 3D earns its cost and how to fall back; `creative-review.md` is a ten-criterion review in which every remark carries a screenshot and a selector.
+
+Concepts are HTML previews, and they have to differ in more than color:
+```bash
+node $S/concept-compare.mjs concepts/a.html concepts/b.html concepts/c.html
+# exit 2: a pair differs mostly in color; rework composition, type or material
+```
+
+Feedback is remembered locally. `creative-memory.mjs` records remarks in the project (`.creative-memory/`, ignored by Git) without asking, keeps user-wide preferences only when the user says they apply everywhere, finds problems that repeat across projects and turns them into rule proposals that change nothing until the user approves them:
+```bash
+node $S/creative-memory.mjs context                       # what to read at the start of a session
+node $S/creative-memory.mjs record --scope component --type correction --target "hero h1" \
+  --quote "the heading is too thin on the photo" --interpretation "thin display weight loses contrast" --tags thin-hero-type
+node $S/creative-memory.mjs candidates                    # repeats across 2+ projects or 3+ times
+node $S/creative-memory.mjs approve pr-tag-thin-hero-type --confirm   # only after the user's yes
+```
+It refuses secrets and personal data, never uses the network, and all agents of one user share one store (`~/.creative-memory/`, or `CREATIVE_MEMORY_HOME`). Six commands (`creative-feedback`, `creative-memory`, `creative-review`, `creative-learn`, `creative-preferences`, `creative-forget`) are installed in each agent's format with `install.sh --commands`; see [docs/compatibility.md](docs/compatibility.md) for what works in which agent and what has been checked.
+
 ## Install
 
 **Any agent, through the open skills CLI**
@@ -110,7 +130,9 @@ bash install.sh --agent claude,codex,antigravity   # specific agents
 bash install.sh --agent zcode,dsh --local         # this project only (commit it for your team)
 bash install.sh --list                            # all supported agents and paths
 bash install.sh --agent all --both --dry-run
+bash install.sh --agent claude,gemini --local --commands --hooks   # creative-memory commands; Claude Code session hook
 ```
+`--commands` writes the six creative-memory commands in each agent's own format (Claude Code, Gemini CLI, OpenCode, Cursor, Windsurf, Antigravity). `--hooks` adds a SessionStart hook to the project's `.claude/settings.json` that prints the creative memory; it merges with your settings, keeps a backup and never adds a second copy. User-level settings are changed only by `node tools/adapters.mjs hooks --global --write`, run by you. Reinstalling updates older copies and refuses to downgrade newer ones.
 
 ### Standing rules for everyday replies
 
@@ -191,14 +213,16 @@ Floor rules can't be waived. Project config lives in `.anti-slop.json` (see `ski
 ## What's inside
 
 - `SKILL.md`: the entry point. It sets the operating mode, routes to a workflow, and defines the Floor (12 never-ship rules), the rule tiers, severity, the verification ladder and the output contracts.
-- 42 references, loaded on demand (27 for design, 9 for writing, 6 for code). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 230 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
-- 17 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review and dashboard review; four for writing (generate, audit, humanize, proofread); four for code (audit, review, modernize, dependencies).
+- 47 references, loaded on demand (32 for design, 9 for writing, 6 for code). Each opens with a TL;DR so an agent can stop after five lines. They include a catalog of about 250 patterns with IDs, tiers, fixes and legitimate exceptions, plus deep guides for every surface.
+- 18 workflows: build, audit, redesign, polish, component review, design system, copy review, mobile review, dashboard review and design feedback; four for writing (generate, audit, humanize, proofread); four for code (audit, review, modernize, dependencies).
 - `design-seed.mjs`: a random, repeatable starting direction with a contrast-checked palette, used for new visual directions; `--html` puts the options on one page to choose from. Offline.
 - `stack-scan.mjs`, `code-scan.mjs` and `version-audit.mjs`: stack detection, pattern checks for code and a dependency report. Offline unless `version-audit.mjs` gets `--online`.
 - Templates: DESIGN.md, PRODUCT.md, design direction, audit report and waivers.
 - `slop-scan.mjs`: a zero-dependency static scanner with about 50 rules. It reads CSS (including nesting and `@media`), Tailwind, JSX/TSX, HTML, Vue, Svelte, Astro, Markdown and i18n JSON, and lints copy in English and Russian. A project config can add its own spacing scale and allow-lists. `--writing` lints prose. It can output brief text, JSON, SARIF or a token inventory, and it supports inline waivers that must give a reason.
 - `render-check.mjs`: an optional browser check that uses Playwright or an installed Chrome. It covers horizontal overflow, tap targets, small text, computed contrast, focus visibility, reduced motion and console errors at 320–1920px in both themes, and saves screenshots. At the widest width it also approximates 200% zoom, applies WCAG 1.4.12 text spacing and emulates forced colors and `prefers-contrast: more`; a check the browser cannot run is reported as not checked (`--no-adapt` skips them). It also reports page-level integrity (heading outline, repeated section shapes, drift in sizes, colors and radii) and runs axe-core when the package is available. Focus visibility counts only a style that changes on focus, not a static shadow. Page limits are defaults you can override with `--integrity-limits`.
-- Evals: trigger queries, pressure scenarios and fixtures with expected findings, all covered by `node --test`.
+- `concept-compare.mjs`: renders 2–3 concept previews and measures eight non-color axes; fails when concepts differ mostly in color. Needs Playwright.
+- `creative-memory.mjs` with JSON schemas in `schemas/`, and six command sources in `commands/`.
+- Evals: trigger queries, 41 pressure scenarios, nine industry briefs and fixtures with expected findings. Structure and every automated check run under `node --test`; `tools/eval-run.mjs` runs a brief through an agent with several skill versions and builds a blind comparison board.
 
 ## Philosophy
 
@@ -211,11 +235,12 @@ Floor rules can't be waived. Project config lives in `.anti-slop.json` (see `ski
 
 | Works offline with Node 24 alone | Optional |
 |---|---|
-| `slop-scan.mjs` (UI, writing, `--compare`), `code-scan.mjs`, `stack-scan.mjs`, `version-audit.mjs` without `--online`, the installer (Bash) | `render-check.mjs` needs Playwright or Chrome, and axe-core for WCAG rules; `version-audit.mjs --online` needs npm and PyPI access; Modern Web Guidance needs `npx` and the network on first use |
+| `slop-scan.mjs` (UI, writing, `--compare`), `code-scan.mjs`, `stack-scan.mjs`, `version-audit.mjs` without `--online`, `creative-memory.mjs`, the installer (Bash) | `render-check.mjs` and `concept-compare.mjs` need Playwright or Chrome, and axe-core for WCAG rules; `version-audit.mjs --online` needs npm and PyPI access; Modern Web Guidance needs `npx` and the network on first use |
 
 ## Develop
 
 ```bash
+npm ci               # dev dependencies for the browser tests (playwright, axe-core); the skill has none
 npm run check        # validate the package (spec, budgets, links) and run the tests
 npm run zip          # build dist/anti-slop-<version>.zip from skills/anti-slop
 npm run scan -- skills/anti-slop/evals/fixtures --brief

@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.3.0 (2026-12-17)
+
+Creative direction
+- New references: `art-direction.md` (ten-part direction package, visual identity engine, concept rounds), `composition-library.md` (16 compositions with phone adaptation), `visual-storytelling.md`, `3d-and-spatial.md` (when 3D is justified, technique, budgets, fallbacks) and `creative-review.md` (ten criteria, every remark with a screenshot and a selector).
+- `imagery-and-icons.md` §10–14: asset direction, photo work, a generation spec, authored SVG and provenance.
+- Absolute bans on scroll scenes, parallax and WebGL are rewritten with the conditions under which they fit. Every visual catalog entry now states "OK when" or "No exception"; the validator checks it.
+- `concept-compare.mjs`: renders 2–3 concept previews, measures eight non-color axes and fails (exit 2) when concepts differ mostly in color. Build workflow uses HTML previews for concepts.
+
+Creative memory
+- `creative-memory.mjs`: local project and user stores for design feedback, decisions and retrospectives; candidates from repeats across projects; rule proposals that need `approve --confirm`. Refuses secrets and personal data, no network, one store for every agent. JSON schemas in `schemas/`.
+- `workflows/feedback.md` and six agent-neutral commands in `commands/`.
+
+Agents and install
+- `install.sh --commands` renders the commands for Claude Code, Gemini CLI, OpenCode, Cursor, Windsurf and Antigravity; `--hooks` adds a SessionStart hook to the project's Claude Code settings. Reinstalling is idempotent, older copies are updated and newer ones are not downgraded; `uninstall.sh` removes only what was added.
+- `docs/compatibility.md`: what each agent gets and what has been checked (file tests only; no agent was run live).
+- CI installs Chromium for browser tests and runs the Node parts on Windows. `playwright` and `axe-core` are dev dependencies; the skill still has no runtime dependencies.
+
+Evals
+- Scenarios 22–41, nine industry briefs and `tools/eval-run.mjs` (several skill versions, automatic checks, blind board with a separate key).
+
 ## 3.2.0 (2026-12-08)
 
 Taste, not only defects
