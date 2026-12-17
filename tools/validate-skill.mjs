@@ -99,6 +99,24 @@ if (path.resolve(SKILL) === path.join(ROOT, 'skills', 'anti-slop')) {
   else if (read(a) !== read(b)) err('skills/anti-slop/LICENSE differs from LICENSE');
   const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
   if (pkg.license !== 'SEE LICENSE IN LICENSE') err(`package.json license is "${pkg.license}", expected "SEE LICENSE IN LICENSE"`);
+
+  // 4c. one version everywhere it is shown: package.json, SKILL.md metadata, README line, README hero images
+  const v = pkg.version;
+  const skillV = skillMd.match(/^\s+version:\s*"?([0-9][0-9.]*)"?/m)?.[1];
+  if (skillV !== v) err(`SKILL.md metadata.version is "${skillV}", package.json has "${v}"`);
+  const readme = path.join(ROOT, 'README.md');
+  if (fs.existsSync(readme)) {
+    const rv = read(readme).match(/Version ([0-9]+\.[0-9]+\.[0-9]+)/)?.[1];
+    if (rv !== v) err(`README.md shows version "${rv}", package.json has "${v}"`);
+  }
+  const heroDir = path.join(ROOT, 'assets', 'readme');
+  if (fs.existsSync(heroDir)) {
+    for (const f of walk(heroDir).filter((p) => p.endsWith('.svg'))) {
+      for (const m of read(f).matchAll(/>([0-9]+\.[0-9]+\.[0-9]+) ·/g)) {
+        if (m[1] !== v) err(`${path.relative(ROOT, f)} shows version "${m[1]}", package.json has "${v}"`);
+      }
+    }
+  }
 }
 
 // 4b2. Visual catalog rules explain themselves: every Reflex or Taste entry in the visual categories says when the
