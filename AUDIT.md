@@ -2,7 +2,7 @@
 
 Date: 2026-12-17. Base: `main` at `fabd9a2`. Work branch: `feat/creative-system`.
 
-This file records the state of the repo before the creative-system changes and what happens to each part. The companion repo is site-builder; anti-slop does not depend on it.
+This file records the state of the repo before the creative-system changes and what happens to each part. anti-slop does not depend on any other repository.
 
 ## 1. Current state
 
@@ -57,11 +57,10 @@ This file records the state of the repo before the creative-system changes and w
 | Installer | extend: `--commands`, `--hooks` (project-level, opt-in), version check, Antigravity rules and workflows |
 | Removed | nothing |
 
-## 5. Shared source of truth with site-builder
+## 5. What lives here
 
 - anti-slop holds design rules, the creative direction process, creative review, concept comparison and the memory store.
-- site-builder holds site-specific work: niches, modes, previews, moodboards, its own research library, site QA. It links to anti-slop and keeps a short fallback for when anti-slop is not installed.
-- The dependency runs one way. Nothing in anti-slop reads site-builder files.
+- Tools built on top of anti-slop (for example, a site-building skill) keep their own site-specific work and link here. Nothing in anti-slop reads their files.
 
 ## 6. Risks
 

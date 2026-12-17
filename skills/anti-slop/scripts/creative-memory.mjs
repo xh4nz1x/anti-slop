@@ -237,7 +237,7 @@ export function policy(r) {
   const errs = [];
   if (r.scope === 'global' && !r.explicit) errs.push('scope global needs --explicit: only when the user asked for this in all future projects. Use scope project (or niche) otherwise.');
   if (r.scope === 'niche' && !r.niche) errs.push('scope niche needs --niche');
-  if (r.scope === 'tool' && !r.tool) errs.push('scope tool needs --tool (anti-slop, site-builder, …)');
+  if (r.scope === 'tool' && !r.tool) errs.push('scope tool needs --tool (the tool the remark is about, e.g. anti-slop)');
   if ((r.scope === 'component' || r.scope === 'page') && !r.target && !r.page) errs.push(`scope ${r.scope} needs --target or --page`);
   if (r.type === 'positive' && (!r.target || GENERIC_TARGETS.test(r.target.trim()))) errs.push('positive feedback must name the element it praises (--target "hero photo crop"), not the whole site: praise of a site is not a preference for each part of it');
   return errs;
@@ -584,7 +584,7 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     case 'approve': {
       if (!arg) throw new Refused('approve <proposal-id> --confirm', 2);
       const r = approve(arg, { env, confirm: !!o.confirm });
-      print(o.jsonOut ? r : `approved ${r.id} → approved-rules.md\nSkill instructions were not changed. Editing anti-slop or site-builder rules is a separate change the user approves.`);
+      print(o.jsonOut ? r : `approved ${r.id} → approved-rules.md\nSkill instructions were not changed. Editing skill rules is a separate change the user approves.`);
       return 0;
     }
     case 'export': {

@@ -15,6 +15,8 @@ How each part of anti-slop reaches each agent, and how far that has been checked
 | OpenCode | `{cfg}/opencode/skills`, `.opencode/skills` · file test | manual | `.opencode/commands/*.md`, `$ARGUMENTS` · file test | skill's start-of-session step | CLI from the skill · unit tests |
 | Other agents in `agents.tsv` | their skills folders · file test | manual | none | skill's start-of-session step | CLI from the skill |
 
+**Checked live (2026-12-17).** Google Antigravity, project install (`--local --commands --hooks`): the skill was listed, `/creative-memory` printed the memory, and a remark given in chat ("the heading is too thin") was written to `.creative-memory/feedback.jsonl`. Step 4 of the manual check (a new session shows the remark) was not reported. The same Antigravity build also lists a skill for migrating workflow files to skills, so `.agents/workflows` may be on its way out there; the skill path does not depend on it. Claude Code and Codex: not yet checked live.
+
 "Skill's start-of-session step" means `workflows/feedback.md`: the agent runs `scripts/creative-memory.mjs context` when the task is design work. It depends on the agent following the skill; only the Claude Code hook runs without the model deciding to.
 
 ## One memory for all agents
