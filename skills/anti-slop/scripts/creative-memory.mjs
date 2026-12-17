@@ -122,10 +122,14 @@ const SECRET_PATTERNS = [
 const luhn = (digits) => { let s = 0; for (let i = 0; i < digits.length; i++) { let d = +digits[digits.length - 1 - i]; if (i % 2) { d *= 2; if (d > 9) d -= 9; } s += d; } return s % 10 === 0; };
 
 /** Finds secret-looking or personal data in a string. */
+// The store's own record IDs and timestamps are digit runs, not personal data.
+const OWN_TOKENS = /\bfb-\d{8}-[0-9a-f]{6}\b|\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b/g;
+
 export function findSecrets(text) {
   const hits = [];
+  const t = String(text).replace(OWN_TOKENS, ' ');
   for (const [kind, re] of SECRET_PATTERNS) {
-    for (const m of String(text).matchAll(re)) {
+    for (const m of t.matchAll(re)) {
       if (kind === 'card number' && !luhn(m[0].replace(/\D/g, ''))) continue;
       if (kind === 'e-mail' && /\.(png|jpe?g|webp|avif|svg|gif)$/i.test(m[0])) continue; // retina asset names like hero@2x.png
       hits.push({ kind, match: m[0] });

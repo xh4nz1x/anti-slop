@@ -156,6 +156,15 @@ test('creative-memory: update, note, forget', () => {
   assert.throws(() => forget(r.id, { root: p, env }), /no record/);
 });
 
+test('creative-memory: record IDs and timestamps are never taken for card numbers', () => {
+  // fb-20261217-123456 is 14 digits; about 1 random ID in 170 used to pass the Luhn check.
+  for (let i = 0; i < 1e6; i += 1) {
+    const id = `fb-20261217-${String(i).padStart(6, '0')}`;
+    assert.deepEqual(findSecrets(`${id} 2026-12-17T14:59:36.307Z`), [], id);
+  }
+  assert.equal(findSecrets('card 4111 1111 1111 1111')[0].kind, 'card number');
+});
+
 test('creative-memory: CLI persists between processes and refuses approve without --confirm', () => {
   const { env, proj } = setup();
   const p = proj('cli');
