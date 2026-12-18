@@ -184,7 +184,7 @@ Detect: "Fast. Secure. Simple." / "Plan, build, ship." / "Быстро. Надё
 Detect: "Here's the thing", "What nobody tells you", "The uncomfortable truth", "Spoiler:", "Вот в чём дело". Fix: make the claim. OK when: a sourced finding follows.
 
 **CPY-06 · R · Em-dash habit**
-Detect: em dashes as default rhythm in short UI/marketing copy (> 1 per ~100 words, or in buttons/headlines). Fix: period or comma. OK when: one dash that clearly improves a long sentence. (In Russian, the dash is grammatical — judge by rhythm-crutch use, not presence.)
+Detect: any em dash in headlines, buttons, nav or card titles, or more than 1 per ~100 words of marketing copy. Fix: period, comma or colon; the default for site copy is none. OK when: one dash that clearly improves a long sentence. (In Russian, the dash is grammatical — judge by rhythm-crutch use, not presence.)
 
 **CPY-07 · R · Emoji in headings, bullets, buttons, nav**
 Detect: 🚀 ✨ 🔥 💡 ✅ leading headings, list items, labels. Fix: remove; use an icon from the set only if it carries meaning. OK when: user-generated content, chat/social products, or a single status symbol with meaning.
