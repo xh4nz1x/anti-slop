@@ -97,7 +97,10 @@ Concepts are HTML previews, and they have to differ in more than color:
 ```bash
 node $S/concept-compare.mjs concepts/a.html concepts/b.html concepts/c.html
 # exit 2: a pair differs mostly in color; rework composition, type or material
+node $S/concept-compare.mjs a.html b.html --widths 1440,390   # also says whether each page reflows on a phone or only shrinks
+node $S/concept-compare.mjs --corpus sites/                   # finished sites for different businesses: flags one template reused with new text and color
 ```
+The numbers are a floor, not a verdict: two sites can differ on every axis and both be weak, and a deliberately unusual page is not marked down for being unusual.
 
 Feedback is remembered locally. `creative-memory.mjs` records remarks in the project (`.creative-memory/`, ignored by Git) without asking, keeps user-wide preferences only when the user says they apply everywhere, finds problems that repeat across projects and turns them into rule proposals that change nothing until the user approves them:
 ```bash
@@ -107,7 +110,7 @@ node $S/creative-memory.mjs record --scope component --type correction --target 
 node $S/creative-memory.mjs candidates                    # repeats across 2+ projects or 3+ times
 node $S/creative-memory.mjs approve pr-tag-thin-hero-type --confirm   # only after the user's yes
 ```
-It refuses secrets and personal data, never uses the network, and all agents of one user share one store (`~/.creative-memory/`, or `CREATIVE_MEMORY_HOME`). Six commands (`creative-feedback`, `creative-memory`, `creative-review`, `creative-learn`, `creative-preferences`, `creative-forget`) are installed in each agent's format with `install.sh --commands`; see [docs/compatibility.md](docs/compatibility.md) for what works in which agent and what has been checked.
+The same remark is stored once; concurrent writers take a lock; `doctor --repair` isolates unreadable lines. `--source agent` marks the agent's own guess, which never counts toward a rule candidate. It refuses secrets and personal data, never uses the network, and all agents of one user share one store (`~/.creative-memory/`, or `CREATIVE_MEMORY_HOME`). Six commands (`creative-feedback`, `creative-memory`, `creative-review`, `creative-learn`, `creative-preferences`, `creative-forget`) are installed in each agent's format with `install.sh --commands`; see [docs/compatibility.md](docs/compatibility.md) for what works in which agent and what has been checked.
 
 ## Install
 

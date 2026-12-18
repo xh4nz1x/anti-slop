@@ -107,7 +107,10 @@ node $S/version-audit.mjs . --online     # спрашивает npm и PyPI о �
 ```bash
 node $S/concept-compare.mjs concepts/a.html concepts/b.html concepts/c.html
 # выход 2: пара отличается в основном цветом — меняйте композицию, шрифт или материал
+node $S/concept-compare.mjs a.html b.html --widths 1440,390   # еще и перестраивается ли страница на телефоне или только уменьшается
+node $S/concept-compare.mjs --corpus sites/                   # готовые сайты разных бизнесов: ищет один шаблон с новыми текстом и цветом
 ```
+Это нижняя граница, а не оценка: два сайта могут отличаться по всем осям и быть слабыми, а намеренно необычная страница за необычность не штрафуется.
 
 Обратная связь запоминается локально. `creative-memory.mjs` без вопросов записывает замечания в проект (`.creative-memory/`, Git ее игнорирует), сохраняет общие предпочтения только когда пользователь сказал, что они действуют везде, находит проблемы, которые повторяются в разных проектах, и превращает их в предложения правил. Предложение ничего не меняет, пока пользователь его не одобрит:
 ```bash
@@ -117,7 +120,7 @@ node $S/creative-memory.mjs record --scope component --type correction --target 
 node $S/creative-memory.mjs candidates                    # повторы в 2+ проектах или 3+ раза
 node $S/creative-memory.mjs approve pr-tag-thin-hero-type --confirm   # только после «да» пользователя
 ```
-Секреты и персональные данные она не принимает, в сеть не ходит, а все агенты одного пользователя видят одно хранилище (`~/.creative-memory/` или `CREATIVE_MEMORY_HOME`). Шесть команд (`creative-feedback`, `creative-memory`, `creative-review`, `creative-learn`, `creative-preferences`, `creative-forget`) ставятся в формате каждого агента через `install.sh --commands`; что где работает и что проверено — в [docs/compatibility.md](docs/compatibility.md).
+Одно и то же замечание хранится один раз; параллельные записи идут под блокировкой; `doctor --repair` отделяет нечитаемые строки. Пометка `--source agent` отмечает догадку самого агента: она никогда не считается основанием для кандидата в правило. Секреты и персональные данные она не принимает, в сеть не ходит, а все агенты одного пользователя видят одно хранилище (`~/.creative-memory/` или `CREATIVE_MEMORY_HOME`). Шесть команд (`creative-feedback`, `creative-memory`, `creative-review`, `creative-learn`, `creative-preferences`, `creative-forget`) ставятся в формате каждого агента через `install.sh --commands`; что где работает и что проверено — в [docs/compatibility.md](docs/compatibility.md).
 
 ## Установка
 
