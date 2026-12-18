@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 3.4.0 (2026-12-18)
 
+- catalog: eight rules from reviewed candidates: COL-26 stock look as a bundle, TYP-19 small typographic trim, LAY-21 newspaper layout as a mask, MOT-22 one-screen document, UX-18 window over content before any action, TRU-09 age gate with data collection, A11Y-12 letter-spacing made of spaces, PAGE-05 meaning only inside a scene. CPY-06 now bans the em dash in headlines, buttons, navigation and cards, and sets none as the default for site copy.
+- creative-memory: the global store is no longer taken for a project store when it sits above the project; a project remark survives an unwritable global store.
 - creative-memory: the same remark (scope, type, target, page, quote) is stored once and `record` returns the existing ID; writes take a per-store lock (stale locks are taken over after 15 s); an interrupted append no longer glues onto the next record; `doctor` reports duplicate IDs and leftover `.tmp`/`.lock` files, and `doctor --repair` moves unreadable lines to `<file>.rejected`; new `source: user|agent` field: an agent's own guess is kept in the project but never counts toward a candidate. The `propose --force` flag is documented.
 - concept-compare: `--widths 1440,390` adds a phone width and says whether each page really reflows or only shrinks; `--corpus <dir>` compares finished sites for different businesses and reports pairs that are one template with new text and color, plus the hero, type pair and section order that repeat. A horizontal scroller one or two levels down is now recognised. New fixtures: same layout with other type, a page that reflows, an unusual type-led page that the scanner leaves alone.
 - evals: the scenarios README says which scenarios are graded automatically, mixed or by a human, and a test keeps the table in step with the files.
