@@ -63,7 +63,10 @@ export function projectRoot(explicit, cwd = process.cwd()) {
   if (explicit) return path.resolve(explicit);
   for (const marker of ['.creative-memory', '.git']) {
     for (let d = path.resolve(cwd); ; d = path.dirname(d)) {
-      if (fs.existsSync(path.join(d, marker))) return d;
+      const m = path.join(d, marker);
+      // The global store is not a project store, even if it sits on the path up.
+      const isGlobal = marker === '.creative-memory' && (path.resolve(m) === globalDir() || fs.existsSync(path.join(m, 'observations.jsonl')) || fs.existsSync(path.join(m, 'preferences.json')));
+      if (fs.existsSync(m) && !isGlobal) return d;
       if (path.dirname(d) === d) break;
     }
   }

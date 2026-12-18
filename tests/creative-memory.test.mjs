@@ -351,3 +351,19 @@ test('creative-memory: an unwritable global store does not lose the project rema
   assert.equal(spawnSync(process.execPath, [CLI, 'context', '--project', p], { env: { ...process.env, ...env }, encoding: 'utf8' }).status, 0, 'reading still works');
   forget(list({ root: p, env })[0].id, { root: p, env });
 });
+
+test('projectRoot ignores the global store found on the way up', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-root-'));
+  const g = path.join(home, '.creative-memory');
+  fs.mkdirSync(g);
+  fs.writeFileSync(path.join(g, 'preferences.json'), '{}');
+  const proj = path.join(home, 'work', 'site');
+  fs.mkdirSync(proj, { recursive: true });
+  const old = process.env.CREATIVE_MEMORY_HOME;
+  process.env.CREATIVE_MEMORY_HOME = g;
+  try {
+    assert.equal(projectRoot(null, proj), proj);
+  } finally {
+    if (old === undefined) delete process.env.CREATIVE_MEMORY_HOME; else process.env.CREATIVE_MEMORY_HOME = old;
+  }
+});
