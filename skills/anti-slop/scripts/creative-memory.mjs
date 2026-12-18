@@ -284,26 +284,30 @@ export function record(input, { root, env = process.env, mask = false }) {
   if (problems.length) throw new Refused(`invalid record:\n- ${problems.join('\n- ')}`);
   const { record: r, masked } = scrub(r0, mask);
   initProject(root);
-  const g = initGlobal(env);
-  return withLock(projectDir(root), () => withLock(g, () => {
+  // The global store is optional for a project remark: if it cannot be created or written, the project record is still saved.
+  let g = null, globalError = null;
+  try { g = initGlobal(env); fs.accessSync(g, fs.constants.W_OK); } catch (e) { globalError = e.code || e.message; g = null; }
+  if (!g && r.scope === 'global') throw new Refused(`the global store is not writable (${globalError}), so a global preference cannot be saved. Use scope project, or fix ${globalDir(env)}.`);
+  const locked = (fn) => withLock(projectDir(root), () => (g ? withLock(g, fn) : fn()));
+  return locked(() => {
     const ff = path.join(projectDir(root), 'feedback.jsonl');
     const dup = readJsonl(ff).find((x) => !x.__bad && sameRemark(x, r));
     if (dup) return { record: dup, observed: false, masked: 0, duplicate: true };
     appendJsonl(ff, r);
     let observed = false;
-    if (['niche', 'global', 'tool'].includes(r.scope) || r.tags?.length || r.rule) {
+    if (g && (['niche', 'global', 'tool'].includes(r.scope) || r.tags?.length || r.rule)) {
       const obs = Object.fromEntries(['id', 'ts', 'project', 'scope', 'type', 'interpretation', 'desired', 'niche', 'tool', 'tags', 'rule', 'explicit', 'source'].filter((k) => r[k] !== undefined).map((k) => [k, r[k]]));
       appendJsonl(path.join(g, 'observations.jsonl'), obs);
       observed = true;
     }
-    if (r.scope === 'global' && r.explicit) {
+    if (g && r.scope === 'global' && r.explicit) {
       const pf = path.join(g, 'preferences.json');
       const prefs = readJson(pf, { version: 1, preferences: [] });
       prefs.preferences.push({ id: r.id, text: r.desired || r.interpretation, quote: r.quote, project: r.project, ts: r.ts });
       writeAtomic(pf, JSON.stringify(prefs, null, 2) + '\n');
     }
-    return { record: r, observed, masked };
-  }));
+    return { record: r, observed, masked, ...(globalError ? { globalUnavailable: globalError } : {}) };
+  });
 }
 
 export function update(id, changes, { root, mask = false }) {
@@ -378,8 +382,9 @@ export function list({ root, env = process.env, global = false, scope, type, sta
 export function forget(id, { root, env = process.env }) {
   const g = globalDir(env);
   fs.mkdirSync(projectDir(root), { recursive: true });
-  fs.mkdirSync(g, { recursive: true });
-  return withLock(projectDir(root), () => withLock(g, () => forgetLocked(id, { root, g })));
+  let globalOk = true;
+  try { fs.mkdirSync(g, { recursive: true }); } catch { globalOk = false; }
+  return withLock(projectDir(root), () => (globalOk ? withLock(g, () => forgetLocked(id, { root, g })) : forgetLocked(id, { root, g })));
 }
 function forgetLocked(id, { root, g }) {
   const removed = [];
@@ -605,7 +610,7 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     }
     case 'record': {
       const r = record(recordInput(o), { root, env, mask: !!o.mask });
-      print(o.jsonOut ? r : r.duplicate ? `already recorded as ${r.record.id}; nothing added` : `recorded ${r.record.id} (${r.record.type}/${r.record.scope}) in ${projectDir(root)}${r.observed ? '; copied to global observations' : ''}${r.masked ? `; ${r.masked} value(s) redacted` : ''}${r.record.scope === 'global' ? '; added to global preferences' : ''}`);
+      print(o.jsonOut ? r : r.duplicate ? `already recorded as ${r.record.id}; nothing added` : `recorded ${r.record.id} (${r.record.type}/${r.record.scope}) in ${projectDir(root)}${r.observed ? '; copied to global observations' : ''}${r.globalUnavailable ? `; WARNING: global store unavailable (${r.globalUnavailable}), the remark exists only in this project` : ''}${r.masked ? `; ${r.masked} value(s) redacted` : ''}${r.record.scope === 'global' ? '; added to global preferences' : ''}`);
       return 0;
     }
     case 'update': {

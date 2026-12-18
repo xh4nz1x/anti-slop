@@ -332,3 +332,22 @@ test('creative-memory: a second agent process sees the same store after the firs
   assert.equal(ctx.status, 0, ctx.stderr);
   assert.match(JSON.parse(ctx.stdout).nicheObservations[0].interpretation, /Calm palette/);
 });
+
+test('creative-memory: an unwritable global store does not lose the project remark and says so', () => {
+  const { proj } = setup();
+  const p = proj('noglobal');
+  const env = { CREATIVE_MEMORY_HOME: path.join(os.tmpdir(), 'cm-no-such-dir', 'x', 'y') };
+  const blocker = path.join(tmp('cm-blocker-'), 'file');
+  fs.writeFileSync(blocker, 'x');
+  env.CREATIVE_MEMORY_HOME = path.join(blocker, 'mem'); // a path below a regular file can never be created
+  const r = record({ ...base, tags: ['x'] }, { root: p, env });
+  assert.ok(r.globalUnavailable, 'reported');
+  assert.equal(r.observed, false);
+  assert.equal(list({ root: p, env }).length, 1, 'kept in the project');
+  assert.throws(() => record({ ...base, scope: 'global', explicit: true, desired: 'x', target: undefined }, { root: p, env }), /global store is not writable/);
+  const cli = spawnSync(process.execPath, [CLI, 'record', '--project', p, '--scope', 'component', '--type', 'negative', '--target', 'footer', '--quote', 'q', '--interpretation', 'i'], { env: { ...process.env, ...env }, encoding: 'utf8' });
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.match(cli.stdout, /WARNING: global store unavailable/);
+  assert.equal(spawnSync(process.execPath, [CLI, 'context', '--project', p], { env: { ...process.env, ...env }, encoding: 'utf8' }).status, 0, 'reading still works');
+  forget(list({ root: p, env })[0].id, { root: p, env });
+});
