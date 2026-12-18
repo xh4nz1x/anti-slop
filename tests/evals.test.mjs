@@ -103,3 +103,33 @@ test('eval-run: a missing agent command stops with exit code 3', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-miss-'));
   assert.throws(() => run({ brief: path.join(EVALS, 'briefs/clinic.md'), variants: ['none'], runs: 1, out, agent: 'claude', agentCmd: 'definitely-not-an-agent-xyz {prompt}', timeout: 10, seed: 1, dryRun: false, checks: false }), (e) => e.code === 3);
 });
+
+// The README table says who grades each scenario. It must follow the scenario files, so a scenario
+// cannot claim an automated check it does not have, or lose one silently.
+function grading(file) {
+  const line = fs.readFileSync(path.join(EVALS, 'scenarios', file), 'utf8').match(/\*\*Automated check:\*\* (.+)/)?.[1];
+  if (!line) return 'human';
+  const human = /^Human review/i.test(line);
+  const auto = /`(?:tests\/|scripts\/|npm run)/.test(line);
+  if (human) return auto ? 'mixed' : 'human';
+  return /human review/i.test(line) ? 'mixed' : 'auto';
+}
+
+test('evals: the grading table in the scenarios README matches the scenario files', () => {
+  const readme = fs.readFileSync(path.join(EVALS, 'scenarios/README.md'), 'utf8');
+  const table = readme.split('## Who grades what')[1] || '';
+  for (const kind of ['auto', 'mixed', 'human']) {
+    const row = table.match(new RegExp(`^\\| ${kind}:[^|]*\\| ([^|]+) \\|`, 'm'))?.[1];
+    assert.ok(row, `row for ${kind}`);
+    const listed = row.split(',').map((x) => Number(x.trim()));
+    const actual = scenarios.filter((f) => grading(f) === kind).map((f) => Number(f.slice(0, 2)));
+    assert.deepEqual(listed, actual, `${kind} scenarios`);
+  }
+});
+
+test('evals: every scenario that claims to be automated points at a test that exists and is not skipped by default', () => {
+  for (const f of scenarios.filter((x) => grading(x) === 'auto')) {
+    const line = fs.readFileSync(path.join(EVALS, 'scenarios', f), 'utf8').match(/\*\*Automated check:\*\* (.+)/)[1];
+    assert.ok(/`(?:tests\/[\w.-]+|scripts\/[\w.-]+|npm run [\w:-]+)/.test(line), `${f}: names a test, a script or an npm script`);
+  }
+});

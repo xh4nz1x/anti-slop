@@ -22,18 +22,21 @@
 //   propose <key> [--rule "…"] [--affects "ID,ID"] [--side-effects "…"]   write a rule proposal for the user
 //   approve <proposal-id> --confirm         record an approved rule (only after the user said yes)
 //   export [--out file] | import <file>     move memory between machines
-//   doctor                                  check stores, schemas, secrets and Git ignore
+//   doctor [--repair]                       check stores, schemas, secrets and Git ignore; --repair moves unreadable lines to <file>.rejected and removes leftovers
 //
 // Record fields: --scope component|page|project|niche|global|tool  --type positive|negative|correction|preference|
 //   design-decision|tool-problem|workflow-problem|recurring-pattern  --quote "user's words"  --interpretation "…"
 //   [--target sel] [--page p] [--niche n] [--tool t] [--cause] [--desired] [--fix] [--verification]
 //   [--confidence low|medium|high] [--status open|applied|verified|rejected|superseded] [--tags a,b] [--rule LAY-03]
-//   [--evidence a,b] [--related id,id] [--explicit] [--mask]
+//   [--evidence a,b] [--related id,id] [--explicit] [--mask] [--source user|agent]
 // Rules the CLI enforces:
 //   - scope global needs --explicit: the user asked for it in all future projects;
 //   - positive feedback names the element it praises (--target), not the whole site;
 //   - text that looks like a secret or personal data (keys, tokens, e-mail, phone, card) is refused; --mask redacts it;
-//   - approve without --confirm is refused; approve never edits skill files.
+//   - approve without --confirm is refused; approve never edits skill files;
+//   - the same remark (scope, type, target, page, quote) is stored once;
+//   - --source agent marks the agent's own guess: it is kept in the project but never counts toward a candidate;
+//   - propose --force lowers the candidate threshold to one record (for testing the flow); approve still needs --confirm.
 // Exit: 0 ok, 1 refused or invalid, 2 usage error.
 
 import fs from 'node:fs';
@@ -166,7 +169,32 @@ function writeAtomic(file, text) {
   fs.renameSync(tmp, file);
 }
 const writeJsonl = (f, rows) => writeAtomic(f, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''));
-const appendJsonl = (f, row) => fs.appendFileSync(f, JSON.stringify(row) + '\n');
+// An interrupted append can leave a last line without a newline; start the next record on its own line.
+function appendJsonl(f, row) {
+  let lead = '';
+  if (fs.existsSync(f)) {
+    const fd = fs.openSync(f, 'r');
+    try { const size = fs.fstatSync(fd).size; if (size) { const b = Buffer.alloc(1); fs.readSync(fd, b, 0, 1, size - 1); if (b[0] !== 10) lead = '\n'; } } finally { fs.closeSync(fd); }
+  }
+  fs.appendFileSync(f, lead + JSON.stringify(row) + '\n');
+}
+
+// One writer at a time per store: a lock file created with O_EXCL. A lock older than 15 s belongs to a dead process.
+const LOCK_STALE_MS = 15000;
+function withLock(dir, fn) {
+  fs.mkdirSync(dir, { recursive: true });
+  const lock = path.join(dir, '.lock');
+  const deadline = Date.now() + 10000;
+  for (;;) {
+    try { fs.closeSync(fs.openSync(lock, 'wx')); break; } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) { fs.rmSync(lock, { force: true }); continue; } } catch { continue; }
+      if (Date.now() > deadline) throw new Refused(`memory is locked by another process: ${lock}. If no other agent is writing, delete that file.`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
+  try { return fn(); } finally { fs.rmSync(lock, { force: true }); }
+}
 const readJson = (f, dflt) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : dflt);
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -247,6 +275,9 @@ export function policy(r) {
   return errs;
 }
 
+const norm = (t) => String(t ?? '').toLowerCase().replace(/\s+/gu, ' ').trim();
+const sameRemark = (a, b) => a.scope === b.scope && a.type === b.type && norm(a.target) === norm(b.target) && norm(a.page) === norm(b.page) && norm(a.quote) === norm(b.quote) && !['rejected', 'superseded'].includes(a.status);
+
 export function record(input, { root, env = process.env, mask = false }) {
   const r0 = buildRecord(input, { root });
   const problems = [...validateSchema(r0, loadSchema('feedback')), ...policy(r0)];
@@ -254,23 +285,31 @@ export function record(input, { root, env = process.env, mask = false }) {
   const { record: r, masked } = scrub(r0, mask);
   initProject(root);
   const g = initGlobal(env);
-  appendJsonl(path.join(projectDir(root), 'feedback.jsonl'), r);
-  let observed = false;
-  if (['niche', 'global', 'tool'].includes(r.scope) || r.tags?.length || r.rule) {
-    const obs = Object.fromEntries(['id', 'ts', 'project', 'scope', 'type', 'interpretation', 'desired', 'niche', 'tool', 'tags', 'rule', 'explicit'].filter((k) => r[k] !== undefined).map((k) => [k, r[k]]));
-    appendJsonl(path.join(g, 'observations.jsonl'), obs);
-    observed = true;
-  }
-  if (r.scope === 'global' && r.explicit) {
-    const pf = path.join(g, 'preferences.json');
-    const prefs = readJson(pf, { version: 1, preferences: [] });
-    prefs.preferences.push({ id: r.id, text: r.desired || r.interpretation, quote: r.quote, project: r.project, ts: r.ts });
-    writeAtomic(pf, JSON.stringify(prefs, null, 2) + '\n');
-  }
-  return { record: r, observed, masked };
+  return withLock(projectDir(root), () => withLock(g, () => {
+    const ff = path.join(projectDir(root), 'feedback.jsonl');
+    const dup = readJsonl(ff).find((x) => !x.__bad && sameRemark(x, r));
+    if (dup) return { record: dup, observed: false, masked: 0, duplicate: true };
+    appendJsonl(ff, r);
+    let observed = false;
+    if (['niche', 'global', 'tool'].includes(r.scope) || r.tags?.length || r.rule) {
+      const obs = Object.fromEntries(['id', 'ts', 'project', 'scope', 'type', 'interpretation', 'desired', 'niche', 'tool', 'tags', 'rule', 'explicit', 'source'].filter((k) => r[k] !== undefined).map((k) => [k, r[k]]));
+      appendJsonl(path.join(g, 'observations.jsonl'), obs);
+      observed = true;
+    }
+    if (r.scope === 'global' && r.explicit) {
+      const pf = path.join(g, 'preferences.json');
+      const prefs = readJson(pf, { version: 1, preferences: [] });
+      prefs.preferences.push({ id: r.id, text: r.desired || r.interpretation, quote: r.quote, project: r.project, ts: r.ts });
+      writeAtomic(pf, JSON.stringify(prefs, null, 2) + '\n');
+    }
+    return { record: r, observed, masked };
+  }));
 }
 
 export function update(id, changes, { root, mask = false }) {
+  return withLock(projectDir(root), () => updateLocked(id, changes, { root, mask }));
+}
+function updateLocked(id, changes, { root, mask }) {
   const f = path.join(projectDir(root), 'feedback.jsonl');
   const rows = readJsonl(f);
   const i = rows.findIndex((r) => r.id === id);
@@ -338,6 +377,11 @@ export function list({ root, env = process.env, global = false, scope, type, sta
 
 export function forget(id, { root, env = process.env }) {
   const g = globalDir(env);
+  fs.mkdirSync(projectDir(root), { recursive: true });
+  fs.mkdirSync(g, { recursive: true });
+  return withLock(projectDir(root), () => withLock(g, () => forgetLocked(id, { root, g })));
+}
+function forgetLocked(id, { root, g }) {
   const removed = [];
   for (const f of [path.join(projectDir(root), 'feedback.jsonl'), path.join(g, 'observations.jsonl')]) {
     const rows = readJsonl(f);
@@ -359,7 +403,7 @@ export function forget(id, { root, env = process.env }) {
 /** Groups observations by rule ID and tag. A group becomes a candidate at minProjects projects or minRepeats records. */
 export function candidates({ env = process.env, minProjects = 2, minRepeats = 3, write = true } = {}) {
   const g = globalDir(env);
-  const obs = readJsonl(path.join(g, 'observations.jsonl')).filter((o) => !o.__bad);
+  const obs = readJsonl(path.join(g, 'observations.jsonl')).filter((o) => !o.__bad && o.source !== 'agent'); // an agent's own guess is not evidence of what the user wants
   const groups = new Map();
   for (const o of obs) {
     const keys = [...(o.rule ? [`rule:${o.rule}`] : []), ...(o.tags || []).map((t) => `tag:${t}`)];
@@ -482,26 +526,43 @@ export function importMemory(bundle, { root = null, env = process.env } = {}) {
   return added;
 }
 
-export function doctor({ root = null, env = process.env } = {}) {
+export function doctor({ root = null, env = process.env, repair = false } = {}) {
   const problems = [];
   const notes = [];
   const g = globalDir(env);
+  const leftovers = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.tmp$/.test(f) || (f === '.lock' && Date.now() - fs.statSync(path.join(dir, f)).mtimeMs > LOCK_STALE_MS)).map((f) => path.join(dir, f)) : []);
+  const sweep = (dir) => {
+    for (const f of leftovers(dir)) {
+      if (repair) { fs.rmSync(f, { force: true }); notes.push(`removed leftover ${f}`); } else problems.push(`${f}: leftover from an interrupted write (doctor --repair removes it)`);
+    }
+  };
   if (!fs.existsSync(g)) notes.push(`global store not created yet: ${g} (run init)`);
   else {
     try { fs.accessSync(g, fs.constants.W_OK); } catch { problems.push(`global store is not writable: ${g}`); }
-    const check = (file, schema) => readJsonl(file).forEach((r, i) => {
-      if (r.__bad) return problems.push(`${file}:${r.__bad}: not valid JSON`);
-      const errs = validateSchema(r, loadSchema(schema));
-      if (errs.length) problems.push(`${file}:${i + 1}: ${errs.join('; ')}`);
-      if (findSecrets(JSON.stringify(r)).length) problems.push(`${file}:${i + 1}: looks like a secret or personal data (forget ${r.id})`);
-    });
+    const check = (file, schema) => {
+      const rows = readJsonl(file);
+      rows.forEach((r, i) => {
+        if (r.__bad) return problems.push(`${file}:${r.__bad}: not valid JSON${repair ? ' (moved to .rejected)' : ''}`);
+        const errs = validateSchema(r, loadSchema(schema));
+        if (errs.length) problems.push(`${file}:${i + 1}: ${errs.join('; ')}`);
+        if (findSecrets(JSON.stringify(r)).length) problems.push(`${file}:${i + 1}: looks like a secret or personal data (forget ${r.id})`);
+      });
+      const ids = rows.filter((r) => !r.__bad).map((r) => r.id);
+      for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push(`${file}: duplicate id ${id}`);
+      if (repair && rows.some((r) => r.__bad)) {
+        fs.appendFileSync(`${file}.rejected`, rows.filter((r) => r.__bad).map((r) => r.raw).join('\n') + '\n');
+        writeJsonl(file, rows.filter((r) => !r.__bad));
+      }
+    };
     check(path.join(g, 'observations.jsonl'), 'observation');
     try { readJson(path.join(g, 'preferences.json'), null); } catch { problems.push(`${path.join(g, 'preferences.json')}: not valid JSON`); }
+    sweep(g);
     notes.push(`global store: ${g}`);
     if (root && fs.existsSync(projectDir(root))) {
       const pd = projectDir(root);
       check(path.join(pd, 'feedback.jsonl'), 'feedback');
       if (!fs.existsSync(path.join(pd, '.gitignore'))) problems.push(`${pd}/.gitignore is missing: project memory could be committed`);
+      sweep(pd);
       notes.push(`project store: ${pd}`);
     }
   }
@@ -509,7 +570,7 @@ export function doctor({ root = null, env = process.env } = {}) {
 }
 
 // ---------- CLI ----------
-const VALUE_FLAGS = new Set(['project', 'project-id', 'scope', 'type', 'target', 'page', 'niche', 'tool', 'quote', 'interpretation', 'cause', 'desired', 'fix', 'verification', 'confidence', 'status', 'tags', 'rule', 'evidence', 'related', 'data', 'text', 'limit', 'min-projects', 'min-repeats', 'affects', 'side-effects', 'out']);
+const VALUE_FLAGS = new Set(['project', 'project-id', 'scope', 'type', 'target', 'page', 'niche', 'tool', 'quote', 'interpretation', 'cause', 'desired', 'fix', 'verification', 'confidence', 'status', 'tags', 'rule', 'evidence', 'related', 'data', 'text', 'limit', 'min-projects', 'min-repeats', 'affects', 'side-effects', 'out', 'source']);
 export function parseArgs(argv) {
   const o = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -527,7 +588,7 @@ const csv = (s) => (s ? String(s).split(',').map((x) => x.trim()).filter(Boolean
 function recordInput(o) {
   if (o.stdin) return JSON.parse(fs.readFileSync(0, 'utf8'));
   if (o.data) return JSON.parse(o.data);
-  return { scope: o.scope, type: o.type, target: o.target, page: o.page, niche: o.niche, tool: o.tool, quote: o.quote, interpretation: o.interpretation, cause: o.cause, desired: o.desired, fix: o.fix, verification: o.verification, confidence: o.confidence, status: o.status, tags: csv(o.tags), rule: o.rule, evidence: csv(o.evidence), related: csv(o.related), explicit: o.explicit ? true : undefined };
+  return { scope: o.scope, type: o.type, target: o.target, page: o.page, niche: o.niche, tool: o.tool, quote: o.quote, interpretation: o.interpretation, cause: o.cause, desired: o.desired, fix: o.fix, verification: o.verification, confidence: o.confidence, status: o.status, tags: csv(o.tags), rule: o.rule, evidence: csv(o.evidence), related: csv(o.related), explicit: o.explicit ? true : undefined, source: o.source };
 }
 
 export function main(argv = process.argv.slice(2), env = process.env) {
@@ -544,7 +605,7 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     }
     case 'record': {
       const r = record(recordInput(o), { root, env, mask: !!o.mask });
-      print(o.jsonOut ? r : `recorded ${r.record.id} (${r.record.type}/${r.record.scope}) in ${projectDir(root)}${r.observed ? '; copied to global observations' : ''}${r.masked ? `; ${r.masked} value(s) redacted` : ''}${r.record.scope === 'global' ? '; added to global preferences' : ''}`);
+      print(o.jsonOut ? r : r.duplicate ? `already recorded as ${r.record.id}; nothing added` : `recorded ${r.record.id} (${r.record.type}/${r.record.scope}) in ${projectDir(root)}${r.observed ? '; copied to global observations' : ''}${r.masked ? `; ${r.masked} value(s) redacted` : ''}${r.record.scope === 'global' ? '; added to global preferences' : ''}`);
       return 0;
     }
     case 'update': {
@@ -604,7 +665,7 @@ export function main(argv = process.argv.slice(2), env = process.env) {
       return 0;
     }
     case 'doctor': {
-      const r = doctor({ root, env });
+      const r = doctor({ root, env, repair: !!o.repair });
       print(o.jsonOut ? r : [...r.notes, ...r.problems.map((p) => `PROBLEM: ${p}`), r.ok ? 'ok' : `${r.problems.length} problem(s)`].join('\n'));
       return r.ok ? 0 : 1;
     }

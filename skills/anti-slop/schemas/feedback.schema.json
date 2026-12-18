@@ -28,6 +28,7 @@
     "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 }, "maxItems": 20 },
     "rule": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$", "description": "Catalog rule ID the feedback relates to." },
     "evidence": { "type": "array", "items": { "type": "string", "maxLength": 500 }, "maxItems": 20, "description": "Screenshot paths, selectors, URLs of the local preview." },
+    "source": { "enum": ["user", "agent"], "description": "user: the user's own words (default); agent: the agent's inference, never counted as evidence for a rule." },
     "explicit": { "type": "boolean", "description": "The user asked for this in all future projects." }
   }
 }

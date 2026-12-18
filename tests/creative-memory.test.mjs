@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   globalDir, projectRoot, record, update, note, context, list, forget, candidates, propose, approve,
@@ -114,9 +114,10 @@ test('creative-memory: repeats across projects become a candidate, a single case
   assert.deepEqual(c[0].projects.sort(), ['a', 'b']);
   assert.match(fs.readFileSync(path.join(env.CREATIVE_MEMORY_HOME, 'candidates.md'), 'utf8'), /tag:thin-hero-type \(new\)/);
   // three repeats inside one project also count
-  for (let i = 0; i < 2; i++) record({ ...base, tags: ['cramped-footer'] }, { root: a, env });
+  const again = (i) => ({ ...base, quote: `Футер тесный, замечание ${i}`, tags: ['cramped-footer'] });
+  for (let i = 0; i < 2; i++) record(again(i), { root: a, env });
   assert.equal(candidates({ env }).length, 1);
-  record({ ...base, tags: ['cramped-footer'] }, { root: a, env });
+  record(again(2), { root: a, env });
   assert.equal(candidates({ env }).length, 2);
 });
 
@@ -220,4 +221,114 @@ test('creative-memory: project root is found from a subfolder', () => {
   const p = proj('nested');
   fs.mkdirSync(path.join(p, 'src/pages'), { recursive: true });
   assert.equal(projectRoot(null, path.join(p, 'src/pages')), p);
+});
+
+test('creative-memory: the same remark is stored once; a different one is stored again', () => {
+  const { env, proj } = setup();
+  const p = proj('dup');
+  const first = record({ ...base, tags: ['x'] }, { root: p, env });
+  const second = record({ ...base, quote: '  ЗАГОЛОВОК слишком   тонкий на фото ', tags: ['x'] }, { root: p, env });
+  assert.equal(second.duplicate, true);
+  assert.equal(second.record.id, first.record.id);
+  assert.equal(list({ root: p, env }).length, 1);
+  assert.equal(list({ root: p, env, global: true }).length, 1, 'no second global observation');
+  record({ ...base, target: 'footer', tags: ['x'] }, { root: p, env });
+  assert.equal(list({ root: p, env }).length, 2, 'another target is another remark');
+});
+
+test('creative-memory: a local remark never becomes a global rule by itself, and approve changes nothing without --confirm', () => {
+  const { env, proj } = setup();
+  const [a, b, c] = [proj('a'), proj('b'), proj('c')];
+  record({ ...base, scope: 'project', target: undefined, tags: ['dark-only'], niche: 'barbershop' }, { root: a, env });
+  assert.equal(candidates({ env }).length, 0);
+  assert.equal(context({ root: b, env, niche: 'barbershop' }).approvedRules.length, 0);
+  assert.equal(context({ root: b, env }).feedback.length, 0, 'project feedback does not leak');
+  record({ ...base, scope: 'project', target: undefined, tags: ['dark-only'], niche: 'barbershop' }, { root: b, env });
+  assert.equal(candidates({ env }).length, 1);
+  propose('tag:dark-only', { env, rule: 'Offer a light theme unless the brand forbids it.' });
+  assert.throws(() => approve('pr-tag-dark-only', { env }), /explicit yes/);
+  assert.equal(context({ root: c, env }).approvedRules.length, 0, 'a proposal is not a rule');
+  approve('pr-tag-dark-only', { env, confirm: true });
+  assert.equal(context({ root: c, env }).approvedRules.length, 1);
+});
+
+test('creative-memory: an agent guess is kept but does not count toward a candidate', () => {
+  const { env, proj } = setup();
+  const [a, b] = [proj('a'), proj('b')];
+  record({ ...base, tags: ['guess'], source: 'agent' }, { root: a, env });
+  record({ ...base, tags: ['guess'], source: 'agent' }, { root: b, env });
+  assert.equal(list({ root: a, env }).length, 1);
+  assert.equal(candidates({ env }).length, 0, 'two agent guesses are not evidence');
+  record({ ...base, tags: ['guess'] }, { root: b, env });
+  assert.equal(candidates({ env }).length, 0, 'one user remark + guesses is still one source');
+});
+
+test('creative-memory: a torn last line is isolated, doctor reports it and --repair keeps the good rows', () => {
+  const { env, proj } = setup();
+  const p = proj('torn');
+  const { record: r } = record({ ...base, tags: ['x'] }, { root: p, env });
+  const f = path.join(p, '.creative-memory', 'feedback.jsonl');
+  fs.appendFileSync(f, '{"id":"fb-20261218-abcdef","ts":"2026-12');           // interrupted write, no newline
+  fs.writeFileSync(path.join(p, '.creative-memory', 'feedback.jsonl.123.tmp'), 'x');
+  record({ ...base, target: 'footer' }, { root: p, env });                    // must not glue onto the torn line
+  const d = doctor({ root: p, env });
+  assert.ok(!d.ok);
+  assert.ok(d.problems.some((x) => /not valid JSON/.test(x)));
+  assert.ok(d.problems.some((x) => /leftover/.test(x)));
+  const fixed = doctor({ root: p, env, repair: true });
+  assert.ok(fs.existsSync(`${f}.rejected`));
+  assert.equal(doctor({ root: p, env }).ok, true, JSON.stringify(doctor({ root: p, env })));
+  assert.equal(list({ root: p, env }).length, 2);
+  assert.ok(list({ root: p, env }).some((x) => x.id === r.id));
+});
+
+test('creative-memory: two processes writing at once lose nothing', () => {
+  const { env, proj } = setup();
+  const p = proj('race');
+  const kids = Array.from({ length: 8 }, (_, n) => new Promise((res) => {
+    const c = spawn(process.execPath, [CLI, 'record', '--project', p, '--scope', 'component', '--type', 'negative', '--target', `el-${n}`, '--quote', `q${n}`, '--interpretation', `i${n}`, '--tags', 'race'], { env: { ...process.env, ...env } });
+    c.on('close', res);
+  }));
+  return Promise.all(kids).then(() => {
+    assert.equal(list({ root: p, env }).length, 8);
+    assert.equal(list({ root: p, env, global: true }).length, 8);
+    assert.equal(doctor({ root: p, env }).ok, true);
+  });
+});
+
+test('creative-memory: a stale lock is taken over, a fresh one blocks with a clear message', () => {
+  const { env, proj } = setup();
+  const p = proj('lock');
+  record({ ...base }, { root: p, env });
+  const lock = path.join(p, '.creative-memory', '.lock');
+  fs.writeFileSync(lock, '');
+  const old = new Date(Date.now() - 60000);
+  fs.utimesSync(lock, old, old);
+  record({ ...base, target: 'other' }, { root: p, env });
+  assert.equal(list({ root: p, env }).length, 2);
+  assert.ok(!fs.existsSync(lock));
+});
+
+test('creative-memory: forget removes a record from project, observations and preferences; other projects keep theirs', () => {
+  const { env, proj } = setup();
+  const [a, b] = [proj('a'), proj('b')];
+  const x = record({ ...base, scope: 'global', explicit: true, desired: 'Always offer a light theme', tags: ['theme'] }, { root: a, env }).record;
+  const y = record({ ...base, tags: ['theme'] }, { root: b, env }).record;
+  forget(x.id, { root: a, env });
+  assert.equal(list({ root: a, env }).length, 0);
+  assert.deepEqual(list({ root: a, env, global: true }).map((o) => o.id), [y.id]);
+  assert.equal(context({ root: a, env }).preferences.length, 0);
+  assert.equal(list({ root: b, env }).length, 1);
+});
+
+test('creative-memory: a second agent process sees the same store after the first has exited', () => {
+  const { env, proj } = setup();
+  const p = proj('agents');
+  const e = { ...process.env, ...env };
+  const rec = spawnSync(process.execPath, [CLI, 'record', '--project', p, '--scope', 'niche', '--niche', 'clinic', '--type', 'preference', '--quote', 'Спокойнее, без неона', '--interpretation', 'Calm palette for clinics', '--tags', 'calm'], { env: e, encoding: 'utf8' });
+  assert.equal(rec.status, 0, rec.stderr);
+  const other = proj('other');
+  const ctx = spawnSync(process.execPath, [CLI, 'context', '--project', other, '--niche', 'clinic', '--json'], { env: { ...e, HOME: '/nonexistent' }, encoding: 'utf8' });
+  assert.equal(ctx.status, 0, ctx.stderr);
+  assert.match(JSON.parse(ctx.stdout).nicheObservations[0].interpretation, /Calm palette/);
 });

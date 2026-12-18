@@ -88,6 +88,13 @@
     "maxReflex": 0,
     "exitCode": 0
   },
+  "concepts/d-poster.html": {
+    "$comment": "Deliberately unusual (monospace, giant caps, table, no imagery): Taste notes are fine, nothing is Floor or Reflex.",
+    "mustInclude": [],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
+  },
   "nested.css": {
     "mustInclude": [],
     "maxFloor": 0,

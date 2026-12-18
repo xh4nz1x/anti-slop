@@ -4,8 +4,12 @@
 // graphic language, content presentation, page length) plus color, and reports which axes differ per pair.
 // Optional dependency: playwright or playwright-core (+ Chromium), resolved like render-check.
 // Usage: node concept-compare.mjs <a.html|url> <b.html|url> [c.html|url] [--width 1440] [--min-axes 4] [--json] [--out dir]
+//        --widths 1440,390   also render a phone width: per-width verdicts, plus whether each page really reflows
+//        --corpus <dir>      many finished sites (one .html per file, or one folder per site): flags pairs that are
+//                            the same template with new text and color, and prints the repeated hero, type and section order
 // Exit: 0 = every pair differs on at least --min-axes non-color axes, 2 = a pair differs too little
 //       (typically "same layout, new palette"), 3 = Playwright/browser unavailable, 1 = error.
+// The numbers are a floor for "these are not the same design", not a verdict on whether either is good.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +26,8 @@ function parseArgs(argv) {
     else if (a === '--min-axes') o.minAxes = Number(argv[++i]);
     else if (a === '--json') o.format = 'json';
     else if (a === '--out') o.out = argv[++i];
+    else if (a === '--widths') o.widths = String(argv[++i]).split(',').map(Number).filter(Boolean);
+    else if (a === '--corpus') o.corpus = argv[++i];
     else if (a === '-h' || a === '--help') o.help = true;
     else o.targets.push(a);
   }
@@ -89,7 +95,8 @@ function measure() {
     if (el.querySelector('table')) return 'table';
     if (el.querySelector('form, input, select')) return 'form';
     if (mediaArea > 0.6 && r.width > vw * 0.9) return 'full-media';
-    if (getComputedStyle(el).overflowX.match(/auto|scroll/) || el.querySelector('[style*="overflow-x"], .scroller')) return 'horizontal';
+    const scrolls = (n) => /auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth + 4;
+    if (scrolls(el) || [...el.children].some((c) => scrolls(c) || [...c.children].some(scrolls))) return 'horizontal';
     if (cols >= 4) return 'grid-4+';
     if (cols === 3) return 'grid-3';
     if (cols === 2) return mediaArea > 0.2 ? 'split-media' : 'split-text';
@@ -189,40 +196,118 @@ export function verdict(features, names, minAxes = 4) {
 
 function heroLabel(f) { return heroShape(f.hero); }
 
+/** Does one page change its composition on a narrow screen, or only shrink? Informational.
+ *  Counts how many columns the sections keep: a real reflow stacks columns or turns rows into scrollers. */
+const COLS = { 'grid-4+': 4, 'grid-3': 3, 'split-media': 2, 'split-text': 2 };
+export function reflow(wide, narrow) {
+  const rank = (forms) => forms.reduce((s, f) => s + (COLS[f] || 1), 0);
+  const w = rank(wide.forms), n = rank(narrow.forms);
+  const scrollers = (f) => f.forms.filter((x) => x === 'horizontal').length;
+  const stacked = w ? (w - n) / w : 0;
+  const squeezed = narrow.forms.some((f) => f === 'grid-3' || f === 'grid-4+');
+  return { adapts: stacked >= 0.25 || scrollers(narrow) > scrollers(wide), stacked, squeezed, from: wide.forms, to: narrow.forms };
+}
+
+/** Many sites from different businesses: which ones are the same template, and what repeats across them. */
+export function corpusReport(features, names, minAxes = 4) {
+  const v = verdict(features, names, minAxes);
+  const same = v.pairs.filter((p) => !p.ok);
+  const group = (key) => { const m = new Map(); features.forEach((f, i) => { const k = key(f); if (!m.has(k)) m.set(k, []); m.get(k).push(names[i]); }); return [...m.entries()].filter(([, n]) => n.length > 1).map(([k, n]) => ({ value: k, sites: n })); };
+  const repeated = {
+    hero: group((f) => heroShape(f.hero)),
+    typePair: group((f) => `${f.type.display} / ${f.type.text}`),
+    sectionOrder: group((f) => f.forms.join(' > ')),
+    openingSections: group((f) => f.forms.slice(0, 3).join(' > ')),
+  };
+  // A share of the corpus on one value is only worth a note when it is most of the corpus.
+  const dominant = Object.entries(repeated).flatMap(([axis, list]) => list.filter((g) => g.sites.length >= Math.max(3, Math.ceil(names.length * 0.6))).map((g) => ({ axis, ...g })));
+  return { ok: !same.length, sameTemplate: same.map((p) => ({ a: p.a, b: p.b, differing: p.differing, colorOnly: p.colorOnly })), repeated, dominant, minAxes };
+}
+
+function listCorpus(dir) {
+  const out = [];
+  const walk = (d, depth) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const f = path.join(d, e.name);
+      if (e.isDirectory() && depth < 2 && !/^(node_modules|\.|qa|shots)/.test(e.name)) walk(f, depth + 1);
+      else if (e.isFile() && /\.html?$/i.test(e.name)) out.push(f);
+    }
+  };
+  walk(dir, 0);
+  // One site per folder: prefer index.html when a folder has several pages.
+  const byDir = new Map();
+  for (const f of out) { const k = path.dirname(f); if (!byDir.has(k) || /index\.html?$/i.test(f)) byDir.set(k, f); }
+  const perFile = new Set(out.filter((f) => path.dirname(f) === path.resolve(dir)));
+  return [...new Set([...perFile, ...byDir.values()])];
+}
+
+async function renderAll(browser, targets, width, outDir) {
+  const features = [];
+  for (const t of targets) {
+    const url = /^https?:\/\//.test(t) ? t : pathToFileURL(path.resolve(t)).href;
+    const page = await browser.newPage({ viewport: { width, height: width <= 430 ? 844 : 900 } });
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    features.push(await page.evaluate(measure));
+    if (outDir) { fs.mkdirSync(outDir, { recursive: true }); await page.screenshot({ path: path.join(outDir, `${path.basename(t).replace(/\W+/g, '_')}-${width}.png`) }); }
+    await page.close();
+  }
+  return features;
+}
+
 async function main() {
   const o = parseArgs(process.argv.slice(2));
-  if (o.help || o.targets.length < 2 || o.targets.length > 3) {
-    console.log('Usage: node concept-compare.mjs <a.html|url> <b.html|url> [c.html|url] [--width 1440] [--min-axes 4] [--json] [--out dir]');
-    return o.help ? 0 : 1;
-  }
+  const usage = 'Usage: node concept-compare.mjs <a.html|url> <b.html|url> [c.html|url] [--width 1440] [--widths 1440,390] [--min-axes 4] [--json] [--out dir]\n       node concept-compare.mjs --corpus <dir> [--min-axes 4] [--json]';
+  let targets = o.targets;
+  if (o.corpus) {
+    if (!fs.existsSync(o.corpus)) { console.error(`concept-compare: ${o.corpus} does not exist`); return 1; }
+    targets = listCorpus(o.corpus);
+    if (targets.length < 2) { console.error('concept-compare: --corpus needs at least two sites'); return 1; }
+  } else if (o.help || targets.length < 2 || targets.length > 3) { console.log(usage); return o.help ? 0 : 1; }
   const chromium = await loadChromium();
   if (!chromium) { console.error('concept-compare: Playwright not found. Install playwright (or playwright-core) in the project, then retry.'); return 3; }
   let browser;
   try { browser = await chromium.launch(); } catch (e) { console.error(`concept-compare: browser unavailable (${e.message.split('\n')[0]})`); return 3; }
-  const features = [];
-  try {
-    for (const t of o.targets) {
-      const url = /^https?:\/\//.test(t) ? t : pathToFileURL(path.resolve(t)).href;
-      const page = await browser.newPage({ viewport: { width: o.width, height: o.width <= 430 ? 844 : 900 } });
-      await page.goto(url, { waitUntil: 'load' });
-      await page.waitForTimeout(400);
-      features.push(await page.evaluate(measure));
-      if (o.out) { fs.mkdirSync(o.out, { recursive: true }); await page.screenshot({ path: path.join(o.out, `${path.basename(t).replace(/\W+/g, '_')}-${o.width}.png`) }); }
-      await page.close();
+  const widths = o.corpus ? [o.width] : (o.widths?.length ? o.widths : [o.width]);
+  const perWidth = {};
+  try { for (const w of widths) perWidth[w] = await renderAll(browser, targets, w, o.out); } finally { await browser.close(); }
+  const names = o.corpus ? targets.map((t) => path.relative(o.corpus, t)) : targets.map((t) => path.basename(t));
+  const features = perWidth[widths[0]];
+
+  if (o.corpus) {
+    const r = corpusReport(features, names, o.minAxes);
+    if (o.format === 'json') { console.log(JSON.stringify(r, null, 2)); return r.ok ? 0 : 2; }
+    console.log(`${names.length} sites compared on ${AXES.length} measured axes (need ${o.minAxes} to count as different).`);
+    for (const p of r.sameTemplate) console.log(`SAME TEMPLATE? ${p.a} ↔ ${p.b}: differ on ${p.differing.length} axes${p.differing.length ? ` (${p.differing.join(', ')})` : ''}${p.colorOnly ? '; only color and text differ' : ''}`);
+    for (const d of r.dominant) console.log(`REPEATED: ${d.axis} "${d.value}" in ${d.sites.length} of ${names.length}: ${d.sites.join(', ')}`);
+    if (r.ok && !r.dominant.length) console.log('No two sites share one template, and no hero, type pair or section order dominates.');
+    console.log('\nShared components are fine. This only looks for one site repeated with new words and colors. It does not rate quality.');
+    return r.ok ? 0 : 2;
+  }
+
+  const results = widths.map((w) => ({ width: w, ...verdict(perWidth[w], names, o.minAxes) }));
+  const reflows = widths.length > 1 ? names.map((n, i) => ({ name: n, ...reflow(perWidth[widths[0]][i], perWidth[widths[1]][i]) })) : null;
+  const primary = results[0];
+  if (o.format === 'json') {
+    console.log(JSON.stringify(widths.length > 1 ? { ...primary, widths: results, reflow: reflows, features } : { ...primary, features }, null, 2));
+    return primary.ok ? 0 : 2;
+  }
+  results.forEach((v, ri) => {
+    if (widths.length > 1) console.log(`\n=== ${v.width}px${ri ? ' (informational; the exit code follows the first width)' : ''} ===`);
+    perWidth[v.width].forEach((f, i) => console.log(`${names[i]}: hero ${heroLabel(f)}, sections ${f.forms.join(' → ')}, display ${f.type.display}${f.type.serif ? ' (serif)' : ''}, ratio ${f.type.ratio.toFixed(1)}, ${f.length.toFixed(1)} screens`));
+    for (const p of v.pairs) {
+      const list = AXES.map((k) => `${k} ${p.axes[k].toFixed(2)}${p.axes[k] >= THRESHOLD[k] ? '*' : ''}`).join(', ');
+      console.log(`\n${p.a} ↔ ${p.b}: ${p.ok ? 'differ' : 'TOO SIMILAR'} on ${p.differing.length}/${AXES.length} axes (need ${o.minAxes}); color ${p.color.toFixed(2)}`);
+      console.log(`  ${list}`);
+      if (p.colorOnly) console.log('  The difference is mostly color. Change composition, type, material or content presentation, not only the palette.');
     }
-  } finally { await browser.close(); }
-  const names = o.targets.map((t) => path.basename(t));
-  const v = verdict(features, names, o.minAxes);
-  if (o.format === 'json') { console.log(JSON.stringify({ ...v, features }, null, 2)); return v.ok ? 0 : 2; }
-  features.forEach((f, i) => console.log(`${names[i]}: hero ${heroLabel(f)}, sections ${f.forms.join(' → ')}, display ${f.type.display}${f.type.serif ? ' (serif)' : ''}, ratio ${f.type.ratio.toFixed(1)}, ${f.length.toFixed(1)} screens`));
-  for (const p of v.pairs) {
-    const list = AXES.map((k) => `${k} ${p.axes[k].toFixed(2)}${p.axes[k] >= THRESHOLD[k] ? '*' : ''}`).join(', ');
-    console.log(`\n${p.a} ↔ ${p.b}: ${p.ok ? 'differ' : 'TOO SIMILAR'} on ${p.differing.length}/${AXES.length} axes (need ${o.minAxes}); color ${p.color.toFixed(2)}`);
-    console.log(`  ${list}`);
-    if (p.colorOnly) console.log('  The difference is mostly color. Change composition, type, material or content presentation, not only the palette.');
+  });
+  if (reflows) {
+    console.log(`\n=== reflow ${widths[0]}px → ${widths[1]}px ===`);
+    for (const r of reflows) console.log(`${r.name}: ${r.adapts ? 'composition changes' : 'same composition, only smaller'}${r.squeezed ? '; still has a 3+ column row on the narrow screen' : ''}`);
   }
   console.log('\nMeasured differences are a floor, not a quality score: concepts can differ and still be weak. Review them visually.');
-  return v.ok ? 0 : 2;
+  return primary.ok ? 0 : 2;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {

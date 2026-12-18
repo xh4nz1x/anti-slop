@@ -1,4 +1,24 @@
-# Audit before the creative-system work (3.2.0 → 3.3.0)
+# Audit
+
+## State on 2026-12-18 (3.3.0 plus the finish-and-verify work)
+
+Re-checked against the repository, not copied from the sections below. Those describe the state before the creative-system work (2026-12-17) and are kept as history.
+
+| Area | State |
+|---|---|
+| `npm run check` | validator + 216 `node:test` tests, 0 skipped with Chromium installed; with `REQUIRE_BROWSER=1` a missing browser fails instead of skipping |
+| CI | Linux Node 24 and 26 (browser tests required) and Windows Node 24 (Node scripts; browser and bash tests skip there). Not re-run on GitHub after the latest changes: nothing was pushed |
+| Evals | 41 behavior scenarios: 11 with an automated check enough for the mechanism, 6 automated plus human, 24 human only (table in `evals/scenarios/README.md`, kept in step by a test). No test runs a scenario against an agent; graded runs are done by hand |
+| Agents | 25 rows in `agents.tsv`, 5 with rules blocks. File tests for all; Antigravity checked live by the owner; Claude Code checked live once on 2026-12-18; others not run (`docs/compatibility.md`) |
+| Memory | all 14 commands implemented; dedup, locking, repair and `source` added in this round (see CHANGELOG) |
+| Concept check | measures the rendered page (not meta tags); `--widths` and `--corpus` added |
+| Versions | `package.json`, `SKILL.md`, both READMEs, `CHANGELOG.md` and the plugin manifests are checked to agree by the validator |
+
+Gaps from section 3 that are now closed: concepts that truly differ (`concept-compare`), feedback memory, agent commands and workflows, block version check. Not closed: a behavioral with/without comparison across models, and live checks of agents other than Antigravity and Claude Code.
+
+---
+
+## History: audit before the creative-system work (3.2.0 → 3.3.0)
 
 Date: 2026-12-17. Base: `main` at `fabd9a2`. Work branch: `feat/creative-system`.
 

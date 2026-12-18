@@ -109,6 +109,33 @@ if (path.resolve(SKILL) === path.join(ROOT, 'skills', 'anti-slop')) {
     const rv = read(readme).match(/Version ([0-9]+\.[0-9]+\.[0-9]+)/)?.[1];
     if (rv !== v) err(`README.md shows version "${rv}", package.json has "${v}"`);
   }
+  const ru = path.join(ROOT, 'README.ru.md');
+  if (fs.existsSync(ru)) {
+    const rv = read(ru).match(/Версия ([0-9]+\.[0-9]+\.[0-9]+)/)?.[1];
+    if (rv !== v) err(`README.ru.md shows version "${rv}", package.json has "${v}"`);
+  }
+  const changelog = path.join(ROOT, 'CHANGELOG.md');
+  if (fs.existsSync(changelog)) {
+    const cv = read(changelog).match(/^## ([0-9]+\.[0-9]+\.[0-9]+)/m)?.[1];
+    if (cv !== v) err(`CHANGELOG.md top entry is "${cv}", package.json has "${v}"`);
+  }
+  for (const f of ['plugin.json', 'marketplace.json']) {
+    const file = path.join(ROOT, '.claude-plugin', f);
+    if (!fs.existsSync(file)) continue;
+    const versions = [...read(file).matchAll(/"version":\s*"([^"]+)"/g)].map((m) => m[1]);
+    for (const pv of versions) if (pv !== v) err(`.claude-plugin/${f} has version "${pv}", package.json has "${v}"`);
+    if (!versions.length) err(`.claude-plugin/${f} has no version`);
+  }
+  // The agent count shown in both READMEs is the number of rows in agents.tsv.
+  const agentsFile = path.join(ROOT, 'agents.tsv');
+  if (fs.existsSync(agentsFile)) {
+    const n = read(agentsFile).split('\n').filter((l) => l.trim() && !l.startsWith('#')).length;
+    for (const [f, re] of [['README.md', /(\d+) agents/], ['README.ru.md', /(\d+) агентов/]]) {
+      const file = path.join(ROOT, f);
+      if (!fs.existsSync(file)) continue;
+      for (const m of read(file).matchAll(new RegExp(re.source, 'g'))) if (Number(m[1]) !== n) err(`${f} says ${m[1]} agents, agents.tsv has ${n}`);
+    }
+  }
   const heroDir = path.join(ROOT, 'assets', 'readme');
   if (fs.existsSync(heroDir)) {
     for (const f of walk(heroDir).filter((p) => p.endsWith('.svg'))) {

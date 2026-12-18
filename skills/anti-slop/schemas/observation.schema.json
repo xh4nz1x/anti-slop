@@ -18,6 +18,7 @@
     "tool": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 },
     "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 }, "maxItems": 20 },
     "rule": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$" },
+    "source": { "enum": ["user", "agent"], "description": "user: the user's own words (default); agent: the agent's inference, never counted as evidence for a rule." },
     "explicit": { "type": "boolean" }
   }
 }

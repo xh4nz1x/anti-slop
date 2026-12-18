@@ -32,3 +32,59 @@ test('install.sh rejects unknown agents', { skip: process.platform === 'win32' }
   const r = spawnSync('bash', [path.join(ROOT, 'install.sh'), '--agent', 'nope', '--dry-run'], { encoding: 'utf8' });
   assert.notEqual(r.status, 0);
 });
+
+test('install, reinstall, update and uninstall keep the user\'s own files and settings', { skip: process.platform === 'win32' }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-keep-'));
+  const home = path.join(tmp, 'home');
+  const proj = path.join(tmp, 'proj');
+  fs.mkdirSync(path.join(home, '.claude/skills/my-own-skill'), { recursive: true });
+  fs.mkdirSync(proj, { recursive: true });
+  const mine = {
+    [path.join(home, '.claude/skills/my-own-skill/SKILL.md')]: '---\nname: my-own-skill\n---\nmine\n',
+    [path.join(home, '.claude/CLAUDE.md')]: '# My rules\n\nAlways answer in Russian.\n',
+    [path.join(home, '.claude/settings.json')]: '{\n  "theme": "dark",\n  "permissions": { "allow": ["Bash(ls)"] }\n}\n',
+    [path.join(proj, 'AGENTS.md')]: '# Project notes\n\nKeep the build green.\n',
+    [path.join(proj, '.claude/settings.json')]: '{ "model": "sonnet" }\n',
+  };
+  fs.mkdirSync(path.join(proj, '.claude'), { recursive: true });
+  for (const [f, text] of Object.entries(mine)) fs.writeFileSync(f, text);
+  const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: '', DSH_HOME: '', HERMES_HOME: '' };
+  const sh = (script, ...a) => spawnSync('bash', [path.join(ROOT, script), ...a], { env, encoding: 'utf8' });
+  const treeOf = (d) => spawnSync('find', [d, '-type', 'f', '-exec', 'sha1sum', '{}', '+'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).map((l) => l.replace(/^\S+\s+/, (m) => m)).sort().join('\n');
+
+  // 1. install: skill, rules, commands. User settings.json is never touched (no --hooks, no global hooks).
+  let r = sh('install.sh', '--agent', 'claude', '--both', '--all', '--commands', '--project', proj);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'), mine[path.join(home, '.claude/settings.json')], 'global settings untouched');
+  assert.equal(fs.readFileSync(path.join(proj, '.claude/settings.json'), 'utf8'), mine[path.join(proj, '.claude/settings.json')], 'project settings untouched without --hooks');
+  assert.match(fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8'), /Always answer in Russian\./);
+  assert.match(fs.readFileSync(path.join(proj, 'AGENTS.md'), 'utf8'), /Keep the build green\./);
+  assert.ok(fs.existsSync(path.join(home, '.claude/skills/my-own-skill/SKILL.md')), 'a neighbouring skill stays');
+
+  // 2. reinstall changes nothing.
+  const before = treeOf(tmp);
+  r = sh('install.sh', '--agent', 'claude', '--both', '--all', '--commands', '--project', proj);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(treeOf(tmp), before, 'second install is byte-identical');
+
+  // 3. hooks are opt-in, project only, merged with the user's own keys.
+  r = sh('install.sh', '--agent', 'claude', '--local', '--hooks', '--project', proj);
+  assert.equal(r.status, 0, r.stderr);
+  const s = JSON.parse(fs.readFileSync(path.join(proj, '.claude/settings.json'), 'utf8'));
+  assert.equal(s.model, 'sonnet');
+  assert.ok(s.hooks?.SessionStart?.length >= 1);
+  assert.equal(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'), mine[path.join(home, '.claude/settings.json')], 'global settings still untouched');
+
+  // 4. uninstall removes ours and only ours.
+  r = sh('uninstall.sh', '--project', proj);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(path.join(home, '.claude/skills/anti-slop')));
+  assert.ok(!fs.existsSync(path.join(proj, '.claude/skills/anti-slop')));
+  assert.ok(fs.existsSync(path.join(home, '.claude/skills/my-own-skill/SKILL.md')));
+  assert.equal(fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8').trim(), '# My rules\n\nAlways answer in Russian.'.trim());
+  assert.equal(fs.readFileSync(path.join(proj, 'AGENTS.md'), 'utf8').trim(), '# Project notes\n\nKeep the build green.'.trim());
+  assert.equal(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'), mine[path.join(home, '.claude/settings.json')]);
+  const after = JSON.parse(fs.readFileSync(path.join(proj, '.claude/settings.json'), 'utf8'));
+  assert.equal(after.model, 'sonnet', 'the user\'s own key survives');
+  assert.ok(!JSON.stringify(after.hooks || {}).includes('anti-slop'), 'our hook is gone');
+});

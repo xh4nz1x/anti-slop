@@ -11,7 +11,7 @@ const FIX = path.join(ROOT, 'skills', 'anti-slop', 'evals', 'fixtures');
 const cwd = process.env.ANTI_SLOP_PLAYWRIGHT_DIR || ROOT;
 const run = (file, ...args) => spawnSync(process.execPath, [SCRIPT, path.join(FIX, file), '--json', ...args], { cwd, encoding: 'utf8', timeout: 180000 });
 const probe = run('brand-palette.html', '--widths', '320', '--no-adapt');
-const skip = probe.status === 3 ? 'Playwright or a browser is not available' : false;
+const skip = probe.status === 3 && !process.env.REQUIRE_BROWSER ? 'Playwright or a browser is not available (set REQUIRE_BROWSER=1 to fail instead)' : false;
 
 test('render-check: a checkbox inside a 44px label is not a small target', { skip }, () => {
   const r = run('restrained-settings.html', '--widths', '390,1440');

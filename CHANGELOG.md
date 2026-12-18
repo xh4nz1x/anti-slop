@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- creative-memory: the same remark (scope, type, target, page, quote) is stored once and `record` returns the existing ID; writes take a per-store lock (stale locks are taken over after 15 s); an interrupted append no longer glues onto the next record; `doctor` reports duplicate IDs and leftover `.tmp`/`.lock` files, and `doctor --repair` moves unreadable lines to `<file>.rejected`; new `source: user|agent` field: an agent's own guess is kept in the project but never counts toward a candidate. The `propose --force` flag is documented.
+- concept-compare: `--widths 1440,390` adds a phone width and says whether each page really reflows or only shrinks; `--corpus <dir>` compares finished sites for different businesses and reports pairs that are one template with new text and color, plus the hero, type pair and section order that repeat. A horizontal scroller one or two levels down is now recognised. New fixtures: same layout with other type, a page that reflows, an unusual type-led page that the scanner leaves alone.
+- evals: the scenarios README says which scenarios are graded automatically, mixed or by a human, and a test keeps the table in step with the files.
+- tests: install, reinstall, hooks and uninstall keep the user's own files and settings; the Linux CI job fails instead of skipping when no browser is installed (`REQUIRE_BROWSER=1`).
+- validate: README.ru, CHANGELOG, the plugin manifests and the agent count in both READMEs are checked against `package.json` and `agents.tsv`.
+- docs: `docs/compatibility.md` separates file test, functional check and real task, and records the first live Claude Code run.
+
 ## 3.3.0 (2026-12-17)
 
 Creative direction

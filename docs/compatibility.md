@@ -1,6 +1,14 @@
 # Agent compatibility
 
-How each part of anti-slop reaches each agent, and how far that has been checked. Paths were taken from each agent's documentation in December 2026. None of the agents was run live for this table (no agent CLI was available on the test machine): "file test" means an automated test installs the files and checks their location, format and idempotency; it does not prove that the agent loads them.
+How each part of anti-slop reaches each agent, and how far that has been checked. Paths were taken from each agent's documentation in December 2026.
+
+Three levels of evidence, never mixed:
+
+1. **File test.** An automated test installs into a temporary HOME and checks location, format, idempotency, update and uninstall, and that the user's own files and settings survive. It does not prove the agent loads the files.
+2. **Functional check.** The agent starts in a project with the files installed and shows that it found the skill, the rules, the commands or the memory.
+3. **Real task.** The agent gets a design task and is observed using the skill (memory read first, feedback recorded, scanner run).
+
+Every row below is at level 1 unless the live note says otherwise. The only agent checked beyond level 1 is named in "Checked live".
 
 ## Status per agent
 
@@ -15,7 +23,7 @@ How each part of anti-slop reaches each agent, and how far that has been checked
 | OpenCode | `{cfg}/opencode/skills`, `.opencode/skills` · file test | manual | `.opencode/commands/*.md`, `$ARGUMENTS` · file test | skill's start-of-session step | CLI from the skill · unit tests |
 | Other agents in `agents.tsv` | their skills folders · file test | manual | none | skill's start-of-session step | CLI from the skill |
 
-**Checked live (2026-12-17).** Google Antigravity, project install (`--local --commands --hooks`): the skill was listed, `/creative-memory` printed the memory, and a remark given in chat ("the heading is too thin") was written to `.creative-memory/feedback.jsonl`. Step 4 of the manual check (a new session shows the remark) was not reported. The same Antigravity build also lists a skill for migrating workflow files to skills, so `.agents/workflows` may be on its way out there; the skill path does not depend on it. Claude Code and Codex: not yet checked live.
+**Checked live (2026-12-17).** Google Antigravity, project install (`--local --commands --hooks`): the skill was listed, `/creative-memory` printed the memory, and a remark given in chat ("the heading is too thin") was written to `.creative-memory/feedback.jsonl`. Step 4 of the manual check (a new session shows the remark) was not reported. The same Antigravity build also lists a skill for migrating workflow files to skills, so `.agents/workflows` may be on its way out there; the skill path does not depend on it. **Claude Code 2.1.337, checked live (2026-12-18), levels 2 and 3.** Project install (`--local --commands --hooks`) into an empty Git project, run with an empty `CLAUDE_CONFIG_DIR` so no globally installed skill could leak in. The session listed `anti-slop` and the six `creative-*` commands, the SessionStart hook ran and printed `# Creative memory: <project>`, and for the task "the heading is too thin" the agent read `workflows/feedback.md`, wrote a record with `scope: component` and `target: index.html h1` (not project-wide), changed only that heading, and set the result to `verified` with a note that nothing was rendered because no browser was approved. One run, one model (`sonnet` alias), one task: it shows the path works, not how often it works. OpenAI Codex: not checked live (no Codex CLI on the test machine); file tests only.
 
 "Skill's start-of-session step" means `workflows/feedback.md`: the agent runs `scripts/creative-memory.mjs context` when the task is design work. It depends on the agent following the skill; only the Claude Code hook runs without the model deciding to.
 
