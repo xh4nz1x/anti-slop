@@ -50,7 +50,7 @@ User-level settings are never changed by `install.sh`. To add the hook to `~/.cl
 `install.sh` compares versions before writing: an older skill copy or rules block is updated, the same version is left alone, a newer one is kept with a warning (`--force` overrides). Symlinked installs (`--link`) follow their source.
 
 ## Windows
-The skill, scanners, memory CLI and adapters are plain Node and use `node:path`; CI runs them on `windows-latest`. `install.sh` and `uninstall.sh` need bash (Git Bash or WSL) and are not tested on Windows; their tests skip there. Without bash, copy `skills/anti-slop` into the agent's skills folder and run `node tools/adapters.mjs commands --agent <id> --scope local --skill-dir <path>` for commands.
+The skill, scanners, memory CLI and adapters are plain Node and use `node:path`; CI runs them on `windows-latest`. `install.sh` and `uninstall.sh` need bash: CI runs their tests and a dry run in Git Bash on `windows-latest` (since 2026-12-19). Every installer test passes there except the symlink case, which needs Developer Mode and is skipped. Under PowerShell or cmd the installer tests skip; run `node --test` from Git Bash to include them. WSL is not tested. Without bash, copy `skills/anti-slop` into the agent's skills folder and run `node tools/adapters.mjs commands --agent <id> --scope local --skill-dir <path>` for commands.
 
 ## Manual check per agent
 After installing in a test project:

@@ -107,7 +107,7 @@ Detect: bars with gradient fills, rainbow bars for one metric. Fix: one solid se
 Detect: a flat accent in the framework default range (`bg-indigo-600`, `#4f46e5`, `#7c3aed`, `#2563eb`, a primary token in saturated mid blue-violet) that nobody chose. Fix: take the accent from the product's world or the user's references; offer palettes to choose from (`design-seed.mjs --count 3 --html`). OK when: it is the documented brand color, or the user picked it; waive with that source.
 
 **COL-26 · T · Stock look as a bundle**
-Detect: (a) warm cream background + contrast display serif + terracotta/clay accent, or (b) near-black background + one acid-green or vermilion accent, regardless of subject. Each part is fine alone; the bundle appears by default. Fix: derive palette and type from the subject (materials, place, trade); if the look is chosen, say why in the Direction. OK when: the brief or brand sets it, or the subject lives in that world (ceramics, bakery for (a); nightlife, gaming for (b)).
+Detect: (a) warm cream background + contrast display serif + terracotta/clay accent, or (b) near-black background + one acid-green or vermilion accent, regardless of subject. Each part is fine alone; the bundle appears by default. `slop-scan` reports it once per project when background tokens, an accent token and (for (a)) a serif stack form the bundle; it cannot know the subject, so read it against the brief. Fix: derive palette and type from the subject (materials, place, trade); if the look is chosen, say why in the Direction. OK when: the brief or brand sets it, or the subject lives in that world (ceramics, bakery for (a); nightlife, gaming for (b)).
 
 ---
 
@@ -168,7 +168,7 @@ Detect: colored bars or squiggles under "key" words as decoration. Fix: weight o
 Detect: stacked caps headlines with lines colliding. Fix: leading ≥ 1.0 for caps, or sentence case. OK when: never colliding.
 
 **TYP-19 · T · Small typographic trim by default**
-Detect: metadata lines joined by middle dots ("City · 2026 · Brand") on 3+ lines, an arrow "→" on most links and buttons, "WORD — fragment" captions. Fix: a plain sentence or table; an arrow only on links that lead further in a flow (next step, "all works"). OK when: a real catalog or bibliographic line, or one "next" link type in step navigation.
+Detect: metadata lines joined by middle dots ("City · 2026 · Brand") on 3+ lines, an arrow "→" on most links and buttons, "WORD — fragment" captions. `slop-scan` counts each per file: 3+ dotted lines, 3+ such captions, an arrow on 3+ links that are at least 60% of 4+. Fix: a plain sentence or table; an arrow only on links that lead further in a flow (next step, "all works"). OK when: a real catalog or bibliographic line, or one "next" link type in step navigation.
 
 ---
 
@@ -378,7 +378,7 @@ Detect: sticky header + cookie bar + chat bubble + bottom CTA eating > 25% of a 
 Detect: text columns that start on different lines from section to section. Fix: one grid, consistent reading edge. OK when: an element deliberately breaks the grid as an accent (a photo bleeding off the edge, a pull quote) while running text keeps one edge.
 
 **LAY-21 · T · Newspaper layout as a mask**
-Detect: hairline rules between all blocks (more than 6 per screen), zero radius everywhere, 3+ narrow text columns, datelines or "issues" on a site that publishes nothing. Fix: editorial devices serve content (long text, sections, authors); without it use a plain grid with one strong type decision. OK when: media, magazine, archive, regular publications, or a brand with newspaper history.
+Detect: hairline rules between all blocks (more than 6 per screen), zero radius everywhere, 3+ narrow text columns, datelines or "issues" on a site that publishes nothing. `render-check` reports more than 6 rules on the first screen with no rounded corners or 3+ text columns; whether the site publishes is for you to judge. Fix: editorial devices serve content (long text, sections, authors); without it use a plain grid with one strong type decision. OK when: media, magazine, archive, regular publications, or a brand with newspaper history.
 
 ---
 
@@ -501,7 +501,7 @@ Fix: focus ring appears instantly. No exception.
 Detect: the project handles `prefers-reduced-motion` somewhere, but a file with keyframes, `animate-*`, a motion library or `.animate()` has no local guard and the project has no global reset covering `*`. Fix: a local `motion-reduce:` / `useReducedMotion` path, or one global `@media (prefers-reduced-motion: reduce)` reset. OK when: the animation is a non-essential opacity/color change or a global reset exists.
 
 **MOT-22 · R · One-screen document with long content**
-Detect: scrolling driven by script: document height equals window height, content changes on wheel or touch with preventDefault; page search, anchors, Page Down and the phone gesture stop working. Fix: native scroll; soft snapping if needed (`scroll-snap-type: y proximity`). OK when: a full-screen story or presentation with next/skip buttons and the same text in HTML.
+Detect: scrolling driven by script: document height equals window height, content changes on wheel or touch with preventDefault; page search, anchors, Page Down and the phone gesture stop working. `render-check` turns the wheel at desktop width and reports a prevented wheel on a page with no native scroll whose content changes or waits off screen. Fix: native scroll; soft snapping if needed (`scroll-snap-type: y proximity`). OK when: a full-screen story or presentation with next/skip buttons and the same text in HTML.
 
 ---
 
@@ -559,7 +559,7 @@ Detect: form shows "Sent!" with no request behind it. Fix: real endpoint, or tex
 Fix: revert + explain on failure.
 
 **UX-18 · R · Window over content before any action**
-Detect: after 1-2 screens of scrolling with no clicks, a discount, subscription or confirmation dialog covers more than half the screen (almost all of it at 390 px). Fix: put the offer in the page as a block or strip; a legally required confirmation shows once and is remembered. OK when: a legally required gate (age, professional audience), short, one action.
+Detect: after 1-2 screens of scrolling with no clicks, a discount, subscription or confirmation dialog covers more than half the screen (almost all of it at 390 px). `render-check` scrolls two screens at the narrowest width without clicking and reports a new fixed or modal element over half the screen; a window on a longer timer is not caught. Fix: put the offer in the page as a block or strip; a legally required confirmation shows once and is remembered. OK when: a legally required gate (age, professional audience), short, one action.
 
 ---
 
@@ -728,7 +728,7 @@ Fix: honor `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transp
 Detect: positive `tabindex`, CSS reordering. Fix: DOM order = reading order.
 
 **A11Y-12 · R · Letter-spacing made of spaces**
-Detect: a word typed with spaces between letters ("G O L D") to get tracking; screen readers spell it out and page search misses it (4+ single letters in a row). Fix: the plain word plus `letter-spacing`. No exception.
+Detect: a word typed with spaces between letters ("G O L D") to get tracking; screen readers spell it out and page search misses it (4+ single letters in a row). `slop-scan` reports it in visible text of markup and JSX, not in script strings. Fix: the plain word plus `letter-spacing`. No exception.
 
 ---
 
@@ -781,7 +781,7 @@ Detect: "Sarah from Berlin just signed up" generated client-side. Fix: remove.
 Detect: copied `og:title`, default favicon, "React App" title. Fix: page-specific title, description, OG image, favicon.
 
 **TRU-09 · R · Age gate combined with data collection**
-Detect: entering the site requires a birth date together with name and email, or a newsletter signup. Fix: the gate is one sentence and one button; the subscription is separate and optional. No exception: never in one form.
+Detect: entering the site requires a birth date together with name and email, or a newsletter signup. `slop-scan` reports a form with a birth-date field, an email, name or signup field and age wording; a form with a password is an account sign-up and is left alone. Fix: the gate is one sentence and one button; the subscription is separate and optional. No exception: never in one form.
 
 ---
 
@@ -863,7 +863,7 @@ Detect: three or more consecutive sections with the same structure. Fix: vary fo
 Detect: far more distinct font sizes, text colors, radii or shadows than a design system defines. Fix: snap to tokens; compare with `slop-scan --inventory`. OK when: an art-directed page with a documented reason.
 
 **PAGE-05 · R · Meaning only inside a scene**
-Detect: the headline, product or main message exists only inside `<canvas>` or WebGL; with WebGL off, a weak GPU or `prefers-reduced-motion` the visitor sees a background, a mark or a loader (no `h1` or visible text over 20 characters in the first screen while a canvas covers over half of it). Fix: text and actions in HTML; an image with the same content in place of the scene; the scene starts on top after a support check. OK when: a browser game or tool where the scene is the product, with a description and a result frame beside it.
+Detect: the headline, product or main message exists only inside `<canvas>` or WebGL; with WebGL off, a weak GPU or `prefers-reduced-motion` the visitor sees a background, a mark or a loader (no `h1` or visible text over 20 characters in the first screen while a canvas covers over half of it). `render-check` measures this at every width. Fix: text and actions in HTML; an image with the same content in place of the scene; the scene starts on top after a support check. OK when: a browser game or tool where the scene is the product, with a description and a result frame beside it.
 
 ## WRT: Writing (prose)
 Writing patterns live in `references/writing/ai-writing-patterns.md` (WRT-01 to WRT-16, same Detect / Fix / OK-when format). Run `slop-scan.mjs --writing` for the lexical and statistical signals. UI-string copy stays in CPY above.

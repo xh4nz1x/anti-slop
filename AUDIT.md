@@ -1,8 +1,22 @@
 # Audit
 
+## State on 2026-12-19 (3.4.0 plus automated checks for its eight catalog rules)
+
+Re-checked against the repository and the GitHub CI runs, not copied from the sections below. The 2026-12-18 table and the sections after it are kept as history.
+
+| Area | State |
+|---|---|
+| CI | `main` at 3.4.0 (`ab5c19c`) passed on GitHub on 2026-12-18 (Linux Node 24 and 26 with browser tests required, Windows Node 24). The branch with this work passed too: 231 tests, none skipped on Linux; on Windows the browser tests skip and the installer tests run in Git Bash |
+| `npm run check` | validator + 231 `node:test` tests; without a browser 13 skip (8 browser tests from before, 5 new ones), and 2 file-permission tests skip when run as root |
+| 3.4.0 catalog rules | all eight have an automated check with a positive and a negative fixture. `slop-scan`: COL-26, TYP-19 (Taste), TRU-09, A11Y-12 (Reflex). `render-check`: PAGE-05, MOT-22, UX-18 (Reflex), LAY-21 (Taste). Each check finds the mechanical signal only; the judgment the rule asks for stays manual (is the look the subject's, does the site publish, is the gate legally required). On 14 public npm packages with UI code (Bootstrap, Bulma, Tabler, daisyUI, Primer CSS, Flowbite, Preline, five Start Bootstrap templates, HTML5 Boilerplate, tailwindcss-animate) the four static checks reported nothing |
+| Known limits of the new checks | UX-18 sees windows that appear within about 2 s of scrolling two screens, not ones on a longer timer or on exit intent; MOT-22 tests the mouse wheel at desktop width, not the touch gesture; COL-26 reads colors from tokens and `html`/`body` backgrounds, not from Tailwind arbitrary classes |
+| Windows | Node scripts on `windows-latest`; `install.sh` and `uninstall.sh` tests now run in Git Bash there (24 of 25 pass, the symlink case skips). A lost record in the creative-memory two-writer test appeared once on the Windows job; the lock now waits through Windows delete-pending errors, and the test checks every writer's exit code. It passed on the next run; one run does not prove a race is gone |
+| Agents | unchanged from 2026-12-18: Antigravity and Claude Code checked live, others by file tests only |
+| Not closed | behavioral with/without comparison across models; live checks of Codex, Gemini CLI, Cursor, Windsurf, OpenCode and the rest; step 4 of the Antigravity manual check |
+
 ## State on 2026-12-18 (3.3.0 plus the finish-and-verify work)
 
-Re-checked against the repository, not copied from the sections below. Those describe the state before the creative-system work (2026-12-17) and are kept as history.
+Kept as history.
 
 | Area | State |
 |---|---|
