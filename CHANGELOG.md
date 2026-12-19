@@ -9,7 +9,7 @@
 - creative-memory: `applied` and `verified` are defined. `verified` needs a render, screenshot or the check that caught the problem; a diff alone is `applied`. `record` and `update` refuse `--status verified` without `--verification`. Seen live: Codex set `verified` with "no visual render was performed".
 - install.sh: `--local` warns when the agent's user-wide skills folder holds anti-slop of another version and, for an older one, prints the command to update it. It does not change that copy. Seen live in Antigravity, where 3.1.0 in `~/.gemini/config/skills` was listed instead of the project's 3.4.0.
 - evals: scenarios 42 (memory is read through `context`) and 43 (a diff is not verification).
-- docs: `docs/compatibility.md` records the live Codex and Antigravity runs of 2026-12-19 and what is still unverified.
+- docs: `docs/compatibility.md` records the live Codex and Antigravity runs of 2026-12-19 and what is still unverified. A re-run the same day after the changes: both agents read the memory through `context` and found the remark, and the installer warned about Antigravity's older user-wide copy; neither report shows a new session listing the skill.
 - CI: the Windows job runs the installer tests and an installer dry run from Git Bash. They pass there except the symlink case, which needs Developer Mode and still skips.
 
 ## 3.4.0 (2026-12-18)
