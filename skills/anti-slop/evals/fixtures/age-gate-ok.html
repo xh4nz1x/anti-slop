@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>North Cellar wines</title>
+</head>
+<body>
+  <!-- Negative cases for TRU-09: a one-button gate, a separate optional newsletter, and an account sign-up with a password. -->
+  <div class="age-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <form action="/enter" method="post">
+      <p id="gate-title">This site sells wine. You must be 18 or older to enter.</p>
+      <button type="submit">I am 18 or older</button>
+    </form>
+  </div>
+  <form action="/newsletter" method="post">
+    <label>Email <input name="email" type="email"></label>
+    <button type="submit">Subscribe</button>
+  </form>
+  <form action="/account" method="post">
+    <h2>Create an account (18+)</h2>
+    <label>Email <input name="email" type="email" autocomplete="email" required></label>
+    <label>Date of birth <input name="birth-date" type="date" autocomplete="bday" required></label>
+    <label>Password <input name="password" type="password" autocomplete="new-password" required></label>
+    <button type="submit">Create account</button>
+  </form>
+</body>
+</html>

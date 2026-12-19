@@ -2,7 +2,7 @@
 // anti-slop render check: verifies the *rendered* UI at several widths.
 // Optional dependency: playwright or playwright-core (+ a Chromium/Chrome). Nothing else.
 // Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920]
-//        [--out dir] [--theme light|dark|both] [--json] [--brief] [--no-focus] [--no-axe] [--no-integrity] [--no-adapt] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]
+//        [--out dir] [--theme light|dark|both] [--json] [--brief] [--no-focus] [--no-axe] [--no-integrity] [--no-adapt] [--no-behavior] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]
 // Exit: 0 = no Floor findings, 2 = Floor findings, 3 = Playwright/browser unavailable, 1 = error.
 
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const DEFAULT_WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const HEIGHT_FOR = (w) => (w <= 430 ? 844 : w <= 1024 ? 1024 : w <= 1440 ? 900 : 1080);
 
 function parseArgs(argv) {
-  const o = { target: null, widths: DEFAULT_WIDTHS, out: null, theme: 'light', format: 'text', focus: true, axe: true, integrity: true, adapt: true, limits: { sizes: 10, colors: 12, radii: 4, shadows: 3 } };
+  const o = { target: null, widths: DEFAULT_WIDTHS, out: null, theme: 'light', format: 'text', focus: true, axe: true, integrity: true, adapt: true, behavior: true, limits: { sizes: 10, colors: 12, radii: 4, shadows: 3 } };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--widths') o.widths = argv[++i].split(',').map(Number).filter(Boolean);
@@ -27,6 +27,7 @@ function parseArgs(argv) {
     else if (a === '--no-axe') o.axe = false;
     else if (a === '--no-integrity') o.integrity = false;
     else if (a === '--no-adapt') o.adapt = false;
+    else if (a === '--no-behavior') o.behavior = false;
     else if (a === '--integrity-limits') for (const kv of (argv[++i] || '').split(',')) { const [k, v] = kv.split('='); if (k in o.limits && Number(v) > 0) o.limits[k] = Number(v); }
     else if (a === '-h' || a === '--help') o.help = true;
     else o.target = a;
@@ -79,7 +80,27 @@ function integrityAudit() {
   const sig = (el) => el.tagName + ':' + [...el.children].slice(0, 6).map((c) => c.tagName + c.children.length).join(',');
   let run = 1, maxRun = 1;
   for (let i = 1; i < top.length; i++) { run = sig(top[i]) === sig(top[i - 1]) && top[i].children.length > 1 ? run + 1 : 1; maxRun = Math.max(maxRun, run); }
-  return { fontSizes: sizes.size, colors: colors.size, radii: radii.size, shadows: shadows.size, h1: heads.filter((h) => h === 1).length, skippedHeadingLevels: skipped, firstScreenButtons, repeatedSectionRun: maxRun };
+  // LAY-21 inputs: thin full-width rules on the first screen (table cells and form fields do not count) and narrow text columns.
+  const thin = (w, st) => st !== 'none' && parseFloat(w) > 0 && parseFloat(w) <= 1.5;
+  let hairlines = 0, textColumns = 0;
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!vis(el) || el.closest('table, input, select, textarea, button')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top >= innerHeight || r.bottom <= 0) continue;
+    const s = getComputedStyle(el);
+    if (el.tagName === 'HR' || ((thin(s.borderTopWidth, s.borderTopStyle) || thin(s.borderBottomWidth, s.borderBottomStyle)) && r.width >= innerWidth * 0.25)) hairlines++;
+  }
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!vis(el)) continue;
+    const s = getComputedStyle(el);
+    const textLen = (el.textContent || '').trim().length;
+    if (parseInt(s.columnCount, 10) >= 3 && textLen >= 300) { textColumns = Math.max(textColumns, parseInt(s.columnCount, 10)); continue; }
+    const kids = [...el.children].filter((c) => vis(c) && c.getBoundingClientRect().width < innerWidth * 0.3 && (c.textContent || '').trim().length >= 200);
+    const rows = new Map();
+    for (const c of kids) { const t = Math.round(c.getBoundingClientRect().top / 8); rows.set(t, (rows.get(t) || 0) + 1); }
+    textColumns = Math.max(textColumns, ...rows.values(), 0);
+  }
+  return { fontSizes: sizes.size, colors: colors.size, radii: radii.size, shadows: shadows.size, h1: heads.filter((h) => h === 1).length, skippedHeadingLevels: skipped, firstScreenButtons, repeatedSectionRun: maxRun, hairlines, textColumns };
 }
 
 function findChrome() {
@@ -155,6 +176,26 @@ function pageAudit() {
   };
   out.weakAlt = [...document.images].filter(weakAlt).map((i) => `"${i.getAttribute('alt').slice(0, 40)}"`);
   out.infiniteAnimations = document.getAnimations ? document.getAnimations().filter((a) => a.effect && a.effect.getTiming && a.effect.getTiming().iterations === Infinity && a.playState === 'running').length : 0;
+  // PAGE-05: a canvas covers most of the first screen; is there an h1 or a readable line of HTML text on it?
+  {
+    const vw2 = innerWidth, vh = innerHeight;
+    const inView = (r) => Math.max(0, Math.min(r.right, vw2) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+    let cover = 0;
+    for (const c of document.querySelectorAll('canvas')) if (visible(c)) cover = Math.max(cover, inView(c.getBoundingClientRect()));
+    if (cover >= vw2 * vh / 2) {
+      const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && inView(r) > 0; };
+      const h1 = [...document.querySelectorAll('h1')].some((h) => visible(h) && onScreen(h) && h.textContent.trim());
+      let longest = 0;
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let t;
+      while ((t = tw.nextNode())) {
+        const el = t.parentElement;
+        if (!el || el.closest('canvas, script, style, noscript, template') || !visible(el) || !onScreen(el)) continue;
+        longest = Math.max(longest, (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().length);
+      }
+      out.scene = { cover: Math.round((cover / (vw2 * vh)) * 100), h1, longest };
+    }
+  }
   out.fonts = document.fonts ? [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')))] : [];
   return out;
 
@@ -188,6 +229,72 @@ function pageAudit() {
   function blend(fg, bg) { const a = fg.a ?? 1; return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a), a: 1 }; }
   function lum({ r, g, b }) { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }
   function contrast(a, b) { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+}
+
+// UX-18: large overlays that appear while the visitor only scrolls (no clicks). Overlays already shown at load are left out.
+async function overlayAudit(page) {
+  const overlays = () => page.evaluate(() => {
+    const vw = innerWidth, vh = innerHeight, found = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      const s = getComputedStyle(el);
+      const modal = el.matches('dialog[open], [aria-modal="true"], [role="dialog"], [role="alertdialog"]');
+      if ((s.position !== 'fixed' && !modal) || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) continue;
+      if (found.some((f) => f.el.contains(el))) continue;
+      const r = el.getBoundingClientRect();
+      const share = (Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))) / (vw * vh);
+      if (share < 0.5) continue;
+      const pts = [[0.5, 0.5], [0.3, 0.3], [0.7, 0.7], [0.3, 0.7], [0.7, 0.3]];
+      const onTop = pts.filter(([x, y]) => { const t = document.elementFromPoint(x * vw, y * vh); return t && (t === el || el.contains(t)); }).length;
+      if (onTop < 3) continue;
+      el.__antiSlopOverlay ??= Math.random().toString(36).slice(2);
+      const name = el.tagName.toLowerCase() + (el.id ? '#' + el.id : el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : '') + ' "' + (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '"';
+      found.push({ el, id: el.__antiSlopOverlay, share: Math.round(share * 100), name });
+    }
+    return found.map(({ id, share, name }) => ({ id, share, name }));
+  });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const atLoad = new Set((await overlays()).map((o) => o.id));
+  const vh = await page.evaluate(() => innerHeight);
+  for (let i = 0; i < 4; i++) { await page.evaluate((dy) => window.scrollBy(0, dy), Math.round(vh / 2)); await page.waitForTimeout(350); }
+  await page.waitForTimeout(800);
+  return (await overlays()).filter((o) => !atLoad.has(o.id));
+}
+
+// MOT-22: the wheel is taken over on a one-screen document (no native scroll), so search, anchors and Page Down stop working.
+async function scrollAudit(page) {
+  await page.evaluate(() => { window.scrollTo(0, 0); window.__antiSlopWheel = []; addEventListener('wheel', (e) => window.__antiSlopWheel.push(e.defaultPrevented), { passive: true }); });
+  const view = () => page.evaluate(() => {
+    const parts = [];
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let t, hidden = 0;
+    while ((t = tw.nextNode())) {
+      const txt = t.textContent.trim();
+      const el = t.parentElement;
+      if (!txt || !el || el.closest('script, style, noscript, template')) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      const shown = r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && cs.visibility !== 'hidden' && +cs.opacity > 0.05;
+      if (shown) parts.push(txt.slice(0, 40)); else hidden += txt.length;
+    }
+    const target = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    const tool = !!target?.closest('canvas, iframe, [role="application"], .leaflet-container, .mapboxgl-map, .maplibregl-map, .ol-viewport, [class*="map"]');
+    // Native scroll is what matters, not scrollHeight: overflow: hidden on the viewport stops the user, though a script can still move it.
+    const y0 = scrollY;
+    window.scrollTo({ top: y0 + 200, behavior: 'instant' });
+    const rootO = getComputedStyle(document.documentElement).overflowY, bodyO = getComputedStyle(document.body).overflowY;
+    const viewportHidden = /hidden|clip/.test(rootO) || (rootO === 'visible' && /hidden|clip/.test(bodyO));
+    const oneScreen = viewportHidden || scrollY === y0;
+    window.scrollTo({ top: y0, behavior: 'instant' });
+    return { scrollY: Math.round(scrollY), oneScreen, sig: parts.slice(0, 60).join('|'), hidden, tool };
+  });
+  const before = await view();
+  const size = page.viewportSize();
+  await page.mouse.move(size.width / 2, size.height / 2);
+  await page.mouse.wheel(0, Math.round(size.height * 0.8));
+  await page.waitForTimeout(900);
+  const after = await view();
+  const prevented = await page.evaluate(() => window.__antiSlopWheel.some(Boolean));
+  const hijacked = prevented && before.oneScreen && !before.tool && (before.sig !== after.sig || before.hidden > 200);
+  return hijacked ? { hiddenChars: before.hidden, changed: before.sig !== after.sig } : null;
 }
 
 // Tab through the first focusable elements and check that focus is visibly indicated.
@@ -289,7 +396,7 @@ async function adaptAudit(browser, url, o, theme, width, add, status) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help || !o.target) {
-    console.log('Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920] [--out dir] [--theme light|dark|both] [--json|--brief] [--no-focus] [--no-axe] [--no-integrity] [--no-adapt] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]');
+    console.log('Usage: node render-check.mjs <url|file.html> [--widths 320,390,768,1024,1440,1920] [--out dir] [--theme light|dark|both] [--json|--brief] [--no-focus] [--no-axe] [--no-integrity] [--no-adapt] [--no-behavior] [--integrity-limits sizes=10,colors=12,radii=4,shadows=3]');
     return o.help ? 0 : 1;
   }
   const chromium = await loadPlaywright();
@@ -335,6 +442,7 @@ async function main() {
       if (under11.length) add('F', 'TYP-10', `Text under 11px (${under11.length})`, where, under11.slice(0, 5).map((t) => `${t.el} ${t.size}px`).join('; '));
       else if (r.tinyText.length) add('T', 'TYP-10', `Text under 12px (${r.tinyText.length})`, where, r.tinyText.slice(0, 5).map((t) => `${t.el} ${t.size}px`).join('; '));
       if (r.lowContrast.length) add('F', 'A11Y-01', `Low text contrast (${r.lowContrast.length})`, where, r.lowContrast.slice(0, 6).map((c) => `${c.el} ${c.ratio}:1 (min ${c.min})`).join('; '));
+      if (r.scene && !r.scene.h1 && r.scene.longest <= 20) add('R', 'PAGE-05', `A canvas covers ${r.scene.cover}% of the first screen and carries the only message`, where, `no visible h1 and no HTML text over 20 characters on the first screen (longest ${r.scene.longest}); put the headline and actions in HTML, show an image in place of the scene where it cannot run`);
       if (r.imagesNoAlt) add('F', 'A11Y-04', `Images without alt (${r.imagesNoAlt})`, where, '');
       if (r.weakAlt.length) add('T', 'IMG-16', `Alt text that is a file name or a generic word (${r.weakAlt.length})`, where, r.weakAlt.slice(0, 5).join('; ') + ' (alt="" is fine for decorative images; this does not judge meaning)');
       if (o.focus && w === Math.max(...o.widths.filter((x) => x >= 1024), o.widths[0])) {
@@ -353,6 +461,7 @@ async function main() {
         if (g.colors > o.limits.colors) add('T', 'PAGE-04', `${g.colors} distinct text colors`, where, 'Target a handful of roles');
         if (g.radii > o.limits.radii) add('T', 'PAGE-04', `${g.radii} distinct border radii`, where, 'Target 2-3');
         if (g.shadows > o.limits.shadows) add('T', 'PAGE-04', `${g.shadows} distinct shadows`, where, 'Target at most 2');
+        if (g.hairlines > 6 && (g.radii === 0 || g.textColumns >= 3)) add('T', 'LAY-21', `Newspaper devices: ${g.hairlines} rules on the first screen${g.radii === 0 ? ', no rounded corners anywhere' : ''}${g.textColumns >= 3 ? `, ${g.textColumns} narrow text columns` : ''}`, where, 'Fine for media, magazines, archives and regular publications; otherwise a plain grid with one strong type decision');
       }
       if (o.axe && axePath && wide) {
         try {
@@ -373,6 +482,15 @@ async function main() {
         const base = (u.protocol === 'file:' ? path.basename(u.pathname).replace(/\.html?$/, '') : u.pathname.replace(/[^\w]+/g, '_').replace(/^_|_$/g, '')) || 'index';
         const name = `${base}_${w}_${theme}.png`;
         await page.screenshot({ path: path.join(o.out, name), fullPage: true });
+      }
+      // Scroll-driven checks run last at this width, because they scroll and change the page.
+      if (o.behavior && wide) {
+        const hj = await scrollAudit(page);
+        if (hj) add('R', 'MOT-22', 'The wheel is taken over on a one-screen document', where, `no native scroll; content ${hj.changed ? 'changes on the wheel' : 'waits off screen'} (${hj.hiddenChars} characters hidden): page search, anchors and Page Down stop working. Use native scroll, soft snapping at most; a full-screen story needs next/skip buttons and the same text in HTML`);
+      }
+      if (o.behavior && w === Math.min(...o.widths)) {
+        const pops = await overlayAudit(page);
+        for (const p of pops) add('R', 'UX-18', `A window covering ${p.share}% of the screen appeared while scrolling, before any click`, where, `${p.name}; put the offer in the page; a legally required gate shows once and is remembered`);
       }
       if (w === o.widths[0] && theme === themes[0]) findings.push({ tier: 'info', id: 'FONTS', title: 'Loaded font families', where, detail: r.fonts.join(', ') || '(none loaded / system)' });
       await context.close();

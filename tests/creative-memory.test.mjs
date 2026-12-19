@@ -287,9 +287,12 @@ test('creative-memory: two processes writing at once lose nothing', () => {
   const p = proj('race');
   const kids = Array.from({ length: 8 }, (_, n) => new Promise((res) => {
     const c = spawn(process.execPath, [CLI, 'record', '--project', p, '--scope', 'component', '--type', 'negative', '--target', `el-${n}`, '--quote', `q${n}`, '--interpretation', `i${n}`, '--tags', 'race'], { env: { ...process.env, ...env } });
-    c.on('close', res);
+    let err = '';
+    c.stderr.on('data', (d) => { err += d; });
+    c.on('close', (code) => res({ code, err }));
   }));
-  return Promise.all(kids).then(() => {
+  return Promise.all(kids).then((done) => {
+    assert.deepEqual(done.filter((d) => d.code !== 0), [], 'every writer exits 0');
     assert.equal(list({ root: p, env }).length, 8);
     assert.equal(list({ root: p, env, global: true }).length, 8);
     assert.equal(doctor({ root: p, env }).ok, true);

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbour works</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; font: 18px/1.6 system-ui, sans-serif; color: #1d2126; background: #f4f6f7; }
+    .track { transition: transform 300ms ease-out; }
+    .slide { height: 100vh; padding: 48px 24px; box-sizing: border-box; }
+    @media (prefers-reduced-motion: reduce) { .track { transition: none; } }
+  </style>
+</head>
+<body>
+  <!-- Positive case for MOT-22: one screen, the wheel moves between slides, native scroll is gone. -->
+  <div class="track">
+    <section class="slide"><h1>Harbour works</h1><p>We repair quay walls, slipways and pontoons along the north coast.</p></section>
+    <section class="slide"><h2>Quay walls</h2><p>Survey by diver and sonar, then grouting or a new face in sheet piles, with the port kept open during the work.</p></section>
+    <section class="slide"><h2>Slipways</h2><p>Concrete and timber slipways rebuilt between tides, with a temporary ramp so boats can still be launched.</p></section>
+    <section class="slide"><h2>Pontoons</h2><p>Floating pontoons supplied, anchored and serviced, including the gangways and the electrical posts.</p></section>
+  </div>
+  <script>
+    let i = 0, lock = false;
+    const track = document.querySelector('.track'), n = document.querySelectorAll('.slide').length;
+    addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (lock) return;
+      lock = true; setTimeout(() => { lock = false; }, 400);
+      i = Math.max(0, Math.min(n - 1, i + Math.sign(e.deltaY)));
+      track.style.transform = `translateY(${-i * 100}vh)`;
+    }, { passive: false });
+  </script>
+</body>
+</html>

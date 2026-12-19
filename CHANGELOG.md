@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- slop-scan: automated checks for four of the eight 3.4.0 catalog rules. COL-26 (Taste) once per project when background and accent tokens and a serif stack form the cream/serif/terracotta or near-black/acid-green/vermilion bundle; TYP-19 (Taste) for 3+ middle-dot metadata lines, 3+ "WORD — fragment" captions, or an arrow on most links and buttons; TRU-09 (Reflex) for a form that asks for a birth date together with an email, a name or a signup under age wording (forms with a password are sign-ups and stay quiet); A11Y-12 (Reflex) for words typed with spaces between letters in visible text.
+- render-check: the other four. PAGE-05 (Reflex) when a canvas covers over half of the first screen and there is no visible h1 and no HTML text over 20 characters; LAY-21 (Taste) for more than 6 rules on the first screen with no rounded corners or 3+ text columns; UX-18 (Reflex) for a fixed or modal element over half the screen that appears while scrolling two screens at the narrowest width; MOT-22 (Reflex) for a prevented wheel on a page with no native scroll. `--no-behavior` skips the two scrolling checks. Each rule has a page that must report it and one that must not.
+- creative-memory: on Windows the store lock waits through the moment a lock file is being deleted (EPERM, EACCES, EBUSY) instead of failing the write; seen as a lost record in the two-writer test on the Windows CI job.
+- CI: the Windows job runs the installer tests and an installer dry run from Git Bash. They pass there except the symlink case, which needs Developer Mode and still skips.
+
 ## 3.4.0 (2026-12-18)
 
 - catalog: eight rules from reviewed candidates: COL-26 stock look as a bundle, TYP-19 small typographic trim, LAY-21 newspaper layout as a mask, MOT-22 one-screen document, UX-18 window over content before any action, TRU-09 age gate with data collection, A11Y-12 letter-spacing made of spaces, PAGE-05 meaning only inside a scene. CPY-06 now bans the em dash in headlines, buttons, navigation and cards, and sets none as the default for site copy.

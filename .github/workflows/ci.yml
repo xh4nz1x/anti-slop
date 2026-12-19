@@ -19,8 +19,8 @@ jobs:
           REQUIRE_BROWSER: '1' # Linux installs Chromium above; a missing browser is a failure here, not a skip
       - run: bash install.sh --agent all --both --dry-run --project "$RUNNER_TEMP"
   windows:
-    # Node scripts (scanner, memory, adapters, validator) on Windows. The bash installer is not supported there;
-    # its tests skip themselves on win32.
+    # Node scripts (scanner, memory, adapters, validator) on Windows, then the bash installer from Git Bash.
+    # Installer tests skip under PowerShell and run when MSYSTEM is set (Git Bash).
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -30,3 +30,11 @@ jobs:
       - run: npm ci
       - run: node tools/validate-skill.mjs
       - run: node --test tests/*.test.mjs
+      - name: Installer tests in Git Bash
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: node --test tests/install.test.mjs tests/rules-install.test.mjs tests/adapters.test.mjs
+      - name: Installer dry run in Git Bash
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: bash install.sh --agent all --both --dry-run --project "$RUNNER_TEMP"

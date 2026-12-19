@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldwork boots</title>
+  <style>
+    body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #1d2126; background: #fbfaf8; }
+    main { max-width: 40rem; margin: 0 auto; padding: 24px; }
+    section { min-height: 90vh; }
+    .offer { position: fixed; inset: 0; display: none; place-items: center; background: rgb(20 24 28 / 0.7); }
+    .offer.open { display: grid; }
+    .offer .box { background: #fff; padding: 32px; width: min(90vw, 28rem); min-height: 60vh; }
+    .offer button { min-height: 44px; min-width: 44px; }
+  </style>
+</head>
+<body>
+  <!-- Positive case for UX-18: a discount window covers the page after a screen of scrolling, before any click. -->
+  <main>
+    <h1>Fieldwork boots</h1>
+    <section><p>Resoled by hand in our workshop. Each pair takes about three weeks.</p></section>
+    <section><p>Leather from a tannery two hours north. Sizes 36 to 47.</p></section>
+    <section><p>Repairs are free for the first two years.</p></section>
+  </main>
+  <div class="offer" role="dialog" aria-modal="true" aria-label="Discount">
+    <div class="box"><p>Get 10% off your first pair. Leave your email.</p><button type="button">Close</button></div>
+  </div>
+  <script>
+    addEventListener('scroll', () => { if (scrollY > innerHeight * 0.8) document.querySelector('.offer').classList.add('open'); }, { passive: true });
+  </script>
+</body>
+</html>

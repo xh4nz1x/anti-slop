@@ -7,9 +7,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// On Windows the bash installer runs from Git Bash, which sets MSYSTEM; elsewhere on Windows these tests skip.
+const BASH = { skip: process.platform === 'win32' && !process.env.MSYSTEM ? 'on Windows the bash installer is tested from Git Bash (MSYSTEM set); run node --test there' : false };
 const rows = fs.readFileSync(path.join(ROOT, 'agents.tsv'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t'));
 
-test('install.sh installs for every agent in agents.tsv and uninstall.sh removes them', { skip: process.platform === 'win32' }, () => {
+test('install.sh installs for every agent in agents.tsv and uninstall.sh removes them', BASH, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-install-'));
   const home = path.join(tmp, 'home');
   const proj = path.join(tmp, 'proj');
@@ -28,12 +30,12 @@ test('install.sh installs for every agent in agents.tsv and uninstall.sh removes
   assert.equal(left, '');
 });
 
-test('install.sh rejects unknown agents', { skip: process.platform === 'win32' }, () => {
+test('install.sh rejects unknown agents', BASH, () => {
   const r = spawnSync('bash', [path.join(ROOT, 'install.sh'), '--agent', 'nope', '--dry-run'], { encoding: 'utf8' });
   assert.notEqual(r.status, 0);
 });
 
-test('install, reinstall, update and uninstall keep the user\'s own files and settings', { skip: process.platform === 'win32' }, () => {
+test('install, reinstall, update and uninstall keep the user\'s own files and settings', BASH, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-keep-'));
   const home = path.join(tmp, 'home');
   const proj = path.join(tmp, 'proj');

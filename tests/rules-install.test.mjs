@@ -7,7 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = { skip: process.platform === 'win32' };
+// On Windows the bash installer runs from Git Bash, which sets MSYSTEM; elsewhere on Windows these tests skip.
+const SKIP = { skip: process.platform === 'win32' && !process.env.MSYSTEM ? 'on Windows the bash installer is tested from Git Bash (MSYSTEM set); run node --test there' : false };
+// Creating symlinks on Windows needs Developer Mode or admin rights, so the symlink case runs on Linux and macOS only.
+const NO_WIN = { skip: process.platform === 'win32' ? 'symlinks need Developer Mode on Windows' : false };
 const BEGIN = '<!-- BEGIN ANTI-SLOP GLOBAL RULES';
 const END = '<!-- END ANTI-SLOP GLOBAL RULES -->';
 const FOREIGN = '# My rules\n\nAlways use tabs.\n';
@@ -87,7 +90,7 @@ test('uninstall deletes a rules file only if the installer created it', SKIP, ()
   assert.ok(!fs.existsSync(path.join(s.home, '.claude/CLAUDE.md')));
 });
 
-test('symlinked instruction file in a path with spaces stays a symlink', SKIP, () => {
+test('symlinked instruction file in a path with spaces stays a symlink', NO_WIN, () => {
   const s = sandbox('home dir');
   const real = path.join(s.tmp, 'dot files', 'claude.md');
   const link = path.join(s.home, '.claude/CLAUDE.md');

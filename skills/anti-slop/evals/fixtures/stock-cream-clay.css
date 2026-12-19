@@ -1,0 +1,9 @@
+/* Positive case for COL-26 (a): warm cream page, a contrast display serif and a terracotta accent, chosen by nobody. */
+:root {
+  --color-bg: #f5f0e8;
+  --color-text: oklch(24% 0.02 60);
+  --color-accent: #c2603f;
+}
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: "Inter", system-ui, sans-serif; }
+h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; }
+.btn { background: var(--color-accent); color: #fffaf4; }

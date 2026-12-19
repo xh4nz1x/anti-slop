@@ -34,3 +34,33 @@ test('render-check: narrow-only runs report adaptations as not checked', { skip 
   const d = JSON.parse(run('brand-palette.html', '--widths', '320').stdout);
   assert.match(Object.values(d.adaptations)[0], /^not checked/);
 });
+
+// Catalog rules checked in the browser: PAGE-05, UX-18, MOT-22, LAY-21. Each has a page that must report it and one that must not.
+const ids = (file, ...args) => { const r = run(file, '--no-adapt', '--no-axe', '--no-focus', ...args); const d = JSON.parse(r.stdout); return d.findings.map((f) => f.id); };
+
+test('render-check: PAGE-05 reports a headline that exists only inside a canvas', { skip }, () => {
+  assert.ok(ids('render/scene-only.html', '--widths', '390,1440').includes('PAGE-05'));
+  assert.ok(!ids('render/scene-with-text.html', '--widths', '390,1440').includes('PAGE-05'));
+});
+
+test('render-check: UX-18 reports a window that covers the page while scrolling, not a small strip', { skip }, () => {
+  assert.ok(ids('render/popup-on-scroll.html', '--widths', '390').includes('UX-18'));
+  assert.ok(!ids('render/notice-on-scroll.html', '--widths', '390').includes('UX-18'));
+});
+
+test('render-check: MOT-22 reports a wheel takeover on a one-screen document, not native scroll with snapping', { skip }, () => {
+  assert.ok(ids('render/scroll-hijack.html', '--widths', '1440').includes('MOT-22'));
+  assert.ok(!ids('render/native-scroll.html', '--widths', '1440').includes('MOT-22'));
+});
+
+test('render-check: LAY-21 reports newspaper devices on a product page; ordinary pages stay quiet', { skip }, () => {
+  assert.ok(ids('render/newspaper.html', '--widths', '1440').includes('LAY-21'));
+  for (const f of ['clean-landing.html', 'restrained-settings.html', 'render/scene-with-text.html']) {
+    const found = ids(f, '--widths', '390,1440').filter((id) => ['LAY-21', 'PAGE-05', 'UX-18', 'MOT-22'].includes(id));
+    assert.deepEqual(found, [], f);
+  }
+});
+
+test('render-check: --no-behavior skips the scroll-driven checks', { skip }, () => {
+  assert.ok(!ids('render/popup-on-scroll.html', '--widths', '390', '--no-behavior').includes('UX-18'));
+});

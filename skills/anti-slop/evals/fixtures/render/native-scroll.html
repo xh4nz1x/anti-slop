@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbour works</title>
+  <style>
+    html { scroll-snap-type: y proximity; }
+    body { margin: 0; font: 18px/1.6 system-ui, sans-serif; color: #1d2126; background: #f4f6f7; }
+    .slide { min-height: 100vh; padding: 48px 24px; box-sizing: border-box; scroll-snap-align: start; }
+    .zoom { height: 200px; background: #dfe5e8; }
+  </style>
+</head>
+<body>
+  <!-- Negative case for MOT-22: native scroll with soft snapping; the only wheel handler zooms a small figure with Ctrl held. -->
+  <main>
+    <section class="slide"><h1>Harbour works</h1><p>We repair quay walls, slipways and pontoons along the north coast.</p><div class="zoom" id="zoom"></div></section>
+    <section class="slide"><h2>Quay walls</h2><p>Survey by diver and sonar, then grouting or a new face in sheet piles.</p></section>
+    <section class="slide"><h2>Slipways</h2><p>Concrete and timber slipways rebuilt between tides.</p></section>
+  </main>
+  <script>
+    document.getElementById('zoom').addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  </script>
+</body>
+</html>
