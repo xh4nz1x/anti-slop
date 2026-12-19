@@ -135,6 +135,19 @@ install_skill() {
   say "  ✔ $dest"
 }
 
+# A project install next to a user-wide copy of another version: the agent may list the user-wide one
+# (seen live in Google Antigravity: 3.1.0 in ~/.gemini/config/skills was listed, the project's 3.4.0 was not).
+warn_user_copy() { # user-wide-skills-dir agent-name agent-id
+  [[ -n "$1" && -f "$1/anti-slop/SKILL.md" ]] || return 0
+  local have; have="$(skill_version "$1/anti-slop/SKILL.md")"
+  [[ -z "$have" || "$have" == "$OUR_VERSION" ]] && return 0
+  local how="older"; ver_gt "$have" "$OUR_VERSION" && how="newer"
+  say "  warning: $1/anti-slop is v$have, $how than this project's v$OUR_VERSION. $2 may load the user-wide copy instead of the project one."
+  if [[ "$how" == "older" ]]; then
+    say "    Update it with: bash install.sh --agent $3 --global (or remove it), then start a new session."
+  fi
+}
+
 build_block() { # begin-line-suffix → block file path
   local version out="$WORK/block"
   version="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$ROOT/package.json" | head -1)"
@@ -255,6 +268,7 @@ for agent in $LIST; do
     if [[ $WANT_SKILL -eq 1 ]]; then
       [[ "$l" != "-" ]] && install_skill "$PROJECT/$l"
       local_extras "$agent"
+      [[ "$SCOPE" == "local" && "$l" != "-" ]] && warn_user_copy "$g" "$(field "$agent" 2)" "$agent"
     fi
     if [[ $WANT_RULES -eq 1 ]]; then
       install_rules "$agent" "$lrules" "$PROJECT" "project"

@@ -10,8 +10,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EVALS = path.join(ROOT, 'skills/anti-slop/evals');
 const scenarios = fs.readdirSync(path.join(EVALS, 'scenarios')).filter((f) => /^\d\d-.+\.md$/.test(f)).sort();
 
-test('evals: 41 numbered scenarios, each with prompt, pressures and checkable behaviors, all indexed', () => {
-  assert.equal(scenarios.length, 41);
+test('evals: 43 numbered scenarios, each with prompt, pressures and checkable behaviors, all indexed', () => {
+  assert.equal(scenarios.length, 43);
   scenarios.forEach((f, i) => assert.ok(f.startsWith(String(i + 1).padStart(2, '0') + '-'), `no gap before ${f}`));
   const index = fs.readFileSync(path.join(EVALS, 'scenarios/README.md'), 'utf8');
   for (const f of scenarios) {

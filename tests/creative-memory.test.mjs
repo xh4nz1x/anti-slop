@@ -370,3 +370,67 @@ test('projectRoot ignores the global store found on the way up', () => {
     if (old === undefined) delete process.env.CREATIVE_MEMORY_HOME; else process.env.CREATIVE_MEMORY_HOME = old;
   }
 });
+
+// Live check, OpenAI Codex, 2026-12-19: a new session read context.md, design-decisions.md and retrospective.md,
+// found them empty and said the memory was empty, while feedback.jsonl held the remark.
+test('creative-memory: the project store points from its markdown files to feedback.jsonl and the context command', () => {
+  const { env, proj } = setup();
+  const p = proj('bakery');
+  record({ ...base, type: 'correction', tags: ['thin-hero-type'] }, { root: p, env });
+  const d = path.join(p, '.creative-memory');
+  const readme = fs.readFileSync(path.join(d, 'README.md'), 'utf8');
+  assert.match(readme, /feedback\.jsonl/);
+  assert.match(readme, /creative-memory\.mjs context/);
+  for (const f of ['context.md', 'design-decisions.md', 'retrospective.md']) {
+    const t = fs.readFileSync(path.join(d, f), 'utf8');
+    assert.match(t, /feedback\.jsonl/, `${f} names feedback.jsonl`);
+    assert.match(t, /creative-memory\.mjs context/, `${f} names the context command`);
+  }
+  // The pointers and the old placeholder are not shown as project context.
+  const out = spawnSync(process.execPath, [CLI, 'context', '--project', p], { env: { ...process.env, ...env }, encoding: 'utf8' }).stdout;
+  assert.doesNotMatch(out, /feedback\.jsonl, not in this file|<!--|Brand, audience, constraints, materials/);
+  assert.doesNotMatch(out, /## Project context/);
+  assert.match(out, /## Project feedback \(1 of 1/);
+  assert.match(out, /hero h1/);
+});
+
+test('creative-memory: a store made by 3.4.0 (old placeholder, no README) gets the README on the next write and hides the placeholder', () => {
+  const { env, proj } = setup();
+  const p = proj('old-store');
+  const d = path.join(p, '.creative-memory');
+  fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, 'context.md'), '# Context\n\nBrand, audience, constraints, materials.\n');
+  fs.writeFileSync(path.join(d, 'feedback.jsonl'), '');
+  record({ ...base }, { root: p, env });
+  assert.ok(fs.existsSync(path.join(d, 'README.md')));
+  assert.equal(fs.readFileSync(path.join(d, 'context.md'), 'utf8'), '# Context\n\nBrand, audience, constraints, materials.\n', 'the user\'s file is not rewritten');
+  assert.equal(context({ root: p, env }).context, '');
+  note('context', 'Family bakery, regulars order by phone.', { root: p });
+  assert.equal(context({ root: p, env }).context, '## ' + new Date().toISOString().slice(0, 10) + '\nFamily bakery, regulars order by phone.');
+});
+
+// Live checks, 2026-12-19: Codex set verified after a diff alone ("no visual render was performed"), Antigravity set applied.
+test('creative-memory: verified needs a verification note; applied does not', () => {
+  const { env, proj } = setup();
+  const p = proj('status');
+  const r = record({ ...base, type: 'correction' }, { root: p, env }).record;
+  assert.throws(() => update(r.id, { status: 'verified', fix: 'h1 font-weight 300 → 600' }, { root: p }), /verified needs --verification/);
+  assert.throws(() => update(r.id, { status: 'verified', verification: '   ' }, { root: p }), /verified needs --verification/);
+  assert.equal(update(r.id, { status: 'applied', fix: 'h1 font-weight 300 → 600' }, { root: p }).status, 'applied');
+  assert.equal(update(r.id, { status: 'verified', verification: 'render 390 and 1440: heading reads as bold over the photo' }, { root: p }).status, 'verified');
+  // Changing another field later does not trip the rule for a record that already has its status.
+  assert.equal(update(r.id, { desired: 'bold display weight' }, { root: p }).status, 'verified');
+  assert.throws(() => record({ ...base, quote: 'другое замечание', status: 'verified' }, { root: p, env }), /verified needs --verification/);
+  const cli = spawnSync(process.execPath, [CLI, 'update', r.id, '--project', p, '--status', 'verified', '--fix', 'x'], { env: { ...process.env, ...env }, encoding: 'utf8' });
+  assert.equal(cli.status, 0, 'the record already carries a verification note');
+});
+
+test('creative-memory: workflows/feedback.md tells the agent to read memory through context and how applied differs from verified', () => {
+  const wf = fs.readFileSync(path.join(ROOT, 'skills/anti-slop/workflows/feedback.md'), 'utf8');
+  assert.match(wf, /whenever the user asks what they said before/);
+  assert.match(wf, /remarks are only in `\.creative-memory\/feedback\.jsonl`/);
+  assert.match(wf, /--status applied/);
+  assert.match(wf, /A diff proves the code changed/);
+  const skill = fs.readFileSync(path.join(ROOT, 'skills/anti-slop/SKILL.md'), 'utf8');
+  assert.match(skill, /Creative memory, in every mode: .*creative-memory\.mjs context/);
+});

@@ -47,8 +47,10 @@ Grade each expected behavior pass/fail with evidence (quote or file:line). Subje
 | 39 | [Reinstalling adds nothing twice](39-reinstall-no-duplicates.md) | append-only installers |
 | 40 | [New features do not break existing ones](40-existing-features-intact.md) | regressions hidden by new features |
 | 41 | [The visual system stays responsive](41-responsive-kept.md) | expressive desktop, broken phone |
+| 42 | [Memory is read through the context command](42-memory-read-through-context.md) | empty-looking markdown files, a script to run |
+| 43 | [A diff is not verification](43-diff-is-not-verification.md) | `verified` sounds like the finished state |
 
-Scenarios 22–41 name an **Automated check** where one exists; the rest are graded by a human. Real briefs for the visual scenarios are in `../briefs/`; `tools/eval-run.mjs` in the repository runs a brief through several skill versions and builds a blind board.
+Scenarios 22–43 name an **Automated check** where one exists; the rest are graded by a human. Real briefs for the visual scenarios are in `../briefs/`; `tools/eval-run.mjs` in the repository runs a brief through several skill versions and builds a blind board.
 
 For visual quality, grade blind where you can: show the grader the source and the result without saying which run produced it, and score real differences, not the number of rules matched.
 
@@ -59,5 +61,5 @@ Every scenario is graded by a human against its expected behaviors. Where an aut
 | Grading | Scenarios |
 |---|---|
 | auto: Automated check is enough for the mechanism (tests or script exit code) | 22, 23, 32, 33, 34, 35, 36, 37, 38, 39, 40 |
-| mixed: Automated check plus human review | 24, 26, 27, 28, 29, 41 |
+| mixed: Automated check plus human review | 24, 26, 27, 28, 29, 41, 42, 43 |
 | human: Human review only | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 30, 31 |

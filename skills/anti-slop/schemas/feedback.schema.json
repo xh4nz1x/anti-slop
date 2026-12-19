@@ -23,7 +23,7 @@
     "fix": { "type": "string", "maxLength": 2000, "description": "What was actually changed." },
     "verification": { "type": "string", "maxLength": 2000, "description": "How the fix was checked and with what result." },
     "confidence": { "enum": ["low", "medium", "high"] },
-    "status": { "enum": ["open", "applied", "verified", "rejected", "superseded"] },
+    "status": { "enum": ["open", "applied", "verified", "rejected", "superseded"], "description": "open: not changed yet. applied: changed, result not checked the way the remark is about (a diff alone). verified: result checked that way (render or screenshot for a visual remark, the scanner or test that caught it); needs verification. rejected, superseded: no longer applies." },
     "related": { "type": "array", "items": { "type": "string", "maxLength": 80 }, "maxItems": 50 },
     "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 }, "maxItems": 20 },
     "rule": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$", "description": "Catalog rule ID the feedback relates to." },

@@ -7,7 +7,8 @@
 //   global   $CREATIVE_MEMORY_HOME or ~/.creative-memory/
 //            profile.md, preferences.json, observations.jsonl, candidates.md, approved-rules.md, proposals/
 //   project  <project>/.creative-memory/  (ignored by Git: the folder carries its own .gitignore)
-//            project.json, context.md, design-decisions.md, feedback.jsonl, retrospective.md
+//            project.json, README.md, context.md, design-decisions.md, feedback.jsonl, retrospective.md
+//            The user's remarks are only in feedback.jsonl: read the store with `context`, not file by file.
 //
 // Commands (add --json for machine output where it makes sense; --project <dir> picks the project)
 //   init                                   create both stores
@@ -36,6 +37,7 @@
 //   - approve without --confirm is refused; approve never edits skill files;
 //   - the same remark (scope, type, target, page, quote) is stored once;
 //   - --source agent marks the agent's own guess: it is kept in the project but never counts toward a candidate;
+//   - setting status verified needs --verification (how the result was checked); a fix nobody has looked at is applied;
 //   - propose --force lowers the candidate threshold to one record (for testing the flow); approve still needs --confirm.
 // Exit: 0 ok, 1 refused or invalid, 2 usage error.
 
@@ -238,6 +240,22 @@ export function initGlobal(env = process.env) {
   return g;
 }
 
+// An agent that opens the folder instead of running `context` must not conclude the memory is empty:
+// the user's remarks live in feedback.jsonl, which the markdown files do not show.
+const POINTER = '<!-- Remarks on the design are in feedback.jsonl, not in this file. Read the whole memory with: node <anti-slop skill folder>/scripts/creative-memory.mjs context -->';
+const PROJECT_README = `# Creative memory (project)
+
+Local store written by anti-slop \`scripts/creative-memory.mjs\`. Ignored by Git, never sent anywhere.
+
+Read it with \`node <anti-slop skill folder>/scripts/creative-memory.mjs context\`, not file by file:
+the markdown files can be empty while \`feedback.jsonl\` holds the user's remarks.
+
+- \`feedback.jsonl\`: the user's remarks on the design, one JSON record per line (see \`schemas/feedback.schema.json\`).
+- \`design-decisions.md\`, \`context.md\`, \`retrospective.md\`: dated notes added with \`note decisions|context|retrospective\`.
+- \`project.json\`: the project ID.
+`;
+const PLACEHOLDERS = /^Brand, audience, constraints, materials\.$/gm; // the context.md seed in 3.3.0–3.4.0
+
 export function initProject(root, id = null) {
   const d = projectDir(root);
   fs.mkdirSync(d, { recursive: true });
@@ -245,10 +263,11 @@ export function initProject(root, id = null) {
   if (!fs.existsSync(meta)) fs.writeFileSync(meta, JSON.stringify({ id: id || slug(path.basename(root)) || 'project', created: new Date().toISOString() }, null, 2) + '\n');
   const seed = {
     '.gitignore': '# Project creative memory is local: never commit it.\n*\n',
-    'context.md': '# Context\n\nBrand, audience, constraints, materials.\n',
-    'design-decisions.md': '# Design decisions\n\n',
+    'README.md': PROJECT_README,
+    'context.md': `# Context\n\n${POINTER}\n<!-- Brand, audience, constraints, materials. -->\n`,
+    'design-decisions.md': `# Design decisions\n\n${POINTER}\n`,
     'feedback.jsonl': '',
-    'retrospective.md': '# Retrospective\n\n',
+    'retrospective.md': `# Retrospective\n\n${POINTER}\n`,
   };
   for (const [f, text] of Object.entries(seed)) if (!fs.existsSync(path.join(d, f))) fs.writeFileSync(path.join(d, f), text);
   // Also list it in the project's .gitignore when the project uses Git.
@@ -288,12 +307,18 @@ export function policy(r) {
   return errs;
 }
 
+/** Setting verified needs the check that proves it. Applies only when the status is being set, so older records stay readable. */
+export function verifiedNeedsCheck(r, newStatus) {
+  if (newStatus !== 'verified' || r.verification?.trim()) return [];
+  return ['status verified needs --verification: how the result was checked the way the remark is about (render, screenshot, the scanner rule). A diff shows the code changed, not how it looks: without such a check use --status applied.'];
+}
+
 const norm = (t) => String(t ?? '').toLowerCase().replace(/\s+/gu, ' ').trim();
 const sameRemark = (a, b) => a.scope === b.scope && a.type === b.type && norm(a.target) === norm(b.target) && norm(a.page) === norm(b.page) && norm(a.quote) === norm(b.quote) && !['rejected', 'superseded'].includes(a.status);
 
 export function record(input, { root, env = process.env, mask = false }) {
   const r0 = buildRecord(input, { root });
-  const problems = [...validateSchema(r0, loadSchema('feedback')), ...policy(r0)];
+  const problems = [...validateSchema(r0, loadSchema('feedback')), ...policy(r0), ...verifiedNeedsCheck(r0, r0.status)];
   if (problems.length) throw new Refused(`invalid record:\n- ${problems.join('\n- ')}`);
   const { record: r, masked } = scrub(r0, mask);
   initProject(root);
@@ -332,7 +357,7 @@ function updateLocked(id, changes, { root, mask }) {
   const i = rows.findIndex((r) => r.id === id);
   if (i < 0) throw new Refused(`no record ${id} in ${f}`);
   const next = { ...rows[i], ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)) };
-  const problems = [...validateSchema(next, loadSchema('feedback')), ...policy(next)];
+  const problems = [...validateSchema(next, loadSchema('feedback')), ...policy(next), ...verifiedNeedsCheck(next, changes.status)];
   if (problems.length) throw new Refused(`invalid update:\n- ${problems.join('\n- ')}`);
   rows[i] = scrub(next, mask).record;
   writeJsonl(f, rows);
@@ -368,7 +393,7 @@ export function context({ root, env = process.env, niche = null, page = null, li
   const relevant = feedback.filter((r) => !page || !r.page || r.page === page);
   const order = { open: 0, applied: 1, verified: 2 };
   relevant.sort((a, b) => (order[a.status] - order[b.status]) || b.ts.localeCompare(a.ts));
-  const md = (f) => (fs.existsSync(path.join(pd, f)) ? fs.readFileSync(path.join(pd, f), 'utf8').replace(/^# .*\n+/, '').trim() : '');
+  const md = (f) => (fs.existsSync(path.join(pd, f)) ? fs.readFileSync(path.join(pd, f), 'utf8').replace(/^# .*\n+/, '').replace(/<!--[\s\S]*?-->/g, '').replace(PLACEHOLDERS, '').trim() : '');
   return { project: pid, projectStore: fs.existsSync(pd) ? pd : null, preferences: prefs, approvedRules: rules, niche, nicheObservations: nicheObs, toolNotes: toolObs, decisions: md('design-decisions.md'), context: md('context.md'), feedback: relevant.slice(0, limit), feedbackTotal: relevant.length };
 }
 
