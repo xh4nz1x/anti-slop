@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Labs</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #101418; color: #e8edf2; font: 16px/1.5 system-ui, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .mark { position: fixed; left: 24px; top: 16px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!-- Positive case for PAGE-05: the headline and the product exist only inside the canvas. -->
+  <div class="mark">Orbit</div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <script>
+    const c = document.getElementById('scene');
+    c.width = innerWidth; c.height = innerHeight;
+    const g = c.getContext('2d');
+    g.fillStyle = '#101418'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#e8edf2'; g.font = '600 48px system-ui';
+    g.fillText('Satellite imagery for crop insurance', 32, c.height / 2);
+  </script>
+</body>
+</html>

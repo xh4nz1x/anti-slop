@@ -134,6 +134,10 @@ const PROGRAMMATIC = [
   { id: 'CPY-10', tier: 'R', title: 'Exclamation mark in UI copy', fix: 'Neutral, informative copy.' },
   { id: 'TYP-08', tier: 'R', title: 'More than 3 font families in the project', fix: '≤ 2 families (+ mono for code).' },
   { id: 'SYS-01', tier: 'R', title: 'Off-scale spacing value (CSS)', fix: 'Snap to the spacing scale.' },
+  { id: 'A11Y-12', tier: 'R', title: 'Letter-spacing made of spaces ("G O L D")', fix: 'Type the plain word and set letter-spacing in CSS.' },
+  { id: 'TYP-19', tier: 'T', title: 'Small typographic trim by default (middle-dot lines, arrows on most links, "WORD — fragment" captions)', fix: 'A plain sentence or table; an arrow only on links that lead further in a flow.' },
+  { id: 'TRU-09', tier: 'R', title: 'Age gate combined with data collection in one form', fix: 'The gate is one sentence and one button; a subscription is separate and optional.' },
+  { id: 'COL-26', tier: 'T', title: 'Stock look as a bundle (cream + display serif + terracotta, or near-black + acid green/vermilion)', fix: 'Derive palette and type from the subject, or say in the Direction why this look was chosen.' },
   { id: 'MOT-21', tier: 'R', title: 'Animation in a file with no reduced-motion path (project has no global reset)', fix: 'Add a local reduced-motion path or a global reset covering `*`.' },
   { id: 'WAIVER', tier: 'R', title: 'Invalid or unused waiver', fix: 'Use anti-slop-ignore RULE-ID: reason (>= 24 chars, page-specific). Floor rules cannot be waived.' },
 ];
@@ -354,6 +358,49 @@ function stockAccentIn(line) {
   return !!lch && stockAccent(...lch);
 }
 
+// ---------- stock look bundle (COL-26) ----------
+// Page-background tokens (custom property or Sass variable) and an accent; the color group matches ACCENT_TOKEN's.
+const BG_TOKEN = /(?:^|[\s{;,(])(?:--|\$)(?:color-)?(?:bg|background|paper|canvas|page)(?:-color)?\s*:\s*["']?(#[0-9a-f]{6}\b|(?:oklch|hsla?|rgba?)\([^)]*\)|\d{1,3}(?:\.\d+)?\s+\d{1,3}(?:\.\d+)?%\s+\d{1,3}(?:\.\d+)?%)/i;
+const COLOR_LITERAL = /#[0-9a-f]{6}\b|(?:oklch|hsla?|rgba?)\([^)]*\)/i;
+const DISPLAY_SERIF = /\b(Playfair Display|Fraunces|Instrument Serif|DM Serif(?: Display| Text)?|Cormorant(?: Garamond)?|EB Garamond|Libre Baskerville|Libre Caslon(?: Display| Text)?|Newsreader|Gloock|Young Serif|Bodoni Moda|Tiempos(?: Headline)?|Canela|GT Sectra|Editorial New|PP Editorial(?: New)?)\b/;
+const inRange = (v, lo, hi) => v >= lo && v <= hi;
+const creamBg = ([l, c, h]) => l >= 0.92 && inRange(c, 0.008, 0.045) && inRange(h, 60, 100);
+const darkBg = ([l, c]) => l <= 0.22 && c <= 0.03;
+const terracotta = ([l, c, h]) => inRange(l, 0.45, 0.72) && inRange(c, 0.08, 0.18) && inRange(h, 28, 50);
+const acidGreen = ([l, c, h]) => l >= 0.75 && c >= 0.18 && inRange(h, 110, 140);
+const vermilion = ([l, c, h]) => inRange(l, 0.55, 0.72) && c >= 0.19 && inRange(h, 28, 42);
+function usesSerif(content) {
+  if (/\bfont-serif\b/.test(content) || DISPLAY_SERIF.test(content)) return true;
+  for (const m of content.matchAll(/font-family\s*:\s*([^;}\n]+)|--font-[\w-]+\s*:\s*([^;}\n]+)/gi)) {
+    if (/(^|,)\s*serif\s*(!important)?\s*$/i.test((m[1] || m[2]).replace(/["']/g, '').trim())) return true;
+  }
+  return false;
+}
+
+// ---------- small typographic trim (TYP-19), spaced letters (A11Y-12), age gate (TRU-09) ----------
+const ENTITY_DOT = /&middot;|&#183;|&#xb7;/gi;
+const ENTITY_ARROW = /&rarr;|&#8594;|&#x2192;/gi;
+const stripTags = (s) => s.replace(/<[^>]*>/g, ' ').replace(ENTITY_DOT, '·').replace(ENTITY_ARROW, '→').replace(/&nbsp;/g, ' ');
+const MIDDOT_LINE = /[\p{L}\p{N}][^·\n]*\s·\s[^·\n]*[\p{L}\p{N}][^·\n]*\s·\s[^·\n]*[\p{L}\p{N}]/u;
+const ARROW_TEXT = /^\s*(→|↗|⟶|➝|->)|(→|↗|⟶|➝|->)\s*$/u;
+const ARROW_ICON = /<(?:ArrowRight|ArrowUpRight|MoveRight|ArrowRightIcon|ArrowUpRightIcon)\b|data-lucide=["']arrow-(?:right|up-right)["']|\bi-lucide-arrow-(?:right|up-right)\b/;
+const CAPTION = /^\s*[\p{Lu}\d][\p{Lu}\d&.'’-]+(?:\s[\p{Lu}\d][\p{Lu}\d&.'’-]+){0,2}\s[—–]\s[\p{L}\d]/u;
+// 4+ single letters of one case separated by single spaces (ordinary, no-break or thin).
+const SPACED_LETTERS = /(?<![\p{L}\p{N}])(?:\p{Lu}(?:[ \u00A0\u2009\u202F]\p{Lu}){3,}|\p{Ll}(?:[ \u00A0\u2009\u202F]\p{Ll}){3,})(?![\p{L}\p{N}])/u;
+const DOB_FIELD = /autocomplete\s*=\s*["']bday|\b(?:name|id)\s*=\s*["'][^"']*(?:birth|dob|bday)|date of birth|birth ?date|\bbirthday\b|дат[аыу] рождения|день рождения|год рождения/i;
+const DATA_FIELD = /type\s*=\s*["']email["']|autocomplete\s*=\s*["'](?:email|name|given-name|family-name|tel)["']|\bname\s*=\s*["'](?:e-?mail|first_?name|last_?name|full_?name|name|phone|tel)["']|newsletter|subscribe|подпис|рассылк/i;
+const AGE_WORDING = /\b(?:1[89]|21)\s*\+|\bof (?:legal )?(?:drinking )?age\b|\bverify (?:your )?age\b|\bage verification\b|\bare you (?:over |at least )?(?:1[89]|21)\b|\byou must be (?:over |at least )?(?:1[89]|21)\b|подтвердите (?:свой )?возраст|(?:вам|мне) (?:уже )?есть 18|старше 18|не младше 18|18 лет/i;
+function ageGateForms(content) {
+  const out = [];
+  const forms = [...content.matchAll(/<form\b[\s\S]*?<\/form>/gi)].map((m) => ({ text: m[0], index: m.index }));
+  if (!forms.length && /\b(?:class|className|id)\s*=\s*["'][^"']*age[-_]?(?:gate|verif|check)/i.test(content)) forms.push({ text: content, index: content.search(/age[-_]?(?:gate|verif|check)/i) });
+  for (const f of forms) {
+    if (/type\s*=\s*["']password["']/i.test(f.text)) continue; // account sign-up, not an entry gate
+    if (DOB_FIELD.test(f.text) && DATA_FIELD.test(f.text) && AGE_WORDING.test(stripTags(f.text))) out.push(f.index);
+  }
+  return out;
+}
+
 // ---------- scanning ----------
 function scanFile(file, rules, ctx) {
   const content = fs.readFileSync(file, 'utf8');
@@ -429,6 +476,12 @@ function scanFile(file, rules, ctx) {
         const small = !fs_ || (fs_[2] === 'px' ? +fs_[1] <= 15 : +fs_[1] <= 0.95);
         if (ls && small && ((ls[2] === 'px' && +ls[1] >= 1) || (ls[2] !== 'px' && +ls[1] >= 0.05))) add('TYP-06', fs_ && !/var\(/.test(fs_[0]) ? 'R' : 'T', 'Uppercase + letter-spacing label (CSS block)', line, b.selector, 'Sentence case, weight 500, no tracking below 16px.');
       }
+      if (/(^|,|\s)(html|body)(\s*,|\s*$)/.test(b.selector)) {
+        const bgm = /(?:^|;|\s)background(?:-color)?\s*:\s*([^;]+)/i.exec(body);
+        const lit = bgm && COLOR_LITERAL.exec(bgm[1]);
+        const lch = lit && toOklch(lit[0]);
+        if (lch) ctx.stock.bgs.push({ lch, file: rel, line, snippet: `${b.selector} { ${bgm[0].trim()} }` });
+      }
       if (/(^|,|\s)(html|body|:root)(\s*,|\s*$)/.test(b.selector) && /overflow(-x)?:\s*hidden/i.test(body)) add('LAY-12', 'R', 'overflow-x: hidden on html/body (masks overflow bugs)', line, b.selector, 'Fix the overflowing element; overflow-x: clip only as a guard.');
       if (/^(from|to|[\d.]+%)(\s*,\s*(from|to|[\d.]+%))*$/.test(b.selector) && /(^|;|\s)(width|height|top|left|right|bottom|margin[\w-]*|padding[\w-]*)\s*:/i.test(body)) add('MOT-02', 'F', 'Keyframes animate layout properties', line, `${b.selector} { ${body.trim().slice(0, 80)} }`, 'Animate transform/opacity.');
       if (/outline(-style)?:\s*(none|0)\b/i.test(body)) {
@@ -495,6 +548,53 @@ function scanFile(file, rules, ctx) {
     if (kind !== 'prose' && t.length < 90 && /!\s*$/.test(t) && !/!=|!==/.test(t) && s.ctx !== 'string') add('CPY-10', 'R', 'Exclamation mark in UI copy', s.line, t, 'Neutral, informative copy.');
   }
 
+  if (kind === 'markup' || kind === 'script') {
+    // A11Y-12: a word typed with spaces between its letters, in visible text (not in JS string literals)
+    for (const sg of segs) {
+      if (sg.ctx === 'string') continue;
+      const m = SPACED_LETTERS.exec(sg.text);
+      if (m) add('A11Y-12', 'R', 'Letter-spacing made of spaces', sg.line, sg.text, `Type "${m[0].replace(/\s/g, '')}" and set letter-spacing in CSS; screen readers spell spaced letters out and page search misses them.`);
+    }
+    // TYP-19: the same small trim repeated across a page
+    const dotLines = [], captions = [];
+    lines.forEach((l, i) => {
+      if (l.length > 2000) return;
+      const t = stripTags(l);
+      if (MIDDOT_LINE.test(t)) dotLines.push(i);
+    });
+    for (const sg of segs) if (sg.ctx !== 'string' && CAPTION.test(stripTags(sg.text))) captions.push(sg);
+    if (dotLines.length >= 3) add('TYP-19', 'T', `Metadata joined by middle dots on ${dotLines.length} lines`, dotLines[0] + 1, lines[dotLines[0]], 'Use a plain sentence or a table; keep dotted lines for real catalog or bibliographic data.');
+    if (captions.length >= 3) add('TYP-19', 'T', `"WORD — fragment" captions (${captions.length})`, captions[0].line, captions[0].text, 'Write the caption as a plain sentence.');
+    if (kind === 'markup' || /<\w/.test(content)) {
+      let links = 0, arrowed = 0, firstLine = 0;
+      for (const m of content.matchAll(/<(a|button|Link|NavLink|Button)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+        const inner = m[2];
+        const text = stripTags(inner).replace(/\s+/g, ' ').trim();
+        if (!/[\p{L}\p{N}]/u.test(text)) continue;
+        links++;
+        if (ARROW_TEXT.test(text) || ARROW_ICON.test(inner)) { arrowed++; if (!firstLine) firstLine = lineAtIdx(m.index); }
+      }
+      if (links >= 4 && arrowed >= 3 && arrowed / links >= 0.6) add('TYP-19', 'T', `Arrow on ${arrowed} of ${links} links and buttons`, firstLine, `${arrowed}/${links} links or buttons end in an arrow`, 'Keep the arrow only on links that lead further in a flow (next step, "all works").');
+    }
+  }
+  // TRU-09: an entry gate that also collects personal data or a signup
+  if (kind === 'markup' || (kind === 'script' && /<form\b|age[-_]?(?:gate|verif)/i.test(content))) {
+    for (const idx of ageGateForms(content)) add('TRU-09', 'R', 'Age gate combined with data collection in one form', lineAtIdx(idx), lines[lineAtIdx(idx) - 1], 'The gate is one sentence and one button; a subscription is separate and optional.');
+  }
+  // COL-26 inputs: page backgrounds, accents and a serif, gathered for the project-level check
+  if (codeKinds.has(kind) || (kind === 'data' && /token|theme/i.test(rel))) {
+    lines.forEach((line, i) => {
+      if (line.length > 2000) return;
+      const bg = BG_TOKEN.exec(line);
+      const bgL = bg && toOklch(bg[1]);
+      if (bgL) ctx.stock.bgs.push({ lch: bgL, file: rel, line: i + 1, snippet: line });
+      const ac = ACCENT_TOKEN.exec(line);
+      const acL = ac && toOklch(ac[1]);
+      if (acL) ctx.stock.accents.push({ lch: acL, value: ac[1] });
+    });
+    if (!ctx.stock.serif && usesSerif(content)) ctx.stock.serif = true;
+  }
+
   // tests, stories and fixtures: keep Floor, downgrade template-style findings to Taste
   if (/\.(test|spec|stories)\.[a-z]+$|(^|\/)(__tests__|__mocks__|fixtures?)\//i.test(rel)) for (const f of findings) if (f.tier === 'R') f.tier = 'T';
   return { findings, lines, rel };
@@ -537,7 +637,7 @@ function main() {
     files = collect(roots, ignoreRes);
   }
 
-  const ctx = { animators: [], globalReset: false, spacingScale: Array.isArray(cfg.spacingScale) ? new Set(cfg.spacingScale) : null, usesMotion: [], handlesReducedMotion: false, families: new Map(), ctas: [], inv: { spacing: new Map(), radius: new Map(), shadow: new Map(), fontSize: new Map(), weight: new Map(), color: new Map() } };
+  const ctx = { animators: [], globalReset: false, spacingScale: Array.isArray(cfg.spacingScale) ? new Set(cfg.spacingScale) : null, usesMotion: [], handlesReducedMotion: false, families: new Map(), ctas: [], stock: { bgs: [], accents: [], serif: false }, inv: { spacing: new Map(), radius: new Map(), shadow: new Map(), fontSize: new Map(), weight: new Map(), color: new Map() } };
 
   let findings = [];
   const perFile = [];
@@ -562,6 +662,14 @@ function main() {
   if (ctx.usesMotion.length && !ctx.handlesReducedMotion) findings.push({ id: 'MOT-03', tier: 'F', title: 'Motion without any prefers-reduced-motion handling', file: ctx.usesMotion[0], line: 1, snippet: `${ctx.usesMotion.length} file(s) animate; none handle reduced motion`, fix: 'Add a reduced-motion path: fewer, gentler animations (keep opacity/color).' });
   if (ctx.handlesReducedMotion && !ctx.globalReset) {
     for (const a of ctx.animators) if (!a.guarded) findings.push({ id: 'MOT-21', tier: 'R', title: 'Animation in a file with no reduced-motion path (project has no global reset)', file: a.rel, line: a.line, snippet: 'animates; no prefers-reduced-motion / motion-reduce / useReducedMotion here', fix: 'Add a local reduced-motion path, or a global `@media (prefers-reduced-motion: reduce)` reset covering `*`.' });
+  }
+  // COL-26: one look made of default parts, reported once where the page background is set
+  {
+    const { bgs, accents, serif } = ctx.stock;
+    const cream = bgs.find((b) => creamBg(b.lch)), dark = bgs.find((b) => darkBg(b.lch));
+    const clay = accents.find((a) => terracotta(a.lch)), loud = accents.find((a) => acidGreen(a.lch) || vermilion(a.lch));
+    const hit = cream && serif && clay ? { at: cream, what: `cream background + display serif + terracotta accent ${clay.value}` } : dark && loud ? { at: dark, what: `near-black background + ${acidGreen(loud.lch) ? 'acid-green' : 'vermilion'} accent ${loud.value}` } : null;
+    if (hit) findings.push({ id: 'COL-26', tier: 'T', title: `Stock look as a bundle: ${hit.what}`, file: hit.at.file, line: hit.at.line, snippet: hit.at.snippet.trim().slice(0, 160), fix: 'Derive palette and type from the subject (materials, place, trade); if this look is chosen, say why in the Direction or waive with the brief.' });
   }
   if (ctx.families.size > 3) findings.push({ id: 'TYP-08', tier: 'R', title: 'More than 3 font families', file: '(project)', line: 0, snippet: [...ctx.families.keys()].join(', '), fix: '≤ 2 families (+ mono for code).' });
 

@@ -29,6 +29,8 @@ for (const [file, exp] of Object.entries(expected)) {
     const ids = new Set(data.findings.filter((f) => !f.waived).map((f) => f.id));
     const missing = exp.mustInclude.filter((id) => !ids.has(id));
     assert.deepEqual(missing, [], `missing rule hits: ${missing.join(', ')}`);
+    const unwanted = (exp.mustExclude || []).filter((id) => ids.has(id));
+    assert.deepEqual(unwanted, [], `rules that must stay quiet here: ${unwanted.join(', ')}`);
     if ('maxFloor' in exp) assert.ok(data.counts.F <= exp.maxFloor, `Floor ${data.counts.F} > ${exp.maxFloor}`);
     if ('maxReflex' in exp) assert.ok(data.counts.R <= exp.maxReflex, `Reflex ${data.counts.R} > ${exp.maxReflex}`);
     assert.equal(code, exp.exitCode);
@@ -226,4 +228,54 @@ test('COL-25: stock blue-violet accent in classes, hex and tokens; calm blues, n
   for (const [name, body] of Object.entries({ ...cases, ...clean })) fs.writeFileSync(path.join(dir, name), body);
   const hits = scanJson(dir, dir).data.findings.filter((f) => f.id === 'COL-25' && !f.waived).map((f) => f.file).sort();
   assert.deepEqual(hits, Object.keys(cases).sort());
+});
+
+test('COL-26 needs the whole bundle: each part alone, or a bundle split across projects, stays quiet', () => {
+  const quiet = {
+    'bakery.css': ':root { --color-bg: #f5f0e8; --color-accent: #2f5d50; }\nbody { background: var(--color-bg); font-family: "Fraunces", Georgia, serif; }\n',
+    'clay-on-white.css': ':root { --brand: #c2603f; }\nbody { background: #ffffff; font-family: "Fraunces", serif; }\n',
+    'cream-clay-sans.css': ':root { --color-bg: #f5f0e8; --accent: #c2603f; }\nbody { font-family: "Source Sans 3", system-ui, sans-serif; }\n',
+    'night-blue.css': ':root { --bg: #0b0b0c; --primary: #3b82f6; }\n',
+    'lime-on-white.css': ':root { --bg: #ffffff; --accent: #c6ff00; }\n',
+  };
+  for (const [name, css] of Object.entries(quiet)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-col26-'));
+    fs.writeFileSync(path.join(dir, name), css);
+    const { data } = scanJson(dir, dir);
+    assert.deepEqual(data.findings.filter((f) => f.id === 'COL-26').map((f) => f.title), [], name);
+  }
+  // shadcn-style HSL triplet tokens: near-black background with a vermilion accent is the bundle
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-col26-'));
+  fs.writeFileSync(path.join(dir, 'globals.css'), ':root { --background: 240 6% 4%; --primary: 14 100% 50%; }\n');
+  const { data } = scanJson(dir, dir);
+  assert.ok(data.findings.some((f) => f.id === 'COL-26' && /vermilion/.test(f.title)), JSON.stringify(data.findings.map((f) => f.id)));
+});
+
+test('A11Y-12, TYP-19 and TRU-09 read JSX too', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-jsx-'));
+  fs.writeFileSync(path.join(dir, 'Hero.tsx'), [
+    'import { ArrowRight } from "lucide-react";',
+    'export function Hero() {',
+    '  return (<section>',
+    '    <p className="kicker">G O L D</p>',
+    '    <a href="/a">Menu <ArrowRight /></a>',
+    '    <a href="/b">Wines <ArrowRight /></a>',
+    '    <Link href="/c">Visit <ArrowRight /></Link>',
+    '    <a href="/d">Book</a>',
+    '  </section>);',
+    '}',
+  ].join('\n'));
+  fs.writeFileSync(path.join(dir, 'Gate.tsx'), [
+    'export function Gate() {',
+    '  return (<form onSubmit={enter}>',
+    '    <h2>Подтвердите возраст</h2>',
+    '    <input name="birthday" type="date" />',
+    '    <input type="email" name="email" placeholder="Почта для рассылки" />',
+    '    <button>Войти</button>',
+    '  </form>);',
+    '}',
+  ].join('\n'));
+  const { data } = scanJson(dir, dir);
+  const ids = data.findings.map((f) => `${f.id} ${path.basename(f.file)}`);
+  for (const want of ['A11Y-12 Hero.tsx', 'TYP-19 Hero.tsx', 'TRU-09 Gate.tsx']) assert.ok(ids.includes(want), `${want} in ${ids.join(', ')}`);
 });

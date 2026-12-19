@@ -12,7 +12,8 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
-const NO_BASH = { skip: process.platform === 'win32' ? 'bash installer is not supported on Windows' : false };
+// On Windows the bash installer runs from Git Bash, which sets MSYSTEM; elsewhere on Windows these tests skip.
+const NO_BASH = { skip: process.platform === 'win32' && !process.env.MSYSTEM ? 'on Windows the bash installer is tested from Git Bash (MSYSTEM set); run node --test there' : false };
 
 test('adapters: six command sources, each renders in every format without placeholders left', () => {
   assert.deepEqual(listSources(), ['creative-feedback', 'creative-forget', 'creative-learn', 'creative-memory', 'creative-preferences', 'creative-review']);

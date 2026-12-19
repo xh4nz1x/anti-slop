@@ -1,0 +1,8 @@
+/* Positive case for COL-26 (b): near-black page with one acid-green accent. */
+:root {
+  --bg: #0b0b0c;
+  --ink: oklch(94% 0.01 120);
+  --accent: #c6ff00;
+}
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Space Grotesk", system-ui, sans-serif; }
+.cta { background: var(--accent); color: #0b0b0c; }

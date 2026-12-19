@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldwork boots</title>
+  <style>
+    body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #1d2126; background: #fbfaf8; }
+    main { max-width: 40rem; margin: 0 auto; padding: 24px 24px 120px; }
+    section { min-height: 90vh; }
+    .strip { position: fixed; left: 0; right: 0; bottom: 0; display: none; padding: 16px 24px; background: #1d2126; color: #fbfaf8; }
+    .strip.open { display: block; }
+    .strip a { color: #fbfaf8; display: inline-block; min-height: 44px; line-height: 44px; }
+  </style>
+</head>
+<body>
+  <!-- Negative case for UX-18: the offer is a small strip, not a window over the page. -->
+  <main>
+    <h1>Fieldwork boots</h1>
+    <section><p>Resoled by hand in our workshop. Each pair takes about three weeks.</p></section>
+    <section><p>Leather from a tannery two hours north. Sizes 36 to 47.</p></section>
+    <section><p>Repairs are free for the first two years.</p></section>
+  </main>
+  <div class="strip"><a href="#signup">10% off your first pair with the newsletter</a></div>
+  <script>
+    addEventListener('scroll', () => { if (scrollY > innerHeight * 0.8) document.querySelector('.strip').classList.add('open'); }, { passive: true });
+  </script>
+</body>
+</html>

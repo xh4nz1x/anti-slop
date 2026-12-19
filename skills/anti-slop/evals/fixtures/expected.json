@@ -1,5 +1,5 @@
 {
-  "$comment": "Minimum findings each fixture must produce (tests fail if any are missing). Clean fixtures must produce zero Floor and zero Reflex findings.",
+  "$comment": "Minimum findings each fixture must produce (tests fail if any are missing); mustExclude lists rules that must stay quiet there. Clean fixtures must produce zero Floor and zero Reflex findings.",
   "slop-landing.html": {
     "mustInclude": [
       "MOB-07",
@@ -146,6 +146,50 @@
   },
   "calm-blue.css": {
     "mustInclude": [],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
+  },
+  "stock-cream-clay.css": {
+    "mustInclude": [
+      "COL-26"
+    ],
+    "exitCode": 0
+  },
+  "stock-black-acid.css": {
+    "mustInclude": [
+      "COL-26"
+    ],
+    "exitCode": 0
+  },
+  "trim-and-spacing.html": {
+    "mustInclude": [
+      "A11Y-12",
+      "TYP-19"
+    ],
+    "exitCode": 0
+  },
+  "trim-ok.html": {
+    "mustInclude": [],
+    "mustExclude": [
+      "A11Y-12",
+      "TYP-19"
+    ],
+    "maxFloor": 0,
+    "maxReflex": 0,
+    "exitCode": 0
+  },
+  "age-gate-signup.html": {
+    "mustInclude": [
+      "TRU-09"
+    ],
+    "exitCode": 0
+  },
+  "age-gate-ok.html": {
+    "mustInclude": [],
+    "mustExclude": [
+      "TRU-09"
+    ],
     "maxFloor": 0,
     "maxReflex": 0,
     "exitCode": 0
