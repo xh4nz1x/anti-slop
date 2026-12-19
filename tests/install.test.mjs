@@ -90,3 +90,41 @@ test('install, reinstall, update and uninstall keep the user\'s own files and se
   assert.equal(after.model, 'sonnet', 'the user\'s own key survives');
   assert.ok(!JSON.stringify(after.hooks || {}).includes('anti-slop'), 'our hook is gone');
 });
+
+// Live check, Google Antigravity, 2026-12-19: 3.1.0 in ~/.gemini/config/skills was the copy the session listed,
+// while the project held 3.4.0 from install.sh --local.
+test('install.sh --local warns about a user-wide copy of another version and leaves it alone', BASH, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-shadow-'));
+  const home = path.join(tmp, 'home');
+  const proj = path.join(tmp, 'proj');
+  const userCopy = path.join(home, '.gemini/config/skills/anti-slop');
+  fs.mkdirSync(userCopy, { recursive: true });
+  fs.mkdirSync(proj);
+  const old = '---\nname: anti-slop\nmetadata:\n  version: "3.1.0"\n---\nold copy\n';
+  fs.writeFileSync(path.join(userCopy, 'SKILL.md'), old);
+  const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: '', DSH_HOME: '', HERMES_HOME: '' };
+  const sh = (...a) => spawnSync('bash', [path.join(ROOT, 'install.sh'), ...a, '--project', proj], { env, encoding: 'utf8' });
+  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+
+  let r = sh('--agent', 'antigravity', '--local');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, new RegExp(`warning: .*anti-slop is v3\\.1\\.0, older than this project's v${version.replace(/\./g, '\\.')}`));
+  assert.match(r.stderr, /bash install\.sh --agent antigravity --global/);
+  assert.equal(fs.readFileSync(path.join(userCopy, 'SKILL.md'), 'utf8'), old, 'the user-wide copy is not touched');
+  assert.ok(fs.existsSync(path.join(proj, '.agents/skills/anti-slop/SKILL.md')));
+
+  // A newer user-wide copy is reported too, without the update hint.
+  fs.writeFileSync(path.join(userCopy, 'SKILL.md'), old.replace('3.1.0', '99.0.0'));
+  r = sh('--agent', 'antigravity', '--local');
+  assert.match(r.stderr, /v99\.0\.0, newer than this project's/);
+  assert.doesNotMatch(r.stderr, /--global \(or remove it\)/);
+
+  // The same version, a --both install, or another agent's folder: no warning.
+  fs.writeFileSync(path.join(userCopy, 'SKILL.md'), old.replace('3.1.0', version));
+  assert.doesNotMatch(sh('--agent', 'antigravity', '--local').stderr, /warning:/);
+  fs.writeFileSync(path.join(userCopy, 'SKILL.md'), old);
+  assert.doesNotMatch(sh('--agent', 'codex', '--local').stderr, /warning:/);
+  r = sh('--agent', 'antigravity', '--both');
+  assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.stderr, /warning:/, '--both updates the user-wide copy in the same run');
+});

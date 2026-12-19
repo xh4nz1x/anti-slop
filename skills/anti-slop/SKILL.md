@@ -44,9 +44,11 @@ Token discipline: every reference starts with a TL;DR block and a contents list.
 | Headlines, UI text, errors, empty states | `workflows/copy-review.md` |
 | iOS, Android, cross-platform, mobile web | `workflows/mobile-review.md` |
 | Dashboards, admin panels, data-heavy tools | `workflows/dashboard-review.md` |
-| User reacts to a design, project ends, "what have you learned" | `workflows/feedback.md` (local creative memory: record without asking; global rules only with the user's yes) |
+| User reacts to a design, asks what they said before, project ends, "what have you learned" | `workflows/feedback.md` (local creative memory: record without asking; global rules only with the user's yes) |
 
 Lite mode skips workflows: use `references/quick-reference.md` §1–§6 as the procedure.
+
+Creative memory, in every mode: before design work, and whenever the user asks about earlier remarks, run `node <skill-dir>/scripts/creative-memory.mjs context`. The user's remarks are in `.creative-memory/feedback.jsonl`, which the markdown files beside it do not show, so never call the memory empty from those files.
 
 ## 2a. Writing tasks
 Text is a first-class surface. Detect the language (English, Russian or mixed, per paragraph) and the genre, then route:
