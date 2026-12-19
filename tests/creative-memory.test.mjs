@@ -434,3 +434,17 @@ test('creative-memory: workflows/feedback.md tells the agent to read memory thro
   const skill = fs.readFileSync(path.join(ROOT, 'skills/anti-slop/SKILL.md'), 'utf8');
   assert.match(skill, /Creative memory, in every mode: .*creative-memory\.mjs context/);
 });
+
+// Live re-run, OpenAI Codex, 2026-12-19: asked which weight the hero h1 should have, the agent ran `context` and said
+// the record gave no number; the number was only in the record's fix field, which `context` did not print.
+test('creative-memory: context prints what was changed (fix) next to the desired result', () => {
+  const { env, proj } = setup();
+  const p = proj('bakery-fix');
+  const r = record({ ...base, type: 'correction', desired: 'Use a visibly heavier heading weight.' }, { root: p, env }).record;
+  const run = () => spawnSync(process.execPath, [CLI, 'context', '--project', p], { env: { ...process.env, ...env }, encoding: 'utf8' }).stdout;
+  assert.doesNotMatch(run(), /fix:/, 'no fix yet, nothing printed for it');
+  update(r.id, { status: 'applied', fix: 'Raised the bakery hero h1 font-weight from 300 to 600.', verification: 'diff only, not rendered' }, { root: p });
+  const out = run();
+  assert.match(out, /→ Use a visibly heavier heading weight\.; fix: Raised the bakery hero h1 font-weight from 300 to 600\. \(applied, fb-/);
+  assert.match(out, /from 300 to 600/);
+});

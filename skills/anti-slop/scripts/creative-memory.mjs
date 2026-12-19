@@ -400,7 +400,7 @@ export function context({ root, env = process.env, niche = null, page = null, li
 function contextText(c) {
   const out = [`# Creative memory: ${c.project}`];
   if (!c.projectStore) out.push('No project memory yet. It is created on the first `record` or `init`.');
-  const line = (r) => `- [${r.type}${r.scope ? `/${r.scope}` : ''}${r.target ? ` ${r.target}` : ''}] ${r.interpretation}${r.desired ? ` → ${r.desired}` : ''}${r.status ? ` (${r.status}, ${r.id})` : ''}`;
+  const line = (r) => `- [${r.type}${r.scope ? `/${r.scope}` : ''}${r.target ? ` ${r.target}` : ''}] ${r.interpretation}${r.desired ? ` → ${r.desired}` : ''}${r.fix ? `; fix: ${r.fix}` : ''}${r.status ? ` (${r.status}, ${r.id})` : ''}`;
   if (c.preferences.length) out.push('', '## Global preferences (the user asked for these everywhere)', ...c.preferences.map((p) => `- ${p.text}`));
   if (c.approvedRules.length) out.push('', '## Approved rules', ...c.approvedRules.map((r) => `- ${r.title}: ${r.text.split('\n')[0]}`));
   if (c.context) out.push('', '## Project context', c.context);
