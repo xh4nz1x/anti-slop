@@ -31,8 +31,10 @@ jobs:
       - run: node tools/validate-skill.mjs
       - run: node --test tests/*.test.mjs
       - name: Installer tests in Git Bash
+        if: ${{ !cancelled() }}
         shell: bash
         run: node --test tests/install.test.mjs tests/rules-install.test.mjs tests/adapters.test.mjs
       - name: Installer dry run in Git Bash
+        if: ${{ !cancelled() }}
         shell: bash
         run: bash install.sh --agent all --both --dry-run --project "$RUNNER_TEMP"

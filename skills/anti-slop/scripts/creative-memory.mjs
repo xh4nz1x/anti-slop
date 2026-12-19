@@ -184,19 +184,29 @@ function appendJsonl(f, row) {
 
 // One writer at a time per store: a lock file created with O_EXCL. A lock older than 15 s belongs to a dead process.
 const LOCK_STALE_MS = 15000;
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// On Windows a lock file that another process is deleting cannot be created, opened or removed for a moment (EPERM, EACCES, EBUSY).
+const busyOnWindows = (e) => process.platform === 'win32' && ['EPERM', 'EACCES', 'EBUSY'].includes(e.code);
+function removeLock(lock) {
+  for (let i = 0; ; i++) {
+    try { fs.rmSync(lock, { force: true }); return; } catch (e) { if (!busyOnWindows(e) || i >= 40) throw e; sleep(25); }
+  }
+}
 function withLock(dir, fn) {
   fs.mkdirSync(dir, { recursive: true });
   const lock = path.join(dir, '.lock');
   const deadline = Date.now() + 10000;
   for (;;) {
     try { fs.closeSync(fs.openSync(lock, 'wx')); break; } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
-      try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) { fs.rmSync(lock, { force: true }); continue; } } catch { continue; }
+      if (e.code !== 'EEXIST' && !busyOnWindows(e)) throw e;
+      let age = null;
+      try { age = Date.now() - fs.statSync(lock).mtimeMs; } catch { /* gone or being deleted: try again */ }
+      if (age !== null && age > LOCK_STALE_MS) { removeLock(lock); continue; }
       if (Date.now() > deadline) throw new Refused(`memory is locked by another process: ${lock}. If no other agent is writing, delete that file.`);
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+      sleep(age === null ? 5 : 25);
     }
   }
-  try { return fn(); } finally { fs.rmSync(lock, { force: true }); }
+  try { return fn(); } finally { removeLock(lock); }
 }
 const readJson = (f, dflt) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : dflt);
 const today = () => new Date().toISOString().slice(0, 10);
